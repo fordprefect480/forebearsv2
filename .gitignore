@@ -55,3 +55,15 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+
+# Private family data: never commit any of this
+/private/
+settings.json
+*.gramps
+*.gramps.gz
+*.gpkg
+!/samples/invented-family.gramps
+
+# Generated site
+/site/

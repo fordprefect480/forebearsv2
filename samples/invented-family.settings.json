@@ -1,0 +1,27 @@
+{
+  "branches": [
+    {
+      "displayName": "Paternal grandfather's line",
+      "grampsTags": ["TAG 1"],
+      "startingPersonGrampsId": "I0001"
+    },
+    {
+      "displayName": "Paternal grandmother's line",
+      "grampsTags": ["TAG 2"],
+      "startingPersonGrampsId": "I0002"
+    },
+    {
+      "displayName": "Maternal grandfather's line",
+      "grampsTags": ["TAG 3"],
+      "startingPersonGrampsId": "I0003"
+    },
+    {
+      "displayName": "Maternal grandmother's line",
+      "grampsTags": ["TAG 4"],
+      "startingPersonGrampsId": "I0004"
+    }
+  ],
+  "defaultPersonGrampsId": "I0005",
+  "assumeLivingIfBornWithinYears": 110,
+  "correctionsEmailAddress": "me@example.com"
+}

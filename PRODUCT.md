@@ -1,0 +1,109 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+`BRIEF.md` is the full specification. If this file and the brief disagree, the brief wins.
+
+## Platform
+
+web
+
+## Stack
+
+- Generator: C# console app on the current .NET LTS release, producing a static site.
+- Browser code: a small amount of TypeScript. No server or database.
+- Hosting: Cloudflare Pages behind Cloudflare Access, with emailed one-time codes.
+
+## Users
+
+- **Primary: invited family members.** They mainly read, on phones and larger screens. Many are older relatives, so the site must be easy for them to use. They come from four grandparent lines, and may care about only one.
+- **Sole author: the site's owner.** Maintains the family tree in Gramps, runs the generator on their own machine and checks its reports.
+
+Only people the owner invites may see the site.
+
+## Product Purpose
+
+Turn a Gramps XML export into a private website for the family. It has two equal main jobs:
+
+1. **Get to know ancestors:** read about a person's life through photos, documents, places and events.
+2. **See how we're related:** find people's places in the family and trace the connections between them.
+
+Looking up isolated facts is supported, but comes second to both.
+
+Success means that relatives can do both jobs without help, and that no private record or living person's hidden details are ever published.
+
+## Positioning
+
+A private archive generated from the owner's own Gramps research. It is organised around the family's four grandparent lines, and privacy rules are applied before anything is written.
+
+## Operating Context
+
+- Input is a `.gramps` XML export (gzipped or plain), a local media folder and a settings file.
+- The owner edits in Gramps, then regenerates and publishes. Nothing is edited on the site.
+- Relatives send corrections through a "Suggest a correction" email link on each page.
+- Relatives may share links with each other, including links to a particular tree view.
+- Work proceeds through the brief's five milestones, stopping after each for the owner to check.
+
+## Capabilities and Constraints
+
+### Capabilities
+
+- Pages for people, families, places and sources, plus a surname list, search and an interactive tree.
+- A first-visit question, "Which side of the family are you from?", with four branches and "Show everyone". The answer is remembered and can be changed from the header.
+- The chosen branch filters the home page, tree, surname list and search. Links to people outside it still open, with a small note.
+- Person pages list parents, partners, siblings and children as plain links, so nobody has to use the tree.
+
+### Privacy constraints
+
+- Records marked private in Gramps, and all references to them, are left out.
+- Living people show only a name and family links: no dates, places, events, notes or photos. Anyone whose status is unsure is treated as living.
+- Group photos that include a living person are left out and listed in the report.
+- The rules apply to every output file, including search and tree data. Hiding data in the browser is not enough.
+- The branch choice is a convenience, not a security barrier. Cloudflare Access is the barrier.
+
+### Working constraints
+
+- Development, design work, critiques and screenshots use only sample data.
+- The real export, photos, settings file and generated site are never committed.
+- Design changes go in the generator's templates and styles, never in the generated output.
+
+### Terminology
+
+- **Branch:** one of the four grandparent lines. A person can belong to several.
+- **Main line:** the single line given by a person's own Gramps tag, used for their colour and label.
+- **Everyone:** the unfiltered view, and the only place people without a branch appear.
+- **Stub:** a labelled point where the tree leaves the chosen branch, such as "Jones line".
+
+### Undecided
+
+- **Site name.** Keep it configurable, and do not treat "forebearsv2" as the public name.
+- **Document scans.** The brief sets rules for photos but does not say how scans are published, or how to handle one that names a living person.
+- **Tree library.** To be chosen by the owner after the trial in milestone 5.
+
+## Brand Commitments
+
+- The brief asks for a warm, quiet family archive: large readable text, strong contrast and little motion.
+- There is no existing logo or other brand asset.
+
+## Evidence on Hand
+
+- The owner's data has useful amounts of **photos of people** and **document scans**. It is not in this repository.
+- The owner did not list written stories as a strength, so pages must work without biographies.
+- Development data is `example.gramps` from the Gramps project's GitHub repository. It has not been added yet.
+- Never invent biographies, dates, relationships, quotations or photos of family members.
+
+## Product Principles
+
+1. **Privacy comes before completeness.** When unsure, leave it out and tell the owner.
+2. **People and connections matter equally.** Neither the life story nor the family links should bury the other.
+3. **Let real material lead.** Use the photos and documents that exist, and leave no empty sections where they don't.
+4. **The least confident reader sets the bar.** Every essential task has a plain route that needs no special gestures or knowledge.
+5. **A branch is a starting point, not a wall.** Focus relatives on their side while keeping the wider family reachable.
+
+## Accessibility & Inclusion
+
+- Large readable text, strong contrast and little motion, with older relatives in mind.
+- Must work well on phones.
+- Colour is never the only cue. Main lines are also named in text.
+- The tree supports keyboard use as well as drag and pinch, and person pages offer the same family links without it.
+- No formal standard, such as a WCAG level, has been set.

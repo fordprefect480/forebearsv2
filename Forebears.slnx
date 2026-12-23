@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Forebears.Generator/Forebears.Generator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Forebears.Generator.Tests/Forebears.Generator.Tests.csproj" />
+  </Folder>
+</Solution>

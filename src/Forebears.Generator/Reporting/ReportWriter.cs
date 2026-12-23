@@ -1,0 +1,179 @@
+using System.Globalization;
+using System.Text;
+using Forebears.Generator.Model;
+using Forebears.Generator.Rules;
+using Forebears.Generator.Settings;
+
+namespace Forebears.Generator.Reporting;
+
+/// <summary>Writes the owner's report as Markdown, and a short summary for the console.</summary>
+public static class ReportWriter
+{
+    private static readonly (LivingStatusReason Reason, string Heading)[] LivingHeadings =
+    [
+        (LivingStatusReason.BornRecently, "Born recently enough to be living"),
+        (LivingStatusReason.EstimatedBornRecently, "No birth date, and the estimate is recent enough"),
+        (LivingStatusReason.NotEnoughEvidence, "Not enough evidence, so treated as living"),
+        (LivingStatusReason.ConflictingEvidence, "Dates conflict, so treated as living"),
+    ];
+
+    public static string WriteSummary(ReportData data)
+    {
+        var summary = new StringBuilder();
+        summary.AppendLine($"People: {data.Tree.People.Count}. Families: {data.Tree.Families.Count}. Events: {data.Tree.EventCount}.");
+        foreach (var branch in data.Settings.Branches)
+        {
+            summary.AppendLine($"{branch.DisplayName}: {CountMembers(data, branch).Total}");
+        }
+
+        summary.AppendLine($"In no branch: {data.PeopleWithoutBranch.Count()}");
+        summary.AppendLine($"Treated as living: {data.LivingPeople.Count()}");
+        summary.AppendLine($"Likely tagging gaps: {data.TaggingGaps.Likely.Count}. Worth checking: {data.TaggingGaps.WorthChecking.Count}.");
+        summary.AppendLine($"Records to fix: {RecordsToFix(data).Count()}");
+        foreach (var warning in data.Warnings)
+        {
+            summary.AppendLine($"WARNING: {warning}");
+        }
+
+        return summary.ToString();
+    }
+
+    public static string WriteReport(ReportData data)
+    {
+        var report = new StringBuilder();
+        report.AppendLine("# Family tree report");
+        report.AppendLine();
+        report.AppendLine("**Private.** This report includes living people and private records. Do not share, publish or commit it.");
+        report.AppendLine();
+
+        WriteOverview(report, data);
+        WriteBranches(report, data);
+        WriteList(report, "## People in no branch", "They appear only under \"Everyone\".", data.PeopleWithoutBranch.Select(NameOf));
+        WriteLivingPeople(report, data);
+        WriteUncertainDeaths(report, data);
+        WriteList(report, "## Likely tagging gaps", null, data.TaggingGaps.Likely.Select(DescribeGap));
+        WriteList(report, "## Worth checking", "These may be correct as they are.", data.TaggingGaps.WorthChecking.Select(DescribeGap));
+        WriteList(report, "## Relationships, dates and references to fix", null, RecordsToFix(data).Select(Escape));
+
+        return report.ToString().TrimEnd() + "\n";
+    }
+
+    private static void WriteOverview(StringBuilder report, ReportData data)
+    {
+        report.AppendLine("## Summary");
+        report.AppendLine();
+        report.AppendLine($"- Date used: {data.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+        report.AppendLine($"- People: {data.Tree.People.Count}, of whom {data.Tree.People.Count(person => person.IsPrivate)} are marked private");
+        report.AppendLine($"- Families: {data.Tree.Families.Count}");
+        report.AppendLine($"- Events: {data.Tree.EventCount}");
+        report.AppendLine($"- Treated as living: {data.LivingPeople.Count()}");
+        report.AppendLine($"- Treated as deceased: {data.Tree.People.Count - data.LivingPeople.Count()}");
+        report.AppendLine();
+        WriteList(report, "### Warnings", null, data.Warnings.Select(Escape));
+    }
+
+    private static void WriteBranches(StringBuilder report, ReportData data)
+    {
+        report.AppendLine("## Branches");
+        report.AppendLine();
+        report.AppendLine("People can be in several branches, so the totals overlap.");
+        report.AppendLine();
+        report.AppendLine("| Branch | Starting person | Tagged | Through parents only | Through a partner | Total |");
+        report.AppendLine("|---|---|---:|---:|---:|---:|");
+        foreach (var branch in data.Settings.Branches)
+        {
+            var count = CountMembers(data, branch);
+            var startingPerson = data.Tree.People.First(person => person.GrampsId == branch.StartingPersonGrampsId);
+            report.AppendLine($"| {Escape(branch.DisplayName)} | {NameOf(startingPerson)} | {count.Tagged} | {count.Inherited} | {count.ThroughPartner} | {count.Total} |");
+        }
+
+        report.AppendLine();
+    }
+
+    private static void WriteLivingPeople(StringBuilder report, ReportData data)
+    {
+        report.AppendLine("## People treated as living");
+        report.AppendLine();
+        report.AppendLine("Only their names and family links will be published. If someone here has died, add a death record in Gramps.");
+        report.AppendLine();
+        foreach (var (reason, heading) in LivingHeadings)
+        {
+            var people = data.Tree.People.Where(person => data.LivingStatuses[person].Reason == reason);
+            WriteList(report, $"### {heading}", null, people.Select(person => DescribeStatus(person, data)));
+        }
+    }
+
+    private static void WriteUncertainDeaths(StringBuilder report, ReportData data)
+    {
+        report.AppendLine("## People treated as deceased on weaker evidence");
+        report.AppendLine();
+        report.AppendLine("Please check these. If one is wrong, a living person's details would be published.");
+        report.AppendLine();
+        WriteGroup("### Only a private record", status => status.ReliesOnPrivateRecord);
+        WriteGroup("### Only a probate record", status => status.ReliesOnProbate);
+        WriteGroup("### Only an estimated birth date", status => status.Reason == LivingStatusReason.EstimatedBornTooLongAgo);
+
+        void WriteGroup(string heading, Func<LivingStatus, bool> belongs) => WriteList(
+            report,
+            heading,
+            null,
+            data.Tree.People.Where(person => belongs(data.LivingStatuses[person])).Select(person => DescribeStatus(person, data)));
+    }
+
+    private static void WriteList(StringBuilder report, string heading, string? introduction, IEnumerable<string> items)
+    {
+        var lines = items.ToList();
+        report.AppendLine($"{heading} ({lines.Count})");
+        report.AppendLine();
+        if (introduction is not null && lines.Count > 0)
+        {
+            report.AppendLine(introduction);
+            report.AppendLine();
+        }
+
+        foreach (var line in lines.DefaultIfEmpty("None"))
+        {
+            report.AppendLine(lines.Count == 0 ? line : $"- {line}");
+        }
+
+        report.AppendLine();
+    }
+
+    private static IEnumerable<string> RecordsToFix(ReportData data) => data.Tree.ParentLinks
+        .Where(link => link.IsUnusual)
+        .Select(link => $"Family {link.FamilyGrampsId}: {link.Child} has the relationship \"{link.Relationship}\" to {link.Parent}, so no branches pass between them.")
+        .Concat(data.Tree.Problems);
+
+    private static (int Tagged, int Inherited, int ThroughPartner, int Total) CountMembers(ReportData data, BranchSettings branch)
+    {
+        var memberships = data.Memberships.Values;
+        var tagged = memberships.Count(membership => membership.TaggedBranches.Contains(branch));
+        var inherited = memberships.Count(membership => membership.InheritedBranches.Contains(branch) && !membership.TaggedBranches.Contains(branch));
+        var throughPartner = memberships.Count(membership => membership.PartnerBranches.Contains(branch));
+        return (tagged, inherited, throughPartner, tagged + inherited + throughPartner);
+    }
+
+    private static string DescribeStatus(Person person, ReportData data) =>
+        $"{NameOf(person)}: {Escape(data.LivingStatuses[person].Explanation)}";
+
+    private static string DescribeGap(TaggingGap gap) => $"{NameOf(gap.Person)} {Escape(gap.Description)}";
+
+    private static string NameOf(Person person) => Escape(person.ToString()) + (person.IsPrivate ? " (private)" : "");
+
+    /// <summary>Stops characters in names from being read as Markdown or HTML.</summary>
+    private static string Escape(string text)
+    {
+        var escaped = new StringBuilder(text.Length);
+        foreach (var character in text.ReplaceLineEndings(" "))
+        {
+            if (@"\`*_[]<>|#".Contains(character))
+            {
+                escaped.Append('\\');
+            }
+
+            escaped.Append(character);
+        }
+
+        return escaped.ToString();
+    }
+}
