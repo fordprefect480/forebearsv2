@@ -58,6 +58,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 - Records marked private in Gramps, and all references to them, are left out.
 - Living people show only a name and family links: no dates, places, events, notes or photos. Anyone whose status is unsure is treated as living.
 - Group photos that include a living person are left out and listed in the report.
+- Document scans linked to a living person or a private record are left out and listed in the report. The generator cannot read scans, so the owner marks any other scan that names a living person as private in Gramps.
 - The rules apply to every output file, including search and tree data. Hiding data in the browser is not enough.
 - The branch choice is a convenience, not a security barrier. Cloudflare Access is the barrier.
 
@@ -77,7 +78,6 @@ A private archive generated from the owner's own Gramps research. It is organise
 ### Undecided
 
 - **Site name.** Keep it configurable, and do not treat "forebearsv2" as the public name.
-- **Document scans.** The brief sets rules for photos but does not say how scans are published, or how to handle one that names a living person.
 - **Tree library.** To be chosen by the owner after the trial in milestone 5.
 
 ## Brand Commitments
