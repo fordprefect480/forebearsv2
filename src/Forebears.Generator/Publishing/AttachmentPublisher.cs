@@ -42,7 +42,17 @@ internal sealed class AttachmentPublisher(
     }
 
     /// <summary>Groups citations by source, and remembers which page used each source.</summary>
-    public List<PublishedDocument> PublishDocuments(IEnumerable<Citation> citations, PageLink page) => citations
+    public List<PublishedDocument> PublishDocuments(IEnumerable<Citation> citations, PageLink page) =>
+        CreateDocuments(citations, page);
+
+    /// <summary>
+    /// Groups the citations of one event by source. The page's own documents include them too, so which page used
+    /// each source is not remembered again here.
+    /// </summary>
+    public List<PublishedDocument> PublishEventSources(LifeEvent lifeEvent) => CreateDocuments(lifeEvent.Attachments.Citations, page: null);
+
+    /// <param name="page">The page to remember as using each source, or null to remember nothing.</param>
+    private List<PublishedDocument> CreateDocuments(IEnumerable<Citation> citations, PageLink? page) => citations
         .Where(citation => !citation.IsPrivate && !citation.Source.IsPrivate)
         .DistinctBy(citation => citation.GrampsId)
         .GroupBy(citation => citation.Source.GrampsId)
@@ -70,9 +80,13 @@ internal sealed class AttachmentPublisher(
                 PublishText(source.PublicationDetails, $"The publication details of {name}"),
                 citationDetails.Select(citation => citation.Details).ToList(),
                 scans);
-            sourceUses.AddRange(citationDetails.Count == 0
-                ? [(source, document, null, null, page)]
-                : citationDetails.Select(citation => (source, document, (string?)citation.GrampsId, (PublishedCitation?)citation.Details, page)));
+            if (page is not null)
+            {
+                sourceUses.AddRange(citationDetails.Count == 0
+                    ? [(source, document, null, null, page)]
+                    : citationDetails.Select(citation => (source, document, (string?)citation.GrampsId, (PublishedCitation?)citation.Details, page)));
+            }
+
             return document;
         })
         .OfType<PublishedDocument>()

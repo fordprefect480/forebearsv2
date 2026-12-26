@@ -173,6 +173,9 @@ public sealed record PublishedEvent(string Title, PersonLink? Partner, string? D
     public int? Age { get; init; }
 
     public bool IsAfterDeath { get; init; }
+
+    /// <summary>What backs this event up. The page's documents include the same sources.</summary>
+    public IReadOnlyList<PublishedDocument> Sources { get; init; } = [];
 }
 
 /// <param name="FileName">The published file's name, which never includes the original name.</param>

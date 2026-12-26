@@ -184,7 +184,30 @@ public static class PageParts
         {Html.IfAny(lifeEvent.Description, description => Html.Of($"<p>{description}</p>"))}
         {Html.IfAny(lifeEvent.Place, place => Html.Of($"""<p class="event-place">{RenderLink(place)}</p>"""))}
         {RenderNotes(lifeEvent.Notes)}
+        {RenderEventSources(lifeEvent)}
         """);
+
+    /// <summary>
+    /// A quiet line that opens to show what backs the event up. The author and publication details are left to the
+    /// Evidence section, to keep this short.
+    /// </summary>
+    private static Html RenderEventSources(PublishedEvent lifeEvent) => lifeEvent.Sources.Count == 0
+        ? Html.Empty
+        : Html.Of($"""
+            <details class="event-sources">
+            <summary>{lifeEvent.Sources.Count} {(lifeEvent.Sources.Count == 1 ? "source" : "sources")}<span class="for-screen-readers"> for {lifeEvent.Title}</span></summary>
+            <ul>
+            {Html.Each(lifeEvent.Sources, source => Html.Of($"""
+            <li>
+            <p class="source-name">{RenderLink(source.Source)}</p>
+            {Html.Each(source.Citations, RenderCitation)}
+            {RenderScans(source.Scans, source.Source.Title)}
+            </li>
+
+            """))}
+            </ul>
+            </details>
+            """);
 
     public static Html RenderEvent(string? date, Html title, Html details) => Html.Of($"""
         <div class="row">

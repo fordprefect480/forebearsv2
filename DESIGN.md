@@ -132,7 +132,7 @@ The person page came first. Family, place, source, photo and scan pages use the 
 - One line colour for each page
 - Index tabs with a square left side and a rounded right side
 - Ruled rows with a heading column on larger screens
-- One typeface, never smaller than 20px on screen
+- One typeface, never smaller than 20px on screen, except for the sources under an event (18px)
 - Static HTML and CSS, with no animation. A little JavaScript remembers the reader's side of the family and runs the search
 
 ## Colors
@@ -193,13 +193,14 @@ Gabarito is rounded and friendly but clear at large sizes. It is self-hosted in 
 - **Headline** (500, `clamp(1.75rem, 1.6rem + 0.7vw, 2.125rem)`, line height 1.15): section headings.
 - **Site name** (500, 1.5rem, line height 1.5): the name from settings, on the desk above the page.
 - **Life dates** (400, 1.5rem, line height 1.3): the dates beneath the name.
-- **Title** (600, 1.4375rem, line height 1.25): relatives' names. Document titles use the same size with a line height of 1.3.
+- **Title** (600, 1.4375rem, line height 1.25): relatives' names and the titles of timeline events. Document titles use the same size with a line height of 1.3.
 - **Body** (400, 1.25rem, line height 1.5): everything else, including captions and family row headings. Notes, document details and text in rows are at most 65ch wide.
-- **Body strong** (600, 1.25rem, line height 1.5): event titles, dates on place pages, tabs and the correction button.
+- **Source details** (400, 1.125rem, line height 1.5): the sources that open under an event. Nothing else is this small.
+- **Body strong** (600, 1.25rem, line height 1.5): event titles on place pages, dates on place pages, tabs and the correction button.
 
 ### Named Rules
 
-**The 20px Rule.** No text on screen is smaller than 1.25rem (20px at the browser's default size). Print sets body text at 12pt.
+**The 20px Rule.** No text on screen is smaller than 1.25rem (20px at the browser's default size). The one exception, chosen by the owner, is an event's opened sources, at 1.125rem (18px), so that they do not compete with the event. Print sets body text at 12pt.
 
 ## Layout
 
@@ -288,8 +289,10 @@ The Timeline section on person and family pages is a vertical line in the page's
 
 - **Years:** 1.9rem, or 2.5rem from 48rem. Events in a row that share a year show it once, beside the first. Screen readers still hear it for each event. The full date, with its year, goes beneath the event's title, so that nobody has to scroll back up to find the year. It is left out only when it would just repeat the year beside it. The wording keeps any doubt, such as "About 1870".
 - **Event titles:** the event type from Gramps, such as "Residence" or "Education". A shared event also names the partner, as in "Marriage to Beatrice Birch". A child's birth recorded on the parents' family names the child, as in "Birth of Clara Ashford", with the parent's own age beneath the year.
-- **Places:** a solid grey pin comes before each event's place, and long places wrap beside it. It is the only icon. Event types have none, because their titles already say the same thing.
+- **Places:** a solid grey pin comes before each event's place, and long places wrap beside it. It is the only icon, apart from the arrow beside an event's sources. Event types have none, because their titles already say the same thing.
 - **Notes:** an event's note sits below its other details in a pale grey box (#f1f2f4, 0.6rem corners), so that it is not mistaken for the description. The box has no label or coloured stripe, which would add words or compete with the bars. The Notes section stays as plain text.
+- **Sources:** the last line of an event says how many sources back it up, such as "2 sources", in the softer grey (#666e7c) with a pale underline and a small arrow. It opens in place, using the browser's own `<details>`, so it needs no JavaScript. It counts sources, not citations, so two pages of one newspaper are one source. An event with none has no line, and place pages leave it out.
+- **Opened sources:** a pale grey panel (#f1f2f4, 0.6rem corners), set in from the event from 48rem. Each source has its linked name in Ink, then its page and date, notes and scans (up to 9rem high) in grey (#565e6c, 5.8:1 on the panel), with a thin rule between sources. The author and publication details are left to Evidence, which still lists every source. In print, only lists that the reader opened appear, at 11pt.
 - **Dot:** a single date. **Rounded bar:** a period, such as a job. It does not show how long the period was. All bars are 0.6rem wide, because a wider one would look more important.
 - **Side-by-side bars:** when other events clearly happened during a period, its bar moves to the left of the line and runs past them, joined to its own entry by a short link. There is room for two. A third period keeps the short bar. Estimated periods are drawn as written, because the text says that they are estimated. When two periods begin together, the longer one comes first.
 - **End of the line:** the line stops at death. Burials and later events follow with a No-line Grey year and a hollow dot.
@@ -345,7 +348,7 @@ Results appear while typing, people before places, in the same style as a list o
 
 - **Do** take line colours from `--line`, and let the settings order decide which one a page uses.
 - **Do** put the line's name beside its colour in ink.
-- **Do** keep all screen text at 1.25rem or larger.
+- **Do** keep all screen text at 1.25rem or larger, except an event's opened sources.
 - **Do** underline links in text, lists and the correction button. Tabs rely on their shape and gain an underline on hover.
 - **Do** keep the visible focus outline (0.2rem, in the line colour).
 - **Do** leave out empty sections and their tabs.

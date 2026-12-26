@@ -25,6 +25,19 @@
       <dateval val="1970" />
       <place hlink="_pw0004" />
       <description>After a short illness</description>
+      <citationref hlink="_cw0017" />
+      <citationref hlink="_cw0004" />
+      <citationref hlink="_cw0018" />
+      <citationref hlink="_cw0019" />
+      <citationref hlink="_cw0020" />
+      <citationref hlink="_cw0021" />
+      <citationref hlink="_cw0022" />
+      <citationref hlink="_cw0023" />
+      <citationref hlink="_cw0024" />
+      <citationref hlink="_cw0025" />
+      <citationref hlink="_cw0026" />
+      <citationref hlink="_cw0027" />
+      <citationref hlink="_cw0028" />
     </event>
     <event handle="_e0003" change="1" id="E0003">
       <type>Birth</type>
@@ -175,6 +188,7 @@
       <type>Baptism</type>
       <dateval val="1901-04-14" />
       <place hlink="_pw0003" />
+      <citationref hlink="_cw0008" />
     </event>
     <event handle="_ew0002" change="1" id="E0502">
       <type>Education</type>
@@ -188,6 +202,8 @@
       <place hlink="_pw0002" />
       <description>Furniture maker, Ashford &amp; Sons</description>
       <noteref hlink="_nw0002" />
+      <citationref hlink="_cw0009" />
+      <citationref hlink="_cw0010" />
       <objref hlink="_ow0002" />
     </event>
     <event handle="_ew0004" change="1" id="E0504">
@@ -201,12 +217,14 @@
       <type>Burial</type>
       <dateval val="1970-09-08" />
       <place hlink="_pw0003" />
+      <citationref hlink="_cw0016" />
     </event>
     <event handle="_ew0006" change="1" id="E0506" priv="1">
       <type>Hidden Ceremony</type>
       <dateval val="1950" />
       <place hlink="_pw0006" />
       <description>Private event description</description>
+      <citationref hlink="_cw0015" />
     </event>
     <event handle="_ew0007" change="1" id="E0507">
       <type>Retirement</type>
@@ -220,6 +238,11 @@
       <place hlink="_pw0003" />
       <description>Marriage of Ashford, Arthur and Birch, Beatrice</description>
       <citationref hlink="_cw0002" />
+      <citationref hlink="_cw0011" />
+      <citationref hlink="_cw0012" />
+      <citationref hlink="_cw0005" />
+      <citationref hlink="_cw0013" />
+      <citationref hlink="_cw0014" />
       <objref hlink="_ow0003" />
     </event>
     <event handle="_ew0098" change="1" id="E0598">
@@ -419,6 +442,11 @@
       <description>Emma living residence</description>
       <citationref hlink="_cw0006" />
     </event>
+    <event handle="_ew0049" change="1" id="E0549">
+      <type>Membership</type>
+      <description>Played the cornet in the Wattle Creek Brass Band</description>
+      <citationref hlink="_cw0029" />
+    </event>
   </events>
   <people>
     <person handle="_p0001" change="1" id="I0001">
@@ -479,6 +507,7 @@
       </name>
       <eventref hlink="_e0005" role="Primary" />
       <eventref hlink="_e0006" role="Primary" />
+      <eventref hlink="_ew0049" role="Primary" />
       <childof hlink="_f0003" />
       <parentin hlink="_f0007" />
       <tagref hlink="_t3" />
@@ -1124,6 +1153,125 @@
       <confidence>2</confidence>
       <sourceref hlink="_sw0002" />
     </citation>
+    <citation handle="_cw0008" change="1" id="C0508">
+      <page>Baptisms, page 41</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0007" />
+    </citation>
+    <citation handle="_cw0009" change="1" id="C0509">
+      <dateval val="1921" />
+      <page>Page 88</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0008" />
+    </citation>
+    <citation handle="_cw0010" change="1" id="C0510">
+      <dateval val="1932" />
+      <page>Page 94</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0008" />
+    </citation>
+    <citation handle="_cw0011" change="1" id="C0511">
+      <page>Marriages, entry 17</page>
+      <confidence>2</confidence>
+      <noteref hlink="_nw0010" />
+      <noteref hlink="_nw0011" />
+      <sourceref hlink="_sw0007" />
+    </citation>
+    <citation handle="_cw0012" change="1" id="C0512" priv="1">
+      <page>Hidden citation page</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0007" />
+    </citation>
+    <citation handle="_cw0013" change="1" id="C0513">
+      <page>Hidden title page</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0009" />
+    </citation>
+    <citation handle="_cw0014" change="1" id="C0514">
+      <dateval val="1927-04-09" />
+      <page>Shown to Frank Ashford, hidden page text</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0010" />
+    </citation>
+    <citation handle="_cw0015" change="1" id="C0515">
+      <page>Hidden event page</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0011" />
+    </citation>
+    <citation handle="_cw0016" change="1" id="C0516">
+      <page>Burials, page 63</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0007" />
+    </citation>
+    <citation handle="_cw0017" change="1" id="C0517">
+      <dateval val="1970" />
+      <page>Entry 2207</page>
+      <confidence>2</confidence>
+      <noteref hlink="_nw0012" />
+      <sourceref hlink="_sw0012" />
+    </citation>
+    <citation handle="_cw0018" change="1" id="C0518">
+      <dateval val="1970-08" />
+      <page>Page 118</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0013" />
+    </citation>
+    <citation handle="_cw0019" change="1" id="C0519">
+      <page>Row 4</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0014" />
+    </citation>
+    <citation handle="_cw0020" change="1" id="C0520">
+      <dateval val="1970-09-08" />
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0015" />
+    </citation>
+    <citation handle="_cw0021" change="1" id="C0521">
+      <page>Series 4, number 6610</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0016" />
+    </citation>
+    <citation handle="_cw0022" change="1" id="C0522">
+      <dateval val="1970-09-12" />
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0017" />
+    </citation>
+    <citation handle="_cw0023" change="1" id="C0523">
+      <page>Last page</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0018" />
+    </citation>
+    <citation handle="_cw0024" change="1" id="C0524">
+      <dateval val="1970-10" />
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0019" />
+    </citation>
+    <citation handle="_cw0025" change="1" id="C0525">
+      <page>Inside the back cover</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0020" />
+    </citation>
+    <citation handle="_cw0026" change="1" id="C0526">
+      <dateval val="1970-09-07" />
+      <page>Page 2</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0021" />
+    </citation>
+    <citation handle="_cw0027" change="1" id="C0527">
+      <dateval val="1970-11" />
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0022" />
+    </citation>
+    <citation handle="_cw0028" change="1" id="C0528">
+      <page>Chapter 12, pages 204 to 219</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0023" />
+    </citation>
+    <citation handle="_cw0029" change="1" id="C0529">
+      <page>First page</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0024" />
+    </citation>
   </citations>
   <sources>
     <source handle="_sw0001" change="1" id="S0501">
@@ -1148,6 +1296,60 @@
     </source>
     <source handle="_sw0006" change="1" id="S0506">
       <stitle>Living Only Source</stitle>
+    </source>
+    <source handle="_sw0007" change="1" id="S0507">
+      <stitle>St Aidan's Church registers</stitle>
+    </source>
+    <source handle="_sw0008" change="1" id="S0508">
+      <stitle>Trade directory of New South Wales</stitle>
+    </source>
+    <source handle="_sw0009" change="1" id="S0509">
+      <stitle>Hidden title about Frank Ashford</stitle>
+    </source>
+    <source handle="_sw0010" change="1" id="S0510">
+      <stitle>Wedding invitation</stitle>
+    </source>
+    <source handle="_sw0011" change="1" id="S0511">
+      <stitle>Source of the hidden event</stitle>
+    </source>
+    <source handle="_sw0012" change="1" id="S0512">
+      <stitle>New South Wales death register</stitle>
+    </source>
+    <source handle="_sw0013" change="1" id="S0513">
+      <stitle>Port Larkin Hospital admissions</stitle>
+    </source>
+    <source handle="_sw0014" change="1" id="S0514">
+      <stitle>Headstone, St Aidan's churchyard</stitle>
+    </source>
+    <source handle="_sw0015" change="1" id="S0515">
+      <stitle>Funeral card</stitle>
+    </source>
+    <source handle="_sw0016" change="1" id="S0516">
+      <stitle>Probate index of New South Wales</stitle>
+    </source>
+    <source handle="_sw0017" change="1" id="S0517">
+      <stitle>Letter from Nora Ashford</stitle>
+    </source>
+    <source handle="_sw0018" change="1" id="S0518">
+      <stitle>Ashford &amp; Sons account books</stitle>
+    </source>
+    <source handle="_sw0019" change="1" id="S0519">
+      <stitle>Parish magazine of St Aidan's</stitle>
+    </source>
+    <source handle="_sw0020" change="1" id="S0520">
+      <stitle>Family Bible of the Ashford family</stitle>
+    </source>
+    <source handle="_sw0021" change="1" id="S0521">
+      <stitle>Port Larkin Gazette</stitle>
+    </source>
+    <source handle="_sw0022" change="1" id="S0522">
+      <stitle>Furniture Makers Guild newsletter</stitle>
+    </source>
+    <source handle="_sw0023" change="1" id="S0523">
+      <stitle>A history of the furniture makers and cabinet workshops of Wattle Creek and the surrounding districts</stitle>
+    </source>
+    <source handle="_sw0024" change="1" id="S0524">
+      <stitle>Wattle Creek Brass Band minute book</stitle>
     </source>
   </sources>
   <places>
@@ -1258,6 +1460,15 @@ He taught all of his nieces and nephews to use a chisel, and kept a jar of boile
     </note>
     <note handle="_nw0009" change="1" id="N0509" type="Person Note">
       <text>Bound copies are held at the Port Larkin library. Many 1890s issues are missing.</text>
+    </note>
+    <note handle="_nw0010" change="1" id="N0510" type="Citation">
+      <text>Frank Ashford found this entry. Hidden citation memory.</text>
+    </note>
+    <note handle="_nw0011" change="1" id="N0511" type="Citation" priv="1">
+      <text>Private citation note.</text>
+    </note>
+    <note handle="_nw0012" change="1" id="N0512" type="Citation">
+      <text>The informant was his wife, Beatrice.</text>
     </note>
   </notes>
 </database>

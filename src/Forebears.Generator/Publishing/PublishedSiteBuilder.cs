@@ -453,6 +453,7 @@ public sealed class PublishedSiteBuilder
             attachments.PublishNotes(lifeEvent.Attachments.Notes))
         {
             Child = child is null ? null : links[child],
+            Sources = attachments.PublishEventSources(lifeEvent),
         };
         if (dateText is not null)
         {

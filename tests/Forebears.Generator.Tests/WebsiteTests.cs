@@ -45,6 +45,13 @@ public sealed class WebsiteTests : IDisposable
     [InlineData("Livingmarriedname")]
     [InlineData("livingmarriedname")]
     [InlineData("/Users/invented")]
+    [InlineData("Hidden citation page")]
+    [InlineData("Hidden citation memory")]
+    [InlineData("Private citation note")]
+    [InlineData("Hidden title")]
+    [InlineData("hidden page text")]
+    [InlineData("Source of the hidden event")]
+    [InlineData("Hidden event page")]
     public void Hidden_details_appear_in_no_file(string hiddenText)
     {
         foreach (var file in Directory.EnumerateFiles(outputPath, "*", SearchOption.AllDirectories))
@@ -177,6 +184,74 @@ public sealed class WebsiteTests : IDisposable
             ["Arthur Ashford", "Arthur Ashford and Beatrice Birch", "Beatrice Birch"],
             newspaper.Mentions.Single(mention => mention.Citation!.Page == "Page 3").Pages.Select(page => page.Title).Order());
         Assert.Single(newspaper.Notes);
+    }
+
+    [Fact]
+    public void An_event_shows_its_own_sources_and_groups_citations_of_the_same_source()
+    {
+        var arthur = data.Site.FindPerson("I0001");
+
+        var occupation = arthur.Events.Single(lifeEvent => lifeEvent.Title == "Occupation");
+        var directory = Assert.Single(occupation.Sources);
+        Assert.Equal(["Page 88, 1921", "Page 94, 1932"], directory.Citations.Select(PageParts.DescribeCitation));
+
+        Assert.Equal(13, arthur.Events.Single(lifeEvent => lifeEvent.Title == "Death").Sources.Count);
+        Assert.Empty(arthur.Events.Single(lifeEvent => lifeEvent.Title == "Travel").Sources);
+    }
+
+    [Fact]
+    public void An_events_sources_leave_out_whatever_is_private_or_names_a_living_person()
+    {
+        var marriages = new[] { data.Site.FindPerson("I0001").Events, data.Site.FindPerson("I0002").Events, data.Site.Families.Single(family => family.GrampsId == "F0006").Events }
+            .Select(events => events.Single(lifeEvent => lifeEvent.Title == "Marriage"));
+
+        Assert.All(marriages, marriage =>
+        {
+            Assert.Equal(["The Wattle Creek Courier", "St Aidan's Church registers", "Wedding invitation"], marriage.Sources.Select(source => source.Source.Title));
+            var register = Assert.Single(marriage.Sources[1].Citations);
+            Assert.Equal("Marriages, entry 17", register.Page);
+            Assert.Empty(register.Notes);
+            Assert.Null(Assert.Single(marriage.Sources[2].Citations).Page);
+        });
+    }
+
+    [Fact]
+    public void The_evidence_section_includes_every_events_sources()
+    {
+        var pages = data.Site.People.Select(person => (person.Events, person.Documents))
+            .Concat(data.Site.Families.Select(family => (family.Events, family.Documents)));
+
+        Assert.All(pages, page => Assert.Subset(
+            page.Documents.Select(document => document.Source).ToHashSet(),
+            page.Events.SelectMany(lifeEvent => lifeEvent.Sources).Select(source => source.Source).ToHashSet()));
+    }
+
+    [Fact]
+    public void Showing_sources_under_events_adds_no_mentions_to_source_pages()
+    {
+        var register = data.Site.Sources.Single(source => source.Page.Title == "St Aidan's Church registers");
+
+        Assert.Equal(
+            [
+                "Baptisms, page 41: Arthur Ashford",
+                "Burials, page 63: Arthur Ashford",
+                "Marriages, entry 17: Arthur Ashford, Arthur Ashford and Beatrice Birch, Beatrice Birch",
+            ],
+            register.Mentions.Select(mention => $"{mention.Citation!.Page}: {string.Join(", ", mention.Pages.Select(page => page.Title).Order())}").Order());
+    }
+
+    [Fact]
+    public void Sources_open_in_place_below_dated_and_undated_events()
+    {
+        var birth = Assert.Single(ReadPage("I0001").Split("<li class="), item => item.Contains(">Birth</h3>"));
+        Assert.Contains("""<summary>1 source<span class="for-screen-readers"> for Birth</span></summary>""", birth);
+        Assert.Contains("Entry 114, 20 March 1901", birth);
+        Assert.Contains("See larger scan: Birth register entry", birth);
+
+        var undated = ReadPage("I0003").Split("<ul class=\"undated\">")[1];
+        Assert.Contains("""1 source<span class="for-screen-readers"> for Membership</span>""", undated);
+        Assert.Contains("13 sources", ReadPage("I0001"));
+        Assert.DoesNotContain("event-sources", ReadPage("I0010"));
     }
 
     [Fact]

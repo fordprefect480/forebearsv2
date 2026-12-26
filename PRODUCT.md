@@ -53,6 +53,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 - The chosen branch filters the home page, tree, surname list and search. Links to people outside it still open, with a small note.
 - Person pages list parents, partners, siblings and children as plain links, so nobody has to use the tree.
 
+- Each event on a person or family page can show the sources that back it up, in place. The Evidence section remains the full list.
 - Search finds people and places. It knows nicknames and married names, if Gramps has them, of people who have died.
 - **Planned with the tree:** "This is me". A relative can choose themselves in the tree, and each person's page then says how they are related and names the ancestor they share. The tree opens on them. It is optional, can be changed, is stored only in their browser, and unlocks nothing private. No relationship is given when it runs through a private person. Step and foster links are named, and a living person's adoption is never mentioned.
 
