@@ -237,8 +237,8 @@
     {
       "name": "Text Link",
       "kind": "custom",
-      "description": "The standard underlined link, shown as the link below a photo.",
-      "html": "<a class=\"ds-link\" href=\"#\">See larger photo</a>",
+      "description": "The standard underlined link, shown as the link to a family page.",
+      "html": "<a class=\"ds-link\" href=\"#\">More about this family</a>",
       "css": ".ds-link { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; display: inline-block; padding-block: 0.5rem; line-height: 1.4; color: var(--ink, #22252b); text-decoration-line: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-link:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-link:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-link:focus-visible { border-radius: 0.2rem; }"
     }
   ],

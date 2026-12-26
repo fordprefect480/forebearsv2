@@ -95,6 +95,16 @@ public class TimelineTests
     }
 
     [Fact]
+    public void A_photo_is_one_link_that_says_what_it_opens()
+    {
+        var html = PageParts.RenderPhotos([new PublishedImage("O1.jpg", "The workshop", 800, 600), new PublishedImage("O2.jpg", null, 800, 600)], "Arthur Ashford").ToString();
+
+        Assert.Equal(2, html.Split("<a ").Length - 1);
+        Assert.Contains("alt=\"See larger photo: The workshop\"", html);
+        Assert.Contains("alt=\"See larger photo: Photo from the page of Arthur Ashford\"", html);
+    }
+
+    [Fact]
     public void Events_in_a_row_show_a_shared_year_once()
     {
         var html = PageParts.RenderTimeline([Event("Born", 1901), Event("Baptised", 1901), Event("Married", 1927), Event("Moved", 1901)]).ToString();

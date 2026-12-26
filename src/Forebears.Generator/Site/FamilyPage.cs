@@ -20,7 +20,7 @@ public static class FamilyPage
             new PageSection("life", "Life together", "Life", PageParts.RenderTimeline(family.Events)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(family.Photos, family.Page.Title)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(family.Notes)),
-            new PageSection("documents", "Documents", "Documents", PageParts.RenderDocuments(family.Documents)),
+            new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(family.Documents)),
         ]);
 
     private static Html RenderMembers(PublishedFamily family) => Html.Of($"""

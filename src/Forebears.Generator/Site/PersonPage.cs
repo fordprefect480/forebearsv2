@@ -15,7 +15,7 @@ public static class PersonPage
             new PageSection("life", "Life", "Life", PageParts.RenderTimeline(person.Events)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Name)),
             new PageSection("notes", "Notes", "Notes", RenderNotes(person)),
-            new PageSection("documents", "Documents", "Documents", PageParts.RenderDocuments(person.Documents)),
+            new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(person.Documents)),
         ]);
 
     private static Html RenderIntroduction(PublishedPerson person) => Html.Of($"""

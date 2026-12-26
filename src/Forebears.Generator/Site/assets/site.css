@@ -195,7 +195,7 @@ h1 {
 }
 
 .family-link { margin-top: 0.5rem; }
-.family-link a, .larger-link, .back-to-top a { display: inline-block; padding-block: 0.5rem; }
+.family-link a, .back-to-top a { display: inline-block; padding-block: 0.5rem; }
 .back-to-top { margin-top: 2.5rem; }
 .back-to-top + .correction { margin-top: 1.5rem; }
 .link-list { padding-top: 0.5rem; border-top: 2px solid var(--rule); }
@@ -420,6 +420,7 @@ figure {
 
 figure a:has(img) { display: block; width: var(--width); max-width: 100%; }
 figure img { width: 100%; }
+figure a:hover img { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }
 .photos img { border-radius: 0.6rem; }
 .scans img { border: 2px solid var(--rule); }
 figcaption { margin-top: 0.5rem; line-height: 1.4; }

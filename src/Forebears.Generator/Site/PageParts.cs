@@ -234,11 +234,8 @@ public static class PageParts
     /// <summary>The image's shape is given to the styles, so the page keeps space for it before it loads.</summary>
     private static Html RenderFigure(PublishedImage image, string kind, string descriptionWithoutCaption) => Html.Of($"""
         <figure style="{DescribeShape(image)}">
-        <a href="{PathToRoot}{image.PagePath}" tabindex="-1" aria-hidden="true"><img src="{SmallImagePath(image)}" width="{image.Width}" height="{image.Height}" loading="lazy" alt=""></a>
-        <figcaption>
-        {Html.IfAny(image.Caption, caption => Html.Of($"<p>{caption}</p>"))}
-        <a class="larger-link" href="{PathToRoot}{image.PagePath}" aria-label="See larger {kind}: {image.Caption ?? descriptionWithoutCaption}">See larger {kind}</a>
-        </figcaption>
+        <a href="{PathToRoot}{image.PagePath}"><img src="{SmallImagePath(image)}" width="{image.Width}" height="{image.Height}" loading="lazy" alt="See larger {kind}: {image.Caption ?? descriptionWithoutCaption}"></a>
+        {Html.IfAny(image.Caption, caption => Html.Of($"<figcaption>{caption}</figcaption>"))}
         </figure>
 
         """);

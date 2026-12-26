@@ -190,7 +190,7 @@ Gabarito is rounded and friendly but clear at large sizes. It is self-hosted in 
 
 ## Layout
 
-The page is a single column that reads in one order: name, dates, line and photo; close family; life; photos; notes; documents; then the correction button. Sections with nothing in them are left out, along with their tabs.
+The page is a single column that reads in one order: name, dates, line and photo; close family; life; photos; notes; evidence; then the correction button. Sections with nothing in them are left out, along with their tabs.
 
 - **Below 48rem:** the white page fills the screen's width. Rows stack, with the heading above its content. The portrait sits to the right of the dates and line, below the name. The "Jump to" tabs come after close family.
 - **From 48rem:** rows gain a 14rem heading column. Relatives flow into columns at least 16rem wide. The portrait grows and stands beside the name.
@@ -277,13 +277,13 @@ One photo, cropped to 7.5rem by 8.5rem, or 12.5rem by 14rem from 48rem. With no 
 
 ### Photos and scans
 
-Images keep their proportions, up to 24rem high for photos and 17rem for scans. Each has its caption, if any, and a "See larger photo" or "See larger scan" link below, which opens the image on a page of its own. Large images use a smaller copy here and the full size on their own page. The page keeps space for each image before it loads, so nothing moves while reading. The image is also a link, hidden from the keyboard and screen readers so that the same link is not met twice.
+Images keep their proportions, up to 24rem high for photos and 17rem for scans. Each is a link that opens the image on a page of its own, with its caption, if any, below. Hovering outlines it in the line colour. Large images use a smaller copy here and the full size on their own page. The page keeps space for each image before it loads, so nothing moves while reading. Screen readers hear each image as "See larger photo" or "See larger scan", followed by its caption or where it comes from.
 
 ### Photo and scan pages
 
 The caption is the title, followed by links back to every page that shows the image. A photo fills the width of the page. A scan stays wide enough to read, and scrolls sideways inside its border on phones.
 
-### Documents
+### Evidence
 
 Each document has a bold title, then its author, publication details, citations, notes and scans. A rule separates it from the one before. A source page lists each part of the source once, followed by the people, families and places it mentions.
 

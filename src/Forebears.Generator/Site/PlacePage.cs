@@ -20,7 +20,7 @@ public static class PlacePage
             new PageSection("places", "Places within", "Places", RenderPlacesWithin(place.PlacesWithin)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(place.Photos, place.Name)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(place.Notes)),
-            new PageSection("documents", "Documents", "Documents", PageParts.RenderDocuments(place.Documents)),
+            new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(place.Documents)),
         ]);
 
     private static Html RenderEvent(PublishedPlaceEvent placeEvent) => PageParts.RenderEvent(

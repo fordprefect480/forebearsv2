@@ -24,7 +24,7 @@ The report is saved as `private/report.md`. It names living people and private r
 dotnet run --project src/Forebears.Generator -- build --input private/family.gramps --settings private/settings.json --media private/media
 ```
 
-- `--media` is the folder that holds your photos and scans. Only JPEG and PNG files are published, without hidden details such as GPS positions. Ordinary pages use smaller copies of large images, and "See larger" pages use the full size.
+- `--media` is the folder that holds your photos and scans. Only JPEG and PNG files are published, without hidden details such as GPS positions. Ordinary pages use smaller copies of large images, and the page that opens when you click one uses the full size.
 - The website is saved in the `site` folder, which is cleared on each build. Use `--site` to choose another folder.
 - Check "Left out of the website" in the report. It lists the photos, notes and shared events that were held back, and why.
 - Notes are held back if they contain a living person's full name. The program cannot spot a first name on its own, or names inside a scan, so mark those as private in Gramps.
