@@ -53,6 +53,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 - The chosen branch filters the home page, tree, surname list and search. Links to people outside it still open, with a small note.
 - Person pages list parents, partners, siblings and children as plain links, so nobody has to use the tree.
 
+- An event that several people share, such as a census, names and links to the others on each person's page. Witnesses and other minor roles are not named.
 - Each event on a person or family page can show the sources that back it up, in place. The Evidence section remains the full list.
 - Search finds people and places. It knows nicknames and married names, if Gramps has them, of people who have died.
 - **Planned with the tree:** "This is me". A relative can choose themselves in the tree, and each person's page then says how they are related and names the ancestor they share. The tree opens on them. It is optional, can be changed, is stored only in their browser, and unlocks nothing private. No relationship is given when it runs through a private person. Step and foster links are named, and a living person's adoption is never mentioned.
@@ -61,6 +62,8 @@ A private archive generated from the owner's own Gramps research. It is organise
 
 - Records marked private in Gramps, and all references to them, are left out.
 - Living people show only a name and family links: no dates, places, events, notes or photos. They come after dated brothers and sisters in family lists, so that their place does not hint at their age. They appear in the surname list and search by their published name only, never a nickname or other name. Anyone whose status is unsure is treated as living.
+- An event shared with someone living or private stays on the pages of those who have died, without naming, counting or hinting at that person. Its notes and scans are left out. The report lists each one and quotes the text still shown, because the generator cannot tell that words such as "Household of seven" hint at someone. The same goes for anyone whose link to the event is private.
+- Births, baptisms, marriages and similar events shared with someone living or private are left out completely, because their dates belong to that person too. So are events recorded on a family with a living or private partner.
 - Group photos that include a living person are left out and listed in the report.
 - Document scans linked to a living person or a private record are left out and listed in the report. The generator cannot read scans, so the owner marks any other scan that names a living person as private in Gramps.
 - Notes and other text that contain a living or private person's full name are left out and listed in the report. First names alone cannot be recognised.

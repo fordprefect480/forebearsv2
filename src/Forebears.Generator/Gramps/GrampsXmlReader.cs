@@ -206,7 +206,8 @@ public sealed class GrampsXmlReader
                 .Select(element => new RecordLink(
                     (string)element.Attribute("hlink")!,
                     (string?)element.Ancestors(grampsNamespace + "childref").FirstOrDefault()?.Attribute("hlink"),
-                    element.Parent == record))
+                    element.Parent == record,
+                    IsPrivate(element)))
                 .ToList();
             var kind = record.Name.LocalName switch
             {

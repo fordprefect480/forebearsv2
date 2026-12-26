@@ -20,6 +20,7 @@ public sealed class ChildEventTests
                 (1890, "Birth", "Clara Ashford", 20),
                 (1890, "Death", "Clara Ashford", 20),
                 (1901, "Birth", "Arthur Ashford", 30),
+                (1901, "Census", null, 30),
                 (1911, "Marriage", null, 41),
                 (1948, "Death", null, (int?)77),
             ],

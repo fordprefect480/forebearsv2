@@ -447,6 +447,21 @@
       <description>Played the cornet in the Wattle Creek Brass Band</description>
       <citationref hlink="_cw0029" />
     </event>
+    <event handle="_ew0050" change="1" id="E0550">
+      <type>Census</type>
+      <dateval val="1901-03-31" />
+      <place hlink="_pw0002" />
+      <description>The household at Long Paddock</description>
+      <citationref hlink="_cw0030" />
+    </event>
+    <event handle="_ew0051" change="1" id="E0551">
+      <type>Residence</type>
+      <dateval val="1938" />
+      <place hlink="_pw0002" />
+      <description>The cottage behind the workshop</description>
+      <noteref hlink="_nw0013" />
+      <citationref hlink="_cw0031" />
+    </event>
   </events>
   <people>
     <person handle="_p0001" change="1" id="I0001">
@@ -466,6 +481,8 @@
       <eventref hlink="_ew0007" role="Primary" />
       <eventref hlink="_ew0098" role="Primary" />
       <eventref hlink="_ew0099" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
+      <eventref hlink="_ew0051" role="Primary" />
       <objref hlink="_ow0001" />
       <objref hlink="_ow0004" />
       <childof hlink="_f0001" />
@@ -494,6 +511,8 @@
       </name>
       <eventref hlink="_e0003" role="Primary" />
       <eventref hlink="_e0004" role="Primary" />
+      <eventref hlink="_ew0099" role="Primary" />
+      <eventref hlink="_ew0051" role="Primary" />
       <objref hlink="_ow0005" />
       <childof hlink="_f0002" />
       <parentin hlink="_f0006" />
@@ -520,6 +539,7 @@
       </name>
       <eventref hlink="_e0007" role="Primary" />
       <eventref hlink="_e0008" role="Primary" />
+      <eventref hlink="_ew0049" role="Primary" />
       <childof hlink="_f0005" />
       <parentin hlink="_f0007" />
       <tagref hlink="_t4" />
@@ -549,6 +569,7 @@
       </name>
       <eventref hlink="_e0010" role="Primary" />
       <eventref hlink="_ew0009" role="Primary" />
+      <eventref hlink="_ew0051" role="Primary" />
       <objref hlink="_ow0004" />
       <childof hlink="_f0006" />
       <parentin hlink="_f0008" />
@@ -577,6 +598,7 @@
       <eventref hlink="_e0012" role="Primary" />
       <eventref hlink="_ew0046" role="Primary" />
       <eventref hlink="_ew0047" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
       <objref hlink="_ow0006" />
       <parentin hlink="_f0001" />
       <parentin hlink="_f0013" />
@@ -589,6 +611,7 @@
         <first>Edith</first>
         <surname>Moss</surname>
       </name>
+      <eventref hlink="_ew0050" role="Primary" />
       <parentin hlink="_f0001" />
     </person>
     <person handle="_p0010" change="1" id="I0010">
@@ -628,6 +651,8 @@
       </name>
       <eventref hlink="_e0016" role="Primary" />
       <eventref hlink="_e0017" role="Primary" />
+      <eventref hlink="_ew0051" role="Primary" priv="1" />
+      <eventref hlink="_ew0098" role="Primary" />
       <childof hlink="_f0001" />
       <parentin hlink="_f0011" />
       <tagref hlink="_t1" />
@@ -787,6 +812,7 @@
       </name>
       <eventref hlink="_e0036" role="Primary" />
       <eventref hlink="_e0037" role="Primary" />
+      <eventref hlink="_ew0051" role="Primary" />
       <childof hlink="_f0006" />
       <tagref hlink="_t1" />
     </person>
@@ -815,6 +841,7 @@
       </name>
       <eventref hlink="_ew0011" role="Primary" />
       <eventref hlink="_ew0012" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -837,6 +864,7 @@
       </name>
       <eventref hlink="_ew0015" role="Primary" />
       <eventref hlink="_ew0016" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -848,6 +876,8 @@
       </name>
       <eventref hlink="_ew0017" role="Primary" />
       <eventref hlink="_ew0018" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
+      <eventref hlink="_ew0098" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -859,6 +889,7 @@
       </name>
       <eventref hlink="_ew0019" role="Primary" />
       <eventref hlink="_ew0020" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -881,6 +912,7 @@
       </name>
       <eventref hlink="_ew0023" role="Primary" />
       <eventref hlink="_ew0024" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -892,6 +924,7 @@
       </name>
       <eventref hlink="_ew0025" role="Primary" />
       <eventref hlink="_ew0026" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -903,6 +936,7 @@
       </name>
       <eventref hlink="_ew0027" role="Primary" />
       <eventref hlink="_ew0028" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -914,6 +948,7 @@
       </name>
       <eventref hlink="_ew0029" role="Primary" />
       <eventref hlink="_ew0030" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -925,6 +960,8 @@
       </name>
       <eventref hlink="_ew0031" role="Primary" />
       <eventref hlink="_ew0032" role="Primary" />
+      <eventref hlink="_ew0050" role="Primary" />
+      <eventref hlink="_ew0098" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -947,6 +984,7 @@
       </name>
       <eventref hlink="_ew0035" role="Primary" />
       <eventref hlink="_ew0036" role="Primary" />
+      <eventref hlink="_ew0098" role="Primary" />
       <childof hlink="_f0001" />
       <tagref hlink="_t1" />
     </person>
@@ -1272,6 +1310,18 @@
       <confidence>2</confidence>
       <sourceref hlink="_sw0024" />
     </citation>
+    <citation handle="_cw0030" change="1" id="C0530">
+      <page>Household 58</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0025" />
+    </citation>
+    <citation handle="_cw0031" change="1" id="C0531">
+      <page>Folio 12</page>
+      <confidence>2</confidence>
+      <noteref hlink="_nw0014" />
+      <objref hlink="_ow0012" />
+      <sourceref hlink="_sw0026" />
+    </citation>
   </citations>
   <sources>
     <source handle="_sw0001" change="1" id="S0501">
@@ -1351,6 +1401,12 @@
     <source handle="_sw0024" change="1" id="S0524">
       <stitle>Wattle Creek Brass Band minute book</stitle>
     </source>
+    <source handle="_sw0025" change="1" id="S0525">
+      <stitle>Census of New South Wales, 1901</stitle>
+    </source>
+    <source handle="_sw0026" change="1" id="S0526">
+      <stitle>Wattle Creek rate books</stitle>
+    </source>
   </sources>
   <places>
     <placeobj handle="_pw0001" change="1" id="P0501" type="Place">
@@ -1428,6 +1484,9 @@
     <object handle="_ow0011" change="1" id="O0511">
       <file src="/Users/invented/Photos/chapel.jpg" mime="image/jpeg" description="St Aidan's Church, drawn from memory" />
     </object>
+    <object handle="_ow0012" change="1" id="O0512">
+      <file src="/Users/invented/Photos/household.png" mime="image/png" description="Hidden cottage scan" />
+    </object>
   </objects>
   <notes>
     <note handle="_nw0001" change="1" id="N0501" type="Person Note">
@@ -1469,6 +1528,12 @@ He taught all of his nieces and nephews to use a chisel, and kept a jar of boile
     </note>
     <note handle="_nw0012" change="1" id="N0512" type="Citation">
       <text>The informant was his wife, Beatrice.</text>
+    </note>
+    <note handle="_nw0013" change="1" id="N0513" type="Event Note">
+      <text>Hidden cottage note: there were four of them.</text>
+    </note>
+    <note handle="_nw0014" change="1" id="N0514" type="Citation">
+      <text>Hidden rate book memory.</text>
     </note>
   </notes>
 </database>

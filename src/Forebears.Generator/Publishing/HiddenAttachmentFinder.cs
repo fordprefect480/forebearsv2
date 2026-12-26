@@ -26,6 +26,8 @@ public static class HiddenAttachmentFinder
             Hide(person.Handle, ReasonFor(person));
         }
 
+        HideEventsWithPrivateLinks();
+
         foreach (var family in tree.Families)
         {
             var hiddenPartner = family.Partners.FirstOrDefault(hiddenPeople.Contains);
@@ -44,6 +46,22 @@ public static class HiddenAttachmentFinder
         }
 
         return reasonsByHandle;
+
+        // The others at a shared event keep it on their pages, but its notes and scans could name whoever's link is private.
+        void HideEventsWithPrivateLinks()
+        {
+            var linksByEvent = tree.RecordsByHandle.Values
+                .Where(record => record.Kind == RecordKind.Person)
+                .SelectMany(person => person.Links.Where(link => KindOf(link.TargetHandle) == RecordKind.Event).Select(link => (Person: person, Link: link)))
+                .GroupBy(entry => entry.Link.TargetHandle);
+            foreach (var links in linksByEvent.Where(links => links.Select(entry => entry.Person.Handle).Distinct().Count() > 1))
+            {
+                if (links.FirstOrDefault(entry => entry.Link.IsPrivate).Person is { } person)
+                {
+                    Hide(links.Key, $"linked to a shared event, and {person.GrampsId}'s link to that event is private");
+                }
+            }
+        }
 
         RecordKind? KindOf(string handle) => tree.RecordsByHandle.GetValueOrDefault(handle)?.Kind;
 

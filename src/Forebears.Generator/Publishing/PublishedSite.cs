@@ -156,6 +156,12 @@ public sealed record PublishedEvent(string Title, PersonLink? Partner, string? D
     /// <summary>The child it happened to, for an event such as a birth on a parent's or family's page.</summary>
     public PersonLink? Child { get; init; }
 
+    /// <summary>
+    /// The other main participants, oldest first, on a person's page. Anyone living or private is left out, and
+    /// nothing else here may hint that they were there.
+    /// </summary>
+    public IReadOnlyList<PersonLink> SharedWith { get; init; } = [];
+
     /// <summary>Null if the event has no clear year, so it cannot be placed on a timeline.</summary>
     public int? Year { get; init; }
 
@@ -204,7 +210,12 @@ public enum WithheldKind
 {
     PhotoOrScan,
     Text,
+
+    /// <summary>An event that is not on the website, because it belongs to someone living or private.</summary>
     SharedEvent,
+
+    /// <summary>An event that is on the website, but without someone living or private who was there.</summary>
+    UnnamedAtSharedEvent,
 }
 
 public sealed record WithheldItem(WithheldKind Kind, string Item, string Reason);

@@ -48,8 +48,15 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
         }
     }
 
-    public List<PublishedPlace> CreatePages()
+    /// <param name="peopleByAge">The IDs of everyone, oldest first, to put the people at a group event in order.</param>
+    public List<PublishedPlace> CreatePages(IReadOnlyList<string> peopleByAge)
     {
+        var positions = peopleByAge.Select((id, index) => (id, index)).ToDictionary(entry => entry.id, entry => entry.index);
+        foreach (var (_, _, people) in eventsByPlace.Values.SelectMany(events => events).Where(entry => entry.People.Count > 2))
+        {
+            people.Sort((first, second) => positions[first.GrampsId].CompareTo(positions[second.GrampsId]));
+        }
+
         var placesByEnclosingPlace = publishedPlaces.Values
             .Where(place => FindVisiblePath(place).Count > 1)
             .ToLookup(place => FindVisiblePath(place)[1].GrampsId);

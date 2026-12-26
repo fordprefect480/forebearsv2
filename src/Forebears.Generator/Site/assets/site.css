@@ -465,6 +465,57 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 }
 
 /*
+ * The people at a shared event. The names behind "+ 7 more" join the end of the same list, so everything between
+ * the two lists is display: contents. The link then goes, but stays in view while a keyboard is on it.
+ */
+.shared-with { margin-top: 0.2rem; }
+.names { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; }
+.names li { max-width: 100%; }
+.more-people, .more-people details, .more-people ul, .more-people details[open]::details-content { display: contents; }
+
+.names a.person {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.2rem 0.6rem;
+  border: solid transparent;
+  border-width: 0.35rem 0;
+  border-radius: 0 0.5rem 0.5rem 0 / 0 0.85rem 0.85rem 0;
+  background-clip: padding-box;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* A new name lands under the pointer, so for half a second a double-click cannot open it by mistake. */
+.more-people details[open] a { animation: ignore-clicks 0.5s; }
+@keyframes ignore-clicks { 0%, 99% { pointer-events: none; } }
+
+.more-people summary {
+  position: relative;
+  padding: 0.55rem 0.2rem;
+  cursor: pointer;
+  line-height: 1.25;
+  list-style: none;
+  text-decoration: underline 0.09em;
+  text-underline-offset: 0.17em;
+}
+
+/* On place pages, names come first in every row, so a group's names go above the event's title. */
+.group-event { display: flex; flex-direction: column; }
+.group-event .names { order: -1; margin-top: -0.35rem; }
+
+.more-people summary::-webkit-details-marker { display: none; }
+.more-people summary:hover { color: var(--line); text-decoration-thickness: 0.16em; }
+
+.more-people details[open] summary:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/*
  * An event's sources. The closed line is under nearly every event, so it is grey with a thin underline. Open, they
  * sit in a grey panel. Their text is smaller than anywhere else on the site, so that the event still leads.
  */
@@ -747,6 +798,7 @@ button.button { border: 0; cursor: pointer; }
   .timeline { --year-size: 2.5rem; --age-spacing: 0.12; --dot-size: 1.1rem; --event-gap: 2rem; }
   .timeline > li { grid-template-columns: 6rem var(--marker-width) minmax(0, 1fr); column-gap: 1.1rem; }
   .timeline-details { padding-top: 0.35rem; }
+  .shared-with { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; align-items: baseline; }
   .event-sources ul { margin-left: 1.3rem; padding-inline: 1.1rem; }
   .family-group { padding-block: 1.1rem; }
   .family-group .row + .row { margin-left: 0; padding-left: 0; border-left: 0; }
@@ -862,6 +914,10 @@ button.button { border: 0; cursor: pointer; }
   /* The Evidence section prints every source, so only lists that the reader opened are printed here. */
   .event-sources:not([open]) { display: none; }
   .event-sources ul { font-size: 11pt; }
+  @supports selector(::details-content) {
+    .more-people details::details-content { display: contents; content-visibility: visible; }
+    .more-people summary { display: none; }
+  }
   .book { display: block; }
   .side-choice { background: none; color: var(--ink); }
   h2 { break-after: avoid; }

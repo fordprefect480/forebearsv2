@@ -22,6 +22,12 @@ public sealed class PublishedSiteBuilder
     private readonly AttachmentPublisher attachments;
     private readonly PlacePublisher places;
     private readonly ILookup<string, Person> hiddenPeopleByEventId;
+
+    /// <summary>Everyone each event belongs to, and whether their own link to it is private.</summary>
+    private readonly ILookup<string, (Person Person, bool IsLinkPrivate)> participantsByEventId;
+
+    /// <summary>Events recorded on a family that has a living or private partner.</summary>
+    private readonly HashSet<string> eventIdsOfHiddenPartners;
     private readonly ILookup<Person, Family> familiesAsPartner;
     private readonly ILookup<Person, Family> familiesAsChild;
     private readonly Dictionary<Person, PersonLink> links;
@@ -45,6 +51,16 @@ public sealed class PublishedSiteBuilder
         hiddenPeopleByEventId = hiddenPeople
             .SelectMany(person => person.OwnEvents.Select(lifeEvent => (person, lifeEvent.GrampsId)))
             .ToLookup(pair => pair.GrampsId, pair => pair.person);
+        participantsByEventId = tree.People
+            .SelectMany(person => person.OwnEvents
+                .GroupBy(lifeEvent => lifeEvent.GrampsId)
+                .Select(links => (links.Key, Participant: (person, links.Any(lifeEvent => lifeEvent.IsPrivate)))))
+            .ToLookup(entry => entry.Key, entry => entry.Participant);
+        eventIdsOfHiddenPartners = tree.Families
+            .Where(family => HiddenPartner(family) is not null)
+            .SelectMany(family => family.Events)
+            .Select(lifeEvent => lifeEvent.GrampsId)
+            .ToHashSet();
 
         var publicFamilies = tree.Families.Where(family => !family.IsPrivate).ToList();
         familiesAsPartner = publicFamilies
@@ -70,7 +86,7 @@ public sealed class PublishedSiteBuilder
         var families = builder.familyPages.Values.ToList();
 
         // Places can use sources, so source pages come last.
-        var placePages = builder.places.CreatePages();
+        var placePages = builder.places.CreatePages(builder.SortByBirth(builder.links.Keys).Select(person => person.GrampsId).ToList());
         var sourcePages = builder.attachments.CreateSourcePages();
         builder.attachments.ListHiddenPhotos();
         return new PublishedSite(
@@ -350,13 +366,25 @@ public sealed class PublishedSiteBuilder
 
     private Person? HiddenPartner(Family family) => family.Partners.FirstOrDefault(hiddenPeople.Contains);
 
-    /// <summary>An event such as a marriage belongs to everyone in it, so it is left out if any of them is living or private.</summary>
+    /// <summary>
+    /// A person's own event stays on their page even if someone living or private shared it, because the page never
+    /// says so. A birth or marriage does not, because its date is theirs too. Nor does an event recorded on a family
+    /// with a living or private partner.
+    /// </summary>
     private List<PersonalEvent> FindPublicEvents(Person person)
     {
         var events = new List<PersonalEvent>();
         foreach (var lifeEvent in person.OwnEvents.Where(lifeEvent => !lifeEvent.IsPrivate))
         {
-            AddUnlessShared(new PersonalEvent(lifeEvent, null, null, IsFromFamily: false));
+            var entry = new PersonalEvent(lifeEvent, null, null, IsFromFamily: false);
+            if (lifeEvent.IsBirthOrMarriage || eventIdsOfHiddenPartners.Contains(lifeEvent.GrampsId))
+            {
+                AddUnlessShared(entry);
+            }
+            else
+            {
+                events.Add(entry);
+            }
         }
 
         foreach (var family in familiesAsPartner[person])
@@ -407,6 +435,44 @@ public sealed class PublishedSiteBuilder
         FindChildOf(family, lifeEvent) is { } child
         && (family.PrivateChildren.Contains(child) || child.OwnEvents.Any(own => own.GrampsId == lifeEvent.GrampsId && own.IsPrivate));
 
+    /// <summary>The other main participants who may be named.</summary>
+    private List<PersonLink> FindOthersAt(LifeEvent lifeEvent, Person person) =>
+        SortByBirth(participantsByEventId[lifeEvent.GrampsId]
+                .Where(participant => !participant.IsLinkPrivate && !hiddenPeople.Contains(participant.Person) && participant.Person != person)
+                .Select(participant => participant.Person))
+            .Select(other => links[other])
+            .ToList();
+
+    /// <summary>
+    /// Tells the owner who the event's pages do not mention. Text such as "Household of seven" could still hint at
+    /// them, and only the owner can judge that, so the report quotes it.
+    /// </summary>
+    private void ReportUnnamedPeople(LifeEvent lifeEvent, PublishedEvent published)
+    {
+        var unnamed = participantsByEventId[lifeEvent.GrampsId]
+            .Where(participant => participant.IsLinkPrivate || hiddenPeople.Contains(participant.Person))
+            .Select(participant => hiddenPeople.Contains(participant.Person)
+                ? AttachmentPublisher.DescribeHiddenPerson(participant.Person)
+                : $"{participant.Person}, whose link to it is private")
+            .ToList();
+        if (unnamed.Count == 0)
+        {
+            return;
+        }
+
+        var shownText = published.Sources
+            .SelectMany(source => source.Citations)
+            .Select(citation => citation.Page)
+            .Prepend(published.Description)
+            .OfType<string>()
+            .Select(text => $"\"{text}\"")
+            .ToList();
+        attachments.Withhold(
+            WithheldKind.UnnamedAtSharedEvent,
+            $"{lifeEvent.Type} event {lifeEvent.GrampsId}",
+            $"it does not mention {string.Join("; or ", unnamed)}{(shownText.Count == 0 ? "" : $". This text is still shown: {string.Join(", ", shownText)}")}");
+    }
+
     private void WithholdSharedEvent(Person person, LifeEvent lifeEvent, Person hiddenPerson) =>
         WithholdEvent(person, lifeEvent, $"it is shared with {AttachmentPublisher.DescribeHiddenPerson(hiddenPerson)}");
 
@@ -454,7 +520,13 @@ public sealed class PublishedSiteBuilder
         {
             Child = child is null ? null : links[child],
             Sources = attachments.PublishEventSources(lifeEvent),
+            SharedWith = entry.IsFromFamily ? [] : FindOthersAt(lifeEvent, person),
         };
+        if (!entry.IsFromFamily)
+        {
+            ReportUnnamedPeople(lifeEvent, published);
+        }
+
         if (dateText is not null)
         {
             published = published with

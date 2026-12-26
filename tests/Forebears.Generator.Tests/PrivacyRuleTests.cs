@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Forebears.Generator.Publishing;
 using Forebears.Generator.Site;
 
@@ -81,11 +82,11 @@ public class PrivacyRuleTests
             Dead(site).Events.Select(lifeEvent => (lifeEvent.Title, lifeEvent.IsAfterDeath)));
     }
 
-    /// <summary>The page never names a witness, so an ancestor's own event stays. Its photos may show the witness, so they go.</summary>
+    /// <summary>The page never names the living person, so an ancestor's own event stays. Its photos may show them, so they go.</summary>
     [Theory]
-    [InlineData("Primary", new[] { "Death" })]
-    [InlineData("Witness", new[] { "Census", "Death" })]
-    public void An_event_shared_with_a_living_person_depends_on_their_role(string role, string[] expectedEvents)
+    [InlineData("Primary")]
+    [InlineData("Witness")]
+    public void An_event_shared_with_a_living_person_stays_without_its_photos(string role)
     {
         var site = Build(
             events: """<event handle="_c" id="E2"><type>Census</type><dateval val="1980"/><objref hlink="_o"/></event>""",
@@ -93,8 +94,118 @@ public class PrivacyRuleTests
             living: $"""<eventref hlink="_c" role="{role}"/>""",
             other: """<objects><object handle="_o" id="O1"><file src="arthur.jpg" mime="image/jpeg" description="Scan"/></object></objects>""");
 
-        Assert.Equal(expectedEvents, Dead(site).Events.Select(lifeEvent => lifeEvent.Title));
+        Assert.Equal(["Census", "Death"], Dead(site).Events.Select(lifeEvent => lifeEvent.Title));
+        Assert.Empty(Dead(site).Events[0].SharedWith);
+        Assert.Empty(site.FindPerson("I2").Events);
         Assert.Empty(site.Images);
+    }
+
+    [Theory]
+    [InlineData("living", "", "I2")]
+    [InlineData("private", "", "I5")]
+    [InlineData("private link", "", "I4")]
+    public void Someone_hidden_at_a_shared_event_is_never_named_or_counted(string hidden, string description, string hiddenId)
+    {
+        var (shown, unshared) = (BuildHousehold(hidden, description), BuildHousehold("nobody", description));
+
+        foreach (var site in new[] { shown, unshared })
+        {
+            var census = Assert.Single(Dead(site).Events, lifeEvent => lifeEvent.Title == "Census");
+            Assert.Equal(["Amy Dead"], census.SharedWith.Select(person => person.Name));
+            Assert.Equal(["Dan Dead"], Assert.Single(site.FindPerson("I3").Events, lifeEvent => lifeEvent.Title == "Census").SharedWith.Select(person => person.Name));
+            Assert.Equal(["Dan Dead", "Amy Dead"], Assert.Single(Assert.Single(site.Places).Events).People.Select(person => person.Name));
+            Assert.DoesNotContain(site.People, person => person.Link.GrampsId == hiddenId && person.Events.Any(lifeEvent => lifeEvent.Title == "Census"));
+            Assert.Equal(["Dan Dead", "Amy Dead"], Assert.Single(Assert.Single(site.Sources).Mentions).Pages.Select(page => page.Title));
+        }
+
+        // Apart from the notes and scans, the page is the same as if they had not been there.
+        Assert.Equal(RenderCensus(unshared).Replace("""<div class="note">Seven at the table.</div>""", ""), RenderCensus(shown));
+        Assert.Empty(shown.Images);
+        Assert.Single(unshared.Images);
+
+        // Line breaks are left out, because they differ and nobody sees them.
+        static string RenderCensus(PublishedSite site)
+        {
+            var html = PageParts.RenderTimeline(Dead(site).Events.Where(lifeEvent => lifeEvent.Title == "Census").ToList()).ToString();
+            return Regex.Replace(Regex.Replace(html, """<div class="scans">.*?</div>""", "", RegexOptions.Singleline), @"\s*\n\s*", "");
+        }
+    }
+
+    [Fact]
+    public void The_report_says_who_was_left_unnamed_and_quotes_what_is_still_shown()
+    {
+        var item = Assert.Single(BuildHousehold("living", "Household of three").Withheld, item => item.Kind == WithheldKind.UnnamedAtSharedEvent);
+
+        Assert.Equal("Census event E2", item.Item);
+        Assert.Contains("Zoë Anne Quick (I2), who is treated as living", item.Reason);
+        Assert.Contains("\"Household of three\"", item.Reason);
+        Assert.Contains("\"Folio 3\"", item.Reason);
+        Assert.DoesNotContain(BuildHousehold("nobody", "").Withheld, item => item.Kind == WithheldKind.UnnamedAtSharedEvent);
+    }
+
+    [Fact]
+    public void A_shared_events_description_is_still_checked_for_hidden_names()
+    {
+        var site = BuildHousehold("living", "With Zoe Quick");
+
+        Assert.Null(Dead(site).Events[0].Description);
+        Assert.Null(Assert.Single(Assert.Single(site.Places).Events).Description);
+        Assert.DoesNotContain("Quick", Assert.Single(site.Withheld, item => item.Kind == WithheldKind.UnnamedAtSharedEvent).Reason.Split("still shown")[^1]);
+    }
+
+    /// <summary>Its date could be the living person's own birthday or wedding day.</summary>
+    [Theory]
+    [InlineData("Birth")]
+    [InlineData("Baptism")]
+    [InlineData("Marriage")]
+    [InlineData("Divorce Filing")]
+    public void A_birth_or_marriage_shared_with_a_living_person_is_left_out(string type)
+    {
+        var site = Build(
+            events: $"""<event handle="_c" id="E2"><type>{type}</type><dateval val="1980"/></event>""",
+            person: """<eventref hlink="_c" role="Primary"/>""",
+            living: """<eventref hlink="_c" role="Primary"/>""");
+
+        Assert.Equal(["Death"], Dead(site).Events.Select(lifeEvent => lifeEvent.Title));
+        Assert.Contains(site.Withheld, item => item.Kind == WithheldKind.SharedEvent && item.Item.Contains("E2"));
+    }
+
+    [Fact]
+    public void A_shared_event_also_recorded_on_a_family_with_a_living_partner_is_left_out()
+    {
+        var site = Build(
+            events: """<event handle="_c" id="E2"><type>Residence</type><dateval val="1980"/></event>""",
+            person: """<eventref hlink="_c" role="Primary"/>""",
+            living: """<eventref hlink="_c" role="Primary"/>""",
+            family: """<eventref hlink="_c" role="Family"/>""");
+
+        Assert.Equal(["Death"], Dead(site).Events.Select(lifeEvent => lifeEvent.Title));
+    }
+
+    [Theory]
+    [InlineData("priv=\"1\"", "")]
+    [InlineData("", "priv=\"1\"")]
+    public void A_private_event_or_a_private_link_to_it_stays_off_the_persons_own_page(string eventPrivacy, string linkPrivacy)
+    {
+        var site = Build(
+            events: $"""<event handle="_c" id="E2" {eventPrivacy}><type>Census</type><dateval val="1911"/></event><event handle="_d3" id="E3"><type>Death</type></event>""",
+            person: $"""<eventref hlink="_c" role="Primary" {linkPrivacy}/>""",
+            people: """<person handle="_amy" id="I3"><gender>F</gender><name type="Birth Name"><first>Amy</first><surname>Dead</surname></name><eventref hlink="_d3" role="Primary"/><eventref hlink="_c" role="Primary"/></person>""");
+
+        Assert.Equal(["Death"], Dead(site).Events.Select(lifeEvent => lifeEvent.Title));
+        Assert.All(site.FindPerson("I3").Events, lifeEvent => Assert.Empty(lifeEvent.SharedWith));
+    }
+
+    /// <summary>Witnesses are not named.</summary>
+    [Fact]
+    public void Only_main_participants_are_named()
+    {
+        var site = Build(
+            events: """<event handle="_c" id="E2"><type>Census</type><dateval val="1911"/></event><event handle="_d3" id="E3"><type>Death</type></event>""",
+            person: """<eventref hlink="_c" role="Primary"/>""",
+            people: """<person handle="_amy" id="I3"><gender>F</gender><name type="Birth Name"><first>Amy</first><surname>Dead</surname></name><eventref hlink="_d3" role="Primary"/><eventref hlink="_c" role="Witness"/></person>""");
+
+        Assert.Empty(Dead(site).Events[0].SharedWith);
     }
 
     [Fact]
@@ -170,6 +281,31 @@ public class PrivacyRuleTests
         Assert.Equal((1000, 800), (cleaned.Width, cleaned.Height));
         Assert.Null(ImageCleaner.Clean(original[..500]));
         Assert.Null(ImageCleaner.Clean("GIF89a"u8.ToArray()));
+    }
+
+    /// <summary>A census with Dan and Amy, who have died, and perhaps someone hidden. It has a note and a scan.</summary>
+    private static PublishedSite BuildHousehold(string hidden, string description)
+    {
+        const string reference = """<eventref hlink="_c" role="Primary"/>""";
+        return Build(
+            events: $"""
+                <event handle="_c" id="E2"><type>Census</type><dateval val="1980"/><place hlink="_p"/><description>{description}</description><noteref hlink="_n"/><citationref hlink="_cite"/></event>
+                <event handle="_burial" id="E3"><type>Burial</type></event>
+                <event handle="_probate" id="E4"><type>Probate</type></event>
+                """,
+            person: reference,
+            living: hidden == "living" ? reference : "",
+            people: $"""
+                <person handle="_amy" id="I3"><gender>F</gender><name type="Birth Name"><first>Amy</first><surname>Dead</surname></name>{reference}<eventref hlink="_probate" role="Primary"/></person>
+                <person handle="_bob" id="I4"><gender>M</gender><name type="Birth Name"><first>Bob</first><surname>Dead</surname></name><eventref hlink="_burial" role="Primary"/>{(hidden == "private link" ? reference.Replace("/>", " priv=\"1\"/>") : "")}</person>
+                <person handle="_cat" id="I5" priv="1"><gender>F</gender><name type="Birth Name"><first>Cat</first><surname>Secret</surname></name>{(hidden == "private" ? reference : "")}</person>
+                """,
+            other: """
+                <citations><citation handle="_cite" id="C1"><page>Folio 3</page><objref hlink="_o"/><sourceref hlink="_s"/></citation></citations>
+                <sources><source handle="_s" id="S1"><stitle>Household returns</stitle></source></sources>
+                <places><placeobj handle="_p" id="P1" type="Place"><pname value="Mill Street"/></placeobj></places>
+                <objects><object handle="_o" id="O1"><file src="arthur.jpg" mime="image/jpeg" description="Scan"/></object></objects>
+                """ + Note("Seven at the table."));
     }
 
     private static string Note(string text) => $"""<notes><note handle="_n" id="N1" type="General"><text>{text}</text></note></notes>""";

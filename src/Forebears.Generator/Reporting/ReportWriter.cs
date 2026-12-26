@@ -30,7 +30,8 @@ public static class ReportWriter
         summary.AppendLine($"In no branch: {data.PeopleWithoutBranch.Count()}");
         summary.AppendLine($"Treated as living: {data.LivingPeople.Count()}");
         summary.AppendLine($"Likely tagging gaps: {data.TaggingGaps.Likely.Count}. Worth checking: {data.TaggingGaps.WorthChecking.Count}.");
-        summary.AppendLine($"Left out of the website: {data.Site.Withheld.Count} photos, notes and shared events");
+        summary.AppendLine($"Left out of the website: {data.Site.Withheld.Count(item => item.Kind != WithheldKind.UnnamedAtSharedEvent)} photos, notes and shared events");
+        summary.AppendLine($"Shared events that leave someone unnamed: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.UnnamedAtSharedEvent)}");
         summary.AppendLine($"Records to fix: {RecordsToFix(data).Count()}");
         foreach (var warning in data.Warnings)
         {
@@ -129,12 +130,19 @@ public static class ReportWriter
         report.AppendLine();
         WriteGroup("### Photos and scans", WithheldKind.PhotoOrScan);
         WriteGroup("### Notes and other text", WithheldKind.Text);
-        WriteGroup("### Events shared with someone living or private", WithheldKind.SharedEvent);
+        WriteGroup(
+            "### Births, marriages and family events shared with someone living or private",
+            WithheldKind.SharedEvent,
+            "These are left out completely, because their dates belong to that person too.");
+        WriteGroup(
+            "### Other shared events, shown without someone living or private",
+            WithheldKind.UnnamedAtSharedEvent,
+            "People who have died keep these events on their pages. The event's notes and scans are left out, and nobody hidden is named or counted. Please check the text still shown, because words such as \"Household of seven\" could hint at someone.");
 
-        void WriteGroup(string heading, WithheldKind kind) => WriteList(
+        void WriteGroup(string heading, WithheldKind kind, string? introduction = null) => WriteList(
             report,
             heading,
-            null,
+            introduction,
             data.Site.Withheld.Where(item => item.Kind == kind).Select(item => Escape($"{item.Item}: {item.Reason}")));
     }
 

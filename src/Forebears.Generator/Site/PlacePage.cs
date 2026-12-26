@@ -24,13 +24,36 @@ public static class PlacePage
         ],
         place.Branches);
 
-    private static Html RenderEvent(PublishedPlaceEvent placeEvent) => PageParts.RenderEvent(
-        placeEvent.Date,
-        Html.Join(placeEvent.People.Select(person => PageParts.RenderPersonLink(person)), " and "),
-        Html.Of($"""
-            <p>{placeEvent.Title}</p>
-            {Html.IfAny(placeEvent.Description, description => Html.Of($"<p>{description}</p>"))}
-            """));
+    private static Html RenderEvent(PublishedPlaceEvent placeEvent) => Html.Of($"""
+        <div class="row">
+        <p class="event-date">{placeEvent.Date ?? "Date not known"}</p>
+        {(placeEvent.People.Count > 2 ? RenderGroupEvent(placeEvent) : RenderEventOfOneOrTwo(placeEvent))}
+        </div>
+
+        """);
+
+    private static Html RenderEventOfOneOrTwo(PublishedPlaceEvent placeEvent) => Html.Of($"""
+        <div>
+        <h3 class="event-title">{Html.Join(placeEvent.People.Select(person => PageParts.RenderPersonLink(person)), " and ")}</h3>
+        <p>{placeEvent.Title}</p>
+        {RenderDescription(placeEvent)}
+        </div>
+        """);
+
+    /// <summary>
+    /// A heading cannot hold a list, so the event's title is the heading. The styles still show the names first, as
+    /// in the other rows.
+    /// </summary>
+    private static Html RenderGroupEvent(PublishedPlaceEvent placeEvent) => Html.Of($"""
+        <div class="group-event">
+        <h3>{placeEvent.Title}</h3>
+        {PageParts.RenderNames(placeEvent.People, placeEvent.Title)}
+        {RenderDescription(placeEvent)}
+        </div>
+        """);
+
+    private static Html RenderDescription(PublishedPlaceEvent placeEvent) =>
+        Html.IfAny(placeEvent.Description, description => Html.Of($"<p>{description}</p>"));
 
     private static Html RenderPlacesWithin(IReadOnlyList<PageLink> places) => places.Count == 0
         ? Html.Empty

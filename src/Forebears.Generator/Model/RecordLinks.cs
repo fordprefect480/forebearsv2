@@ -21,4 +21,5 @@ public sealed record LinkedRecord(string Handle, string GrampsId, RecordKind Kin
 
 /// <param name="ChildHandle">For links inside a family's entry for one child, that child. Otherwise null.</param>
 /// <param name="IsDirect">True if the link is on the record itself, not inside something like an attribute.</param>
-public sealed record RecordLink(string TargetHandle, string? ChildHandle, bool IsDirect);
+/// <param name="IsPrivate">True if the link itself is private, whatever the records at each end.</param>
+public sealed record RecordLink(string TargetHandle, string? ChildHandle, bool IsDirect, bool IsPrivate);

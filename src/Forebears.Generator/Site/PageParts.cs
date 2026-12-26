@@ -183,9 +183,46 @@ public static class PageParts
     private static Html RenderEventDetails(PublishedEvent lifeEvent) => Html.Of($"""
         {Html.IfAny(lifeEvent.Description, description => Html.Of($"<p>{description}</p>"))}
         {Html.IfAny(lifeEvent.Place, place => Html.Of($"""<p class="event-place">{RenderLink(place)}</p>"""))}
+        {RenderSharedWith(lifeEvent)}
         {RenderNotes(lifeEvent.Notes)}
         {RenderEventSources(lifeEvent)}
         """);
+
+    private const int NamesShownAtFirst = 4;
+
+    private static Html RenderSharedWith(PublishedEvent lifeEvent) => lifeEvent.SharedWith.Count == 0
+        ? Html.Empty
+        : Html.Of($"""
+            <div class="shared-with">
+            <p>With</p>
+            {RenderNames(lifeEvent.SharedWith, lifeEvent.Title)}
+            </div>
+            """);
+
+    /// <summary>The people at an event. A link at the end of the first few names opens the rest in place.</summary>
+    /// <param name="eventTitle">Tells screen readers which event the link is for.</param>
+    public static Html RenderNames(IReadOnlyList<PersonLink> people, string eventTitle)
+    {
+        // "+ 1 more" would take as much room as the name it hides.
+        var shownAtFirst = people.Count == NamesShownAtFirst + 1 ? people.Count : NamesShownAtFirst;
+        return Html.Of($"""
+            <ul class="names">
+            {Html.Each(people.Take(shownAtFirst), RenderName)}
+            {(people.Count <= shownAtFirst ? Html.Empty : Html.Of($"""
+            <li class="more-people">
+            <details>
+            <summary>+ {people.Count - shownAtFirst} more<span class="for-screen-readers"> people for {eventTitle}</span></summary>
+            <ul>
+            {Html.Each(people.Skip(shownAtFirst), RenderName)}
+            </ul>
+            </details>
+            </li>
+            """))}
+            </ul>
+            """);
+
+        static Html RenderName(PersonLink person) => Html.Of($"<li>{RenderPersonLink(person)}</li>");
+    }
 
     /// <summary>
     /// A quiet line that opens to show what backs the event up. The author and publication details are left to the
@@ -208,17 +245,6 @@ public static class PageParts
             </ul>
             </details>
             """);
-
-    public static Html RenderEvent(string? date, Html title, Html details) => Html.Of($"""
-        <div class="row">
-        <p class="event-date">{date ?? "Date not known"}</p>
-        <div>
-        <h3 class="event-title">{title}</h3>
-        {details}
-        </div>
-        </div>
-
-        """);
 
     public static Html RenderPhotos(IReadOnlyList<PublishedImage> photos, string pageTitle) => photos.Count == 0
         ? Html.Empty

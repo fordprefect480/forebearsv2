@@ -52,6 +52,10 @@ public sealed class WebsiteTests : IDisposable
     [InlineData("hidden page text")]
     [InlineData("Source of the hidden event")]
     [InlineData("Hidden event page")]
+    [InlineData("Hidden cottage note")]
+    [InlineData("Hidden cottage scan")]
+    [InlineData("Hidden rate book memory")]
+    [InlineData("O0512")]
     public void Hidden_details_appear_in_no_file(string hiddenText)
     {
         foreach (var file in Directory.EnumerateFiles(outputPath, "*", SearchOption.AllDirectories))
@@ -255,6 +259,87 @@ public sealed class WebsiteTests : IDisposable
     }
 
     [Fact]
+    public void A_shared_event_names_everyone_else_oldest_first()
+    {
+        var census = data.Site.FindPerson("I0001").Events.Single(lifeEvent => lifeEvent.Title == "Census");
+
+        // Harold was born between 1892 and 1896. Edith's birth date is not known, so she comes last.
+        Assert.Equal(
+            ["William", "Alfred", "Ernest", "Harold", "Florence", "Percy", "Agnes", "Cecil", "Winifred", "Stanley", "Edith"],
+            census.SharedWith.Select(person => person.Name.Split(' ')[0]));
+
+        var item = ReadTimelineItem("I0001", "Census");
+        Assert.Contains("""<summary>+ 7 more<span class="for-screen-readers"> people for Census</span></summary>""", item);
+        Assert.Equal(4, Regex.Count(item.Split("<details")[0], "class=\"person"));
+        Assert.Equal(11, Regex.Count(item, "class=\"person"));
+    }
+
+    [Fact]
+    public void A_place_page_shortens_a_long_list_of_people_but_not_a_couple()
+    {
+        var town = data.Site.Places.Single(place => place.Name == "Wattle Creek");
+        var census = town.Events.Single(placeEvent => placeEvent.Title == "Census");
+        Assert.Equal(["William", "Alfred", "Ernest", "Harold"], census.People.Take(4).Select(person => person.Name.Split(' ')[0]));
+        Assert.Equal("Edith Moss", census.People[^1].Name);
+
+        var rows = File.ReadAllText(Path.Combine(outputPath, town.Page.Path)).Split("<div class=\"row\">");
+        var censusRow = rows.Single(row => row.Contains("<h3>Census</h3>"));
+        Assert.Contains("+ 8 more", censusRow);
+        Assert.Equal(12, Regex.Count(censusRow, "class=\"person"));
+
+        var cottageRow = rows.Single(row => row.Contains("The cottage behind the workshop"));
+        Assert.Matches("Arthur Ashford</a> and <a [^>]*>Beatrice Birch</a></h3>", cottageRow);
+        Assert.DoesNotContain("more-people", cottageRow);
+    }
+
+    [Theory]
+    [InlineData(4, null)]
+    [InlineData(5, null)]
+    [InlineData(6, "+ 2 more")]
+    public void The_link_never_hides_just_one_name(int count, string? expectedLink)
+    {
+        var people = Enumerable.Range(1, count).Select(number => new PersonLink($"I{number}", $"Person {number}", null, null)).ToList();
+
+        var html = PageParts.RenderNames(people, "Census").ToString();
+
+        Assert.Equal(count, Regex.Count(html, "class=\"person"));
+        Assert.Equal(expectedLink is not null, html.Contains("<details>"));
+        Assert.Contains(expectedLink ?? "", html);
+    }
+
+    [Fact]
+    public void Up_to_four_people_are_all_shown()
+    {
+        var residence = ReadTimelineItem("I0001", "Residence");
+        Assert.Equal(4, Regex.Count(residence, "class=\"person"));
+        Assert.DoesNotContain("more-people", residence);
+        Assert.Contains("Beatrice Birch", ReadTimelineItem("I0001", "Travel"));
+
+        var undated = ReadPage("I0003").Split("<ul class=\"undated\">")[1];
+        Assert.Contains("Dorothy Dunmore", undated);
+        Assert.DoesNotContain("shared-with", ReadTimelineItem("I0001", "Occupation"));
+    }
+
+    [Fact]
+    public void People_who_are_living_or_private_are_not_counted_at_a_shared_event()
+    {
+        foreach (var (person, other) in new[] { ("I0001", "Beatrice Birch"), ("I0002", "Arthur Ashford") })
+        {
+            var cottage = data.Site.FindPerson(person).Events.Single(lifeEvent => lifeEvent.Description == "The cottage behind the workshop");
+            Assert.Equal([other], cottage.SharedWith.Select(link => link.Name));
+            Assert.Empty(cottage.Notes);
+        }
+
+        var town = data.Site.Places.Single(place => place.Name == "Wattle Creek");
+        Assert.Equal(["Arthur Ashford", "Beatrice Birch"], town.Events.Single(placeEvent => placeEvent.Description == "The cottage behind the workshop").People.Select(person => person.Name));
+        Assert.DoesNotContain(data.Site.FindPerson("I0013").Events, lifeEvent => lifeEvent.Description == "The cottage behind the workshop");
+
+        var report = ReportWriter.WriteReport(data);
+        Assert.Contains("- Residence event E0551: ", report);
+        Assert.Contains("Samuel Ashford (I0013), whose link to it is private", report);
+    }
+
+    [Fact]
     public void Half_siblings_are_grouped_by_their_parents()
     {
         var arthur = data.Site.FindPerson("I0001");
@@ -297,6 +382,9 @@ public sealed class WebsiteTests : IDisposable
         Assert.Throws<UserFacingException>(() => SiteWriter.Write(data.Site, outputPath));
         Assert.True(File.Exists(Path.Combine(outputPath, "people", "I0001.html")));
     }
+
+    private string ReadTimelineItem(string pageName, string eventTitle) =>
+        ReadPage(pageName).Split("<div class=\"timeline-when\">").First(item => item.Contains($">{eventTitle}</h3>"));
 
     private string ReadPage(string pageName) => File.ReadAllText(Path.Combine(outputPath, "people", $"{pageName}.html"));
 }
