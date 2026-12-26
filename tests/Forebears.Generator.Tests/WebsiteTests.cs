@@ -1,8 +1,7 @@
 using System.Text;
-using Forebears.Generator.Gramps;
+using System.Text.RegularExpressions;
 using Forebears.Generator.Publishing;
 using Forebears.Generator.Reporting;
-using Forebears.Generator.Settings;
 using Forebears.Generator.Site;
 
 namespace Forebears.Generator.Tests;
@@ -11,11 +10,7 @@ namespace Forebears.Generator.Tests;
 public sealed class WebsiteTests : IDisposable
 {
     private readonly string outputPath = Path.Combine(Path.GetTempPath(), $"forebears-{Guid.NewGuid():N}");
-    private readonly ReportData data = ReportData.Create(
-        GrampsXmlReader.ReadFile(RepositoryFiles.Find("samples/website-family.gramps")),
-        SettingsReader.ReadFile(RepositoryFiles.Find("samples/website-family.settings.json")),
-        new DateOnly(2026, 1, 1),
-        new MediaFolder(RepositoryFiles.Find("samples/media")));
+    private readonly ReportData data = Samples.ReadWebsiteFamily();
 
     public WebsiteTests() => SiteWriter.Write(data.Site, outputPath);
 
@@ -103,7 +98,7 @@ public sealed class WebsiteTests : IDisposable
         foreach (var page in Directory.EnumerateFiles(outputPath, "*.html", SearchOption.AllDirectories))
         {
             var html = File.ReadAllText(page);
-            foreach (var link in System.Text.RegularExpressions.Regex.Matches(html, "(?:href|src)=\"([^\"]+)\"").Select(match => match.Groups[1].Value))
+            foreach (var link in Regex.Matches(html, "(?:href|src)=\"([^\"]+)\"").Select(match => match.Groups[1].Value))
             {
                 if (link.StartsWith('#'))
                 {
@@ -120,7 +115,7 @@ public sealed class WebsiteTests : IDisposable
     [Fact]
     public void Children_are_grouped_by_couple()
     {
-        var william = data.Site.People.Single(person => person.Link.GrampsId == "I0008");
+        var william = data.Site.FindPerson("I0008");
 
         Assert.Equal([16, 2, 1], william.Couples.Select(couple => couple.Children.Count));
         Assert.Equal("Edith Moss", william.Couples[0].Partner!.Name);
@@ -187,7 +182,7 @@ public sealed class WebsiteTests : IDisposable
     [Fact]
     public void Half_siblings_are_grouped_by_their_parents()
     {
-        var arthur = data.Site.People.Single(person => person.Link.GrampsId == "I0001");
+        var arthur = data.Site.FindPerson("I0001");
 
         Assert.Equal(15, arthur.Siblings.Count);
         Assert.Equal(

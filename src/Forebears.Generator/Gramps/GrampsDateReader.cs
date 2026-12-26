@@ -37,31 +37,32 @@ public static partial class GrampsDateReader
         }
 
         var isSingleDate = element.Name.LocalName == "dateval";
-        var start = ReadDay((string?)element.Attribute(isSingleDate ? "val" : "start"), calendar);
-        var stop = isSingleDate ? start : ReadDay((string?)element.Attribute("stop"), calendar);
-        if (start is null || stop is null)
+        var startText = (string?)element.Attribute(isSingleDate ? "val" : "start");
+        var readStart = ReadDays(startText, calendar);
+        var readStop = isSingleDate ? readStart : ReadDays((string?)element.Attribute("stop"), calendar);
+        if (readStart is not { } start || readStop is not { } stop)
         {
             return new EventDate(text, null, null, "its year is missing or the date does not exist");
         }
 
         var modifier = (string?)element.Attribute("type");
-        var isApproximate = modifier == "about" || element.Attribute("quality") is not null;
+        var isApproximate = modifier == "about" || IsEstimated(element);
         // Old-style years and dual dates can differ from the modern year by one.
         var hasShiftedYear = (string?)element.Attribute("dualdated") == "1" || element.Attribute("newyear") is not null;
         var margin = (isApproximate ? MarginInYearsForApproximateDates : 0) + (hasShiftedYear ? 1 : 0);
 
-        var earliest = AddYearsSafely(start.Value.First, -margin);
-        var latest = AddYearsSafely(stop.Value.Last, margin);
+        var written = new DayRange(start.First, stop.Last);
+        var (earliest, latest) = written.Widen(margin);
 
         var isPeriod = element.Name.LocalName == "datespan";
         var date = modifier switch
         {
             null or "about" => new EventDate(text, earliest, latest)
             {
-                Start = isPeriod ? new DayRange(earliest, AddYearsSafely(start.Value.Last, margin)) : new DayRange(earliest, latest),
-                End = isPeriod ? new DayRange(AddYearsSafely(stop.Value.First, -margin), latest) : null,
-                WrittenStart = new DayRange(start.Value.First, isPeriod ? start.Value.Last : stop.Value.Last),
-                WrittenEnd = isPeriod ? new DayRange(stop.Value.First, stop.Value.Last) : null,
+                Start = (isPeriod ? start : written).Widen(margin),
+                End = isPeriod ? stop.Widen(margin) : null,
+                WrittenStart = isPeriod ? start : written,
+                WrittenEnd = isPeriod ? stop : null,
             },
             "before" or "to" => new EventDate(text, null, latest),
             "after" or "from" => new EventDate(text, earliest, null),
@@ -69,7 +70,7 @@ public static partial class GrampsDateReader
         };
         return date.Problem is not null ? date : date with
         {
-            Year = ReadYear((string)element.Attribute(isSingleDate ? "val" : "start")!),
+            Year = ReadYear(startText!),
             TextAfterBornOrDied = DescribeAfterBornOrDied(element, text),
         };
     }
@@ -78,14 +79,16 @@ public static partial class GrampsDateReader
 
     private static string? DescribeAfterBornOrDied(XElement element, string text) =>
         element.Name.LocalName == "daterange" ? $"{DescribeDay(element, "start")} to {DescribeDay(element, "stop")}{DescribeQuality(element)}"
-        : element.Attribute("quality") is not null ? text
+        : IsEstimated(element) ? text
         : null;
 
     /// <summary>Readers need to know that a date is not certain, but not whether someone guessed it or worked it out.</summary>
-    private static string DescribeQuality(XElement element) => element.Attribute("quality") is null ? "" : " (est.)";
+    private static string DescribeQuality(XElement element) => IsEstimated(element) ? " (est.)" : "";
+
+    private static bool IsEstimated(XElement element) => element.Attribute("quality") is not null;
 
     /// <summary>Returns the first and last modern-calendar days covered by a year, month or day.</summary>
-    private static (DateOnly First, DateOnly Last)? ReadDay(string? value, string calendarName)
+    private static DayRange? ReadDays(string? value, string calendarName)
     {
         var match = DatePattern().Match(value ?? "");
         if (!match.Success)
@@ -108,7 +111,7 @@ public static partial class GrampsDateReader
             var lastMonth = month == 0 ? 12 : month;
             var firstDay = day == 0 ? 1 : day;
             var lastDay = day == 0 ? calendar.GetDaysInMonth(year, lastMonth) : day;
-            return (ToModernDate(calendar, year, firstMonth, firstDay), ToModernDate(calendar, year, lastMonth, lastDay));
+            return new DayRange(ToModernDate(calendar, year, firstMonth, firstDay), ToModernDate(calendar, year, lastMonth, lastDay));
         }
         catch (ArgumentOutOfRangeException)
         {
@@ -122,27 +125,20 @@ public static partial class GrampsDateReader
     private static DateOnly ToModernDate(Calendar calendar, int year, int month, int day) =>
         DateOnly.FromDateTime(calendar.ToDateTime(year, month, day, 0, 0, 0, 0));
 
-    private static DateOnly AddYearsSafely(DateOnly date, int years)
-    {
-        var year = date.Year + years;
-        return year < 1 ? DateOnly.MinValue : year > 9999 ? DateOnly.MaxValue : date.AddYears(years);
-    }
-
     private static string Describe(XElement element)
     {
-        var calendar = (string?)element.Attribute("cformat");
         var words = element.Name.LocalName switch
         {
             "daterange" => $"between {DescribeDay(element, "start")} and {DescribeDay(element, "stop")}",
             "datespan" => $"from {DescribeDay(element, "start")} to {DescribeDay(element, "stop")}",
             _ => string.Join(" ", new[] { DescribeModifier(element), DescribeDay(element, "val") }.Where(word => !string.IsNullOrEmpty(word))),
         };
-        return words + (IsOtherCalendar(element) ? $" ({calendar} calendar)" : "") + DescribeQuality(element);
+        return words + (IsOtherCalendar(element) ? $" ({(string?)element.Attribute("cformat")} calendar)" : "") + DescribeQuality(element);
     }
 
     /// <summary>Leaves "about" out of an estimated date, because "(est.)" already says it.</summary>
     private static string? DescribeModifier(XElement element) =>
-        (string?)element.Attribute("type") is var modifier && modifier == "about" && element.Attribute("quality") is not null ? null : modifier;
+        (string?)element.Attribute("type") is var modifier && modifier == "about" && IsEstimated(element) ? null : modifier;
 
     private static string DescribeDay(XElement element, string attributeName)
     {

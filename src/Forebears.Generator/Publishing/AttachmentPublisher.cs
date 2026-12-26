@@ -21,6 +21,8 @@ internal sealed class AttachmentPublisher(
 
     public List<WithheldItem> Withheld { get; } = [];
 
+    public void Withhold(WithheldKind kind, string item, string reason) => Withheld.Add(new WithheldItem(kind, item, reason));
+
     public List<string> PublishNotes(IEnumerable<Note> notes)
     {
         var texts = new List<string>();
@@ -28,7 +30,7 @@ internal sealed class AttachmentPublisher(
         {
             if (hiddenAttachments.TryGetValue(note.Handle, out var reason))
             {
-                Withheld.Add(new WithheldItem(WithheldKind.Text, $"Note {note.GrampsId}", reason));
+                Withhold(WithheldKind.Text, $"Note {note.GrampsId}", reason);
             }
             else if (PublishText(note.Text, $"Note {note.GrampsId}") is { } text)
             {
@@ -107,14 +109,16 @@ internal sealed class AttachmentPublisher(
 
         if (hiddenNames.FindIn(text) is { } person)
         {
-            Withheld.Add(new WithheldItem(WithheldKind.Text, description, DescribeMention(person)));
+            Withhold(WithheldKind.Text, description, DescribeMention(person));
             return null;
         }
 
         return text;
     }
 
-    private string DescribeMention(Person person) => $"it names {person}, who is {(person.IsPrivate ? "private" : "treated as living")}";
+    private static string DescribeMention(Person person) => $"it names {DescribeHiddenPerson(person)}";
+
+    public static string DescribeHiddenPerson(Person person) => $"{person}, who is {(person.IsPrivate ? "private" : "treated as living")}";
 
     public List<PublishedImage> PublishImages(IEnumerable<MediaItem> media) => media
         .Select(PublishImage)
@@ -143,22 +147,22 @@ internal sealed class AttachmentPublisher(
         var path = mediaFolder.FindFile(media);
         if (path is null)
         {
-            Withheld.Add(new WithheldItem(WithheldKind.PhotoOrScan, DescribeMedia(media), "the file is not in the media folder"));
+            Withhold(WithheldKind.PhotoOrScan, DescribeMedia(media), "the file is not in the media folder");
             return null;
         }
 
         if (ImageCleaner.Clean(File.ReadAllBytes(path)) is not { } cleanImage)
         {
-            Withheld.Add(new WithheldItem(WithheldKind.PhotoOrScan, DescribeMedia(media), "it is not a JPEG or PNG that could be cleaned of hidden details"));
+            Withhold(WithheldKind.PhotoOrScan, DescribeMedia(media), "it is not a JPEG or PNG that could be cleaned of hidden details");
             return null;
         }
 
         var fileName = $"{PageName.MakeSafe(media.GrampsId)}.{cleanImage.Extension}";
-        ImagesToCopy.Add(new ImageToCopy(path, fileName));
-
         // Gramps uses the file name when no description is given, which would make a poor caption.
         var isFileName = media.Description == Path.GetFileNameWithoutExtension(path) || media.Description == Path.GetFileName(path);
-        return new PublishedImage(fileName, isFileName ? null : media.Description, cleanImage.Width, cleanImage.Height);
+        var image = new PublishedImage(fileName, isFileName ? null : media.Description, cleanImage.Width, cleanImage.Height);
+        ImagesToCopy.Add(new ImageToCopy(path, image));
+        return image;
     }
 
     private string? FindReasonToHide(MediaItem media) =>
@@ -172,7 +176,7 @@ internal sealed class AttachmentPublisher(
         {
             if (FindReasonToHide(media) is { } reason)
             {
-                Withheld.Add(new WithheldItem(WithheldKind.PhotoOrScan, DescribeMedia(media), reason));
+                Withhold(WithheldKind.PhotoOrScan, DescribeMedia(media), reason);
             }
         }
     }

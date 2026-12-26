@@ -1,7 +1,4 @@
-using System.Text;
-using Forebears.Generator.Gramps;
 using Forebears.Generator.Publishing;
-using Forebears.Generator.Reporting;
 
 namespace Forebears.Generator.Tests;
 
@@ -20,7 +17,7 @@ public class FamilyListTests
     {
         var site = Build(Child("I3", "Ann", birth, death));
 
-        Assert.Equal(expected, site.People.Single(person => person.Link.GrampsId == "I3").Link.Dates);
+        Assert.Equal(expected, site.FindPerson("I3").Link.Dates);
     }
 
     [Fact]
@@ -36,9 +33,9 @@ public class FamilyListTests
             Child("I9", "Same", "<dateval val='1890-02-01'/>"));
 
         string[] expected = ["Early", "About", "Same", "Late", "Undated", "Living", "Hidden"];
-        Assert.Equal(expected, FirstNames(site.People.Single(person => person.Link.GrampsId == "I1").Couples.Single().Children));
+        Assert.Equal(expected, FirstNames(site.FindPerson("I1").Couples.Single().Children));
         Assert.Equal(expected, FirstNames(site.Families.Single().Children));
-        Assert.Equal(expected.Where(name => name != "Late"), FirstNames(site.People.Single(person => person.Link.GrampsId == "I3").Siblings));
+        Assert.Equal(expected.Where(name => name != "Late"), FirstNames(site.FindPerson("I3").Siblings));
     }
 
     private static IEnumerable<string> FirstNames(IEnumerable<PersonLink> people) => people.Select(person => person.Name.Split(' ')[0]);
@@ -56,18 +53,10 @@ public class FamilyListTests
     {
         var parents = new[] { Child("I1", "Fred", "", "<dateval val='1900'/>"), Child("I2", "Mary", "", "<dateval val='1900'/>") };
         var everyone = parents.Concat(children).ToList();
-        var xml = $"""
-            <database xmlns="http://gramps-project.org/xml/1.7.1/">
+        return Samples.BuildSite($"""
             <events>{string.Concat(everyone.Select(person => person.Events))}</events>
             <people>{string.Concat(everyone.Select(person => person.Person))}</people>
             <families><family handle="_f" id="F1"><father hlink="_I1"/><mother hlink="_I2"/>{string.Concat(children.Select(child => $"<childref hlink='_{child.Id}'/>"))}</family></families>
-            </database>
-            """;
-        var settings = TreeBuilder.Settings with
-        {
-            Branches = TreeBuilder.Settings.Branches.Select(branch => branch with { StartingPersonGrampsId = "I1" }).ToList(),
-            DefaultPersonGrampsId = "I1",
-        };
-        return ReportData.Create(GrampsXmlReader.Read(new MemoryStream(Encoding.UTF8.GetBytes(xml))), settings, new DateOnly(2026, 1, 1)).Site;
+            """);
     }
 }

@@ -143,12 +143,12 @@ public sealed class LivingStatusEvaluator
             {
                 if (link.Child == person)
                 {
-                    Improve(link.Parent, AddYearsSafely(latest, -YoungestParentAge), $"their child {person}");
+                    Improve(link.Parent, latest.AddYearsSafely(-YoungestParentAge), $"their child {person}");
                 }
                 else
                 {
                     var oldestAge = person.Gender == Gender.Female ? OldestMotherAge : OldestFatherAge;
-                    Improve(link.Child, AddYearsSafely(latest, oldestAge), $"their parent {person}");
+                    Improve(link.Child, latest.AddYearsSafely(oldestAge), $"their parent {person}");
                 }
             }
         }
@@ -164,11 +164,5 @@ public sealed class LivingStatusEvaluator
                 changedPeople.Enqueue(relative);
             }
         }
-    }
-
-    private static DateOnly AddYearsSafely(DateOnly date, int years)
-    {
-        var year = date.Year + years;
-        return year < 1 ? DateOnly.MinValue : year > 9999 ? DateOnly.MaxValue : date.AddYears(years);
     }
 }

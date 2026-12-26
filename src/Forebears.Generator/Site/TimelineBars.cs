@@ -1,3 +1,4 @@
+using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
@@ -84,13 +85,13 @@ public static class TimelineBars
             : new Bar(firstRow, lastRow, events[lastRow].IsDeath ? BarPart.EndAtEvent : BarPart.End);
     }
 
-    private static bool IsClear(Model.DayRange range) => range.Last.DayNumber - range.First.DayNumber <= LongestClearRangeInDays;
+    private static bool IsClear(DayRange range) => range.Last.DayNumber - range.First.DayNumber <= LongestClearRangeInDays;
 
     /// <summary>An approximate event counts as being in its recorded year, which is also how the timeline is ordered.</summary>
-    private static Model.DayRange FindDays(PublishedEvent lifeEvent) =>
+    private static DayRange FindDays(PublishedEvent lifeEvent) =>
         lifeEvent.Start is { } start && IsClear(start)
             ? start
-            : new Model.DayRange(new DateOnly(lifeEvent.Year!.Value, 1, 1), new DateOnly(lifeEvent.Year.Value, 12, 31));
+            : new DayRange(new DateOnly(lifeEvent.Year!.Value, 1, 1), new DateOnly(lifeEvent.Year.Value, 12, 31));
 
     private sealed record Bar(int FirstRow, int LastRow, BarPart LastPart);
 }

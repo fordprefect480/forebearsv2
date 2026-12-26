@@ -149,11 +149,7 @@ public static class ReportWriter
             report.AppendLine();
         }
 
-        foreach (var line in lines.DefaultIfEmpty("None"))
-        {
-            report.AppendLine(lines.Count == 0 ? line : $"- {line}");
-        }
-
+        report.AppendLine(lines.Count == 0 ? "None" : string.Join(Environment.NewLine, lines.Select(line => $"- {line}")));
         report.AppendLine();
     }
 

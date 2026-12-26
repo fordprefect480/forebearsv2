@@ -96,10 +96,14 @@ declare const searchData: SearchData;
     return parts.join(" and ");
   }
 
+  function isSingle(results: SearchResults): boolean {
+    return results.people.length + results.places.length === 1;
+  }
+
   function showResults(): void {
     resultsArea.replaceChildren();
     const typedText = searchBox.value.trim();
-    if (splitIntoWords(typedText).join("").length < 2) {
+    if (isTooShort(splitIntoWords(typedText))) {
       status.textContent = typedText.length === 0 ? "" : "Type at least two letters.";
       return;
     }
@@ -108,17 +112,16 @@ declare const searchData: SearchData;
     const exactMatches = findMatches(searchData, typedText);
     showsCloseMatches = describe(exactMatches).length === 0;
     const everything = showsCloseMatches ? findCloseMatches(searchData, typedText) : exactMatches;
+    const keep = (isWanted: (item: { branches: number[] }) => boolean): SearchResults =>
+      ({ people: everything.people.filter(isWanted), places: everything.places.filter(isWanted) });
     const isOnSide = (item: { branches: number[] }): boolean => side === null || item.branches.includes(side);
-    const results = { people: everything.people.filter(isOnSide), places: everything.places.filter(isOnSide) };
-    const others = {
-      people: everything.people.filter(person => !isOnSide(person)),
-      places: everything.places.filter(place => !isOnSide(place)),
-    };
+    const results = keep(isOnSide);
+    const others = keep(item => !isOnSide(item));
 
     const found = describe(results);
     const foundElsewhere = describe(others);
     const place = side === null ? "" : ` in the ${searchData.lineNames[side - 1]}`;
-    status.textContent = found.length > 0 && showsCloseMatches ? `Nothing found for “${typedText}”, but ${results.people.length + results.places.length === 1 ? "this is" : "these are"} close.`
+    status.textContent = found.length > 0 && showsCloseMatches ? `Nothing found for “${typedText}”, but ${isSingle(results) ? "this is" : "these are"} close.`
       : found.length > 0 ? `Found ${found}${place}.`
       : foundElsewhere.length > 0 ? `Nothing found for “${typedText}”${place}.`
       : `Nothing found for “${typedText}”. Check the spelling, or type only part of the name.`;
@@ -140,7 +143,7 @@ declare const searchData: SearchData;
     }
 
     resultsArea.append(createElement("p", "more others-found", showsCloseMatches
-      ? `There ${others.people.length + others.places.length === 1 ? "is" : "are"} ${foundElsewhere} with a close name in other parts of the family.`
+      ? `There ${isSingle(others) ? "is" : "are"} ${foundElsewhere} with a close name in other parts of the family.`
       : `${found.length > 0 ? "Also found" : "Found"} ${foundElsewhere} in other parts of the family.`));
     resultsArea.append(createButton(`Show ${foundElsewhere}`, () => {
       includesOtherSides = true;

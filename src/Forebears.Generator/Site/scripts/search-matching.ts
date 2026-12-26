@@ -42,6 +42,11 @@ function splitIntoWords(text: string): string[] {
     .filter(word => word.length > 0);
 }
 
+/** A single letter would find almost everyone. */
+function isTooShort(typedWords: string[]): boolean {
+  return typedWords.join("").length < 2;
+}
+
 /** Every word typed must be found. Returns 0 for the best match, higher for weaker ones, or null for none. */
 function rankMatch(typedWords: string[], mainName: string, otherText: string): number | null {
   const mainWords = splitIntoWords(mainName);
@@ -58,7 +63,7 @@ function rankMatch(typedWords: string[], mainName: string, otherText: string): n
 
 function findMatches(data: SearchData, typedText: string): SearchResults {
   const typedWords = splitIntoWords(typedText);
-  if (typedWords.join("").length < 2) {
+  if (isTooShort(typedWords)) {
     return { people: [], places: [] };
   }
 
@@ -73,7 +78,7 @@ function findMatches(data: SearchData, typedText: string): SearchResults {
 /** Finds names that differ from the typed words by a letter or two. For use when nothing else is found. */
 function findCloseMatches(data: SearchData, typedText: string): SearchResults {
   const typedWords = splitIntoWords(typedText);
-  if (typedWords.join("").length < 2) {
+  if (isTooShort(typedWords)) {
     return { people: [], places: [] };
   }
 

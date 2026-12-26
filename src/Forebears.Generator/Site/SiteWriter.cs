@@ -13,34 +13,38 @@ public static class SiteWriter
         PrepareEmptyFolder(outputPath);
         CopyFolder(Path.Combine(AppContext.BaseDirectory, "Site", "assets"), Path.Combine(outputPath, "assets"));
 
-        WritePages(site.People, person => person.Link.Page, person => PersonPage.Render(person, site));
-        WritePages(site.Families, family => family.Page, family => FamilyPage.Render(family, site));
-        WritePages(site.Places, place => place.Page, place => PlacePage.Render(place, site));
-        WritePages(site.Sources, source => source.Page, source => SourcePage.Render(source, site));
-        WritePages(site.ImagePages, image => new PageLink(image.Image.PagePath, image.Title), image => ImagePage.Render(image, site));
+        WritePages(site.People, person => person.Link.Page.Path, person => PersonPage.Render(person, site));
+        WritePages(site.Families, family => family.Page.Path, family => FamilyPage.Render(family, site));
+        WritePages(site.Places, place => place.Page.Path, place => PlacePage.Render(place, site));
+        WritePages(site.Sources, source => source.Page.Path, source => SourcePage.Render(source, site));
+        WritePages(site.ImagePages, image => image.Image.PagePath, image => ImagePage.Render(image, site));
+        WritePages(site.Surnames, surname => surname.Page.Path, surname => SurnamePage.Render(surname, site));
 
-        WritePages(site.Surnames, surname => surname.Page, surname => SurnamePage.Render(surname, site));
-        WritePages([PageLayout.SurnameListPath], path => new PageLink(path, ""), _ => SurnameListPage.Render(site));
-        WritePages([PageLayout.SearchPath], path => new PageLink(path, ""), _ => SearchPage.Render(site));
-        File.WriteAllText(Path.Combine(outputPath, SearchPage.DataPath), SearchData.Create(site));
-        File.WriteAllText(Path.Combine(outputPath, PageLayout.HomePath), HomePage.Render(site).ToString());
+        WriteFile(PageLayout.SurnameListPath, SurnameListPage.Render(site).ToString());
+        WriteFile(PageLayout.SearchPath, SearchPage.Render(site).ToString());
+        WriteFile(SearchPage.DataPath, SearchData.Create(site));
+        WriteFile(PageLayout.HomePath, HomePage.Render(site).ToString());
 
         WriteImages(site, Directory.CreateDirectory(Path.Combine(outputPath, "media")).FullName);
 
-        void WritePages<TPage>(IEnumerable<TPage> pages, Func<TPage, PageLink> getLink, Func<TPage, Html> render)
+        void WritePages<TPage>(IEnumerable<TPage> pages, Func<TPage, string> getPath, Func<TPage, Html> render)
         {
             foreach (var page in pages)
             {
-                var path = Path.Combine(outputPath, getLink(page).Path);
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                File.WriteAllText(path, render(page).ToString());
+                WriteFile(getPath(page), render(page).ToString());
             }
+        }
+
+        void WriteFile(string relativePath, string content)
+        {
+            var path = Path.Combine(outputPath, relativePath);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, content);
         }
     }
 
     private static void WriteImages(PublishedSite site, string mediaFolder)
     {
-        var imagesByFileName = site.ImagePages.ToDictionary(page => page.Image.FileName, page => page.Image);
         try
         {
             // Large scans need a lot of memory, so only a few are worked on at once.
@@ -51,17 +55,18 @@ public static class SiteWriter
             throw firstProblem;
         }
 
-        void WriteImage(ImageToCopy image)
+        void WriteImage(ImageToCopy imageToCopy)
         {
-            var cleanImage = ImageCleaner.Clean(File.ReadAllBytes(image.SourcePath))
-                ?? throw new UserFacingException($"A photo changed while the site was being built: {image.SourcePath}");
+            var (sourcePath, image) = imageToCopy;
+            var cleanImage = ImageCleaner.Clean(File.ReadAllBytes(sourcePath))
+                ?? throw new UserFacingException($"A photo changed while the site was being built: {sourcePath}");
             File.WriteAllBytes(Path.Combine(mediaFolder, image.FileName), cleanImage.Content);
 
-            if (imagesByFileName.TryGetValue(image.FileName, out var published) && published.SmallFileName != published.FileName)
+            if (image.SmallFileName != image.FileName)
             {
                 var smallImage = SmallImageMaker.Make(cleanImage.Content)
-                    ?? throw new UserFacingException($"A photo is damaged, so no smaller copy could be made. Replace it or remove it, then build again: {image.SourcePath}");
-                File.WriteAllBytes(Path.Combine(mediaFolder, published.SmallFileName), smallImage);
+                    ?? throw new UserFacingException($"A photo is damaged, so no smaller copy could be made. Replace it or remove it, then build again: {sourcePath}");
+                File.WriteAllBytes(Path.Combine(mediaFolder, image.SmallFileName), smallImage);
             }
         }
     }

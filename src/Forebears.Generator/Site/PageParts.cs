@@ -9,7 +9,8 @@ public sealed record PageSection(string Id, string Heading, string TabName, Html
 /// <summary>The parts that person, family, place and source pages share.</summary>
 public static class PageParts
 {
-    private const string PathToRoot = "../";
+    /// <summary>The way from any page except the home page to the top of the site.</summary>
+    public const string PathToRoot = "../";
 
     /// <summary>
     /// Puts sections on the page, leaving out any that are empty. The first comes straight after the introduction,
@@ -78,7 +79,7 @@ public static class PageParts
     private static Html RenderHiddenLineName(PersonLink person, FamilyLine? pageLine) =>
         Html.IfAny(person.Line == pageLine ? null : person.Line, line => Html.Of($"""<span class="for-screen-readers">, {line.Name}</span>"""));
 
-    public static Html RenderRow(string heading, IEnumerable<Html> items, string? explanation = null) => Html.Of($"""
+    private static Html RenderRow(string heading, IEnumerable<Html> items, string? explanation = null) => Html.Of($"""
         <div class="row">
         <div class="row-heading">
         <h3>{heading}</h3>
@@ -108,7 +109,7 @@ public static class PageParts
         return Html.Of($"""
             {(dated.Count == 0 ? Html.Empty : Html.Of($"""
             <ol class="timeline" style="--lanes: {laneCount}">
-            {Html.Each(dated.Select((lifeEvent, row) => RenderDatedEvent(lifeEvent, row < bars.Count ? bars[row] : [], row > 0 ? dated[row - 1] : null)), item => item)}
+            {Html.Join(dated.Select((lifeEvent, row) => RenderDatedEvent(lifeEvent, row < bars.Count ? bars[row] : [], row > 0 ? dated[row - 1] : null)))}
             </ol>
             """))}
             {(undated.Count == 0 ? Html.Empty : Html.Of($"""

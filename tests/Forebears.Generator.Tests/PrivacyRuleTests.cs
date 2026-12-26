@@ -1,7 +1,4 @@
-using System.Text;
-using Forebears.Generator.Gramps;
 using Forebears.Generator.Publishing;
-using Forebears.Generator.Reporting;
 using Forebears.Generator.Site;
 
 namespace Forebears.Generator.Tests;
@@ -125,7 +122,7 @@ public class PrivacyRuleTests
             """);
 
         Assert.Empty(Dead(site).Couples.Single().Children);
-        Assert.Empty(site.People.Single(person => person.Link.GrampsId == "I3").Parents);
+        Assert.Empty(site.FindPerson("I3").Parents);
     }
 
     [Fact]
@@ -177,36 +174,14 @@ public class PrivacyRuleTests
 
     private static string Note(string text) => $"""<notes><note handle="_n" id="N1" type="General"><text>{text}</text></note></notes>""";
 
-    private static PublishedPerson Dead(PublishedSite site) => site.People.Single(person => person.Link.GrampsId == "I1");
+    private static PublishedPerson Dead(PublishedSite site) => site.FindPerson("I1");
 
-    private static PublishedSite Build(string person = "", string living = "", string events = "", string family = "", string people = "", string other = "")
-    {
-        var xml = $"""
-            <database xmlns="http://gramps-project.org/xml/1.7.2/">
-            <events><event handle="_death" id="E1"><type>Death</type><dateval val="1990"/></event>{events}</events>
-            <people>{DeadPerson.Replace("{0}", person)}{LivingPerson.Replace("{0}", living)}{people}</people>
-            <families><family handle="_f" id="F1"><rel type="Married"/><father hlink="_dead"/><mother hlink="_live"/>{family}</family></families>
-            {other}
-            </database>
-            """;
-        var settings = TreeBuilder.Settings with
-        {
-            Branches = TreeBuilder.Settings.Branches.Select(branch => branch with { StartingPersonGrampsId = "I1" }).ToList(),
-            DefaultPersonGrampsId = "I1",
-        };
-        var path = Path.GetTempFileName();
-        try
-        {
-            File.WriteAllText(path, xml, Encoding.UTF8);
-            return ReportData.Create(
-                GrampsXmlReader.ReadFile(path),
-                settings,
-                new DateOnly(2026, 1, 1),
-                new MediaFolder(RepositoryFiles.Find("samples/media"))).Site;
-        }
-        finally
-        {
-            File.Delete(path);
-        }
-    }
+    private static PublishedSite Build(string person = "", string living = "", string events = "", string family = "", string people = "", string other = "") => Samples.BuildSite(
+        $"""
+        <events><event handle="_death" id="E1"><type>Death</type><dateval val="1990"/></event>{events}</events>
+        <people>{DeadPerson.Replace("{0}", person)}{LivingPerson.Replace("{0}", living)}{people}</people>
+        <families><family handle="_f" id="F1"><rel type="Married"/><father hlink="_dead"/><mother hlink="_live"/>{family}</family></families>
+        {other}
+        """,
+        Samples.Media);
 }

@@ -14,7 +14,7 @@ public static class SurnameListPage
         .Select(group => new LetterGroup(group.Key, group.ToList()))
         .ToList());
 
-    private static Html Render(PublishedSite site, IReadOnlyList<LetterGroup> letters) => PageLayout.Render(site, "Surnames", line: null, pathToRoot: "../", Html.Of($"""
+    private static Html Render(PublishedSite site, IReadOnlyList<LetterGroup> letters) => PageLayout.Render(site, "Surnames", line: null, PageParts.PathToRoot, Html.Of($"""
         <main class="plain-page" id="content">
         <h1>Surnames</h1>
         {PageLayout.ForEachSide(site, (line, audience) => Html.Of($"""

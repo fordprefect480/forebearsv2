@@ -1,17 +1,12 @@
 using System.Text.RegularExpressions;
-using Forebears.Generator.Gramps;
 using Forebears.Generator.Reporting;
-using Forebears.Generator.Settings;
 
 namespace Forebears.Generator.Tests;
 
 /// <summary>Expected results were worked out by hand from the invented family, not copied from the program.</summary>
 public class InventedFamilyReportTests
 {
-    private readonly ReportData data = ReportData.Create(
-        GrampsXmlReader.ReadFile(RepositoryFiles.Find("samples/invented-family.gramps")),
-        SettingsReader.ReadFile(RepositoryFiles.Find("samples/invented-family.settings.json")),
-        new DateOnly(2026, 1, 1));
+    private readonly ReportData data = Samples.Read("invented-family");
 
     [Theory]
     [InlineData(0, 8, 3, 4, "1 5 6 8 9 13 14 15 16 17 18 19 21 23 29")]

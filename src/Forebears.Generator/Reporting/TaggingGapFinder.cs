@@ -20,13 +20,9 @@ public static class TaggingGapFinder
         foreach (var person in tree.People)
         {
             var ownLines = memberships[person].TaggedBranches;
-            var fathers = linksToParents[person].Where(link => link.Role == ParentRole.Father).Select(link => link.Parent).Distinct().ToList();
+            var fathers = FindParents(person, ParentRole.Father);
             var taggedFathers = fathers.Where(IsTagged).ToList();
-            var taggedMothers = linksToParents[person]
-                .Where(link => link.Role == ParentRole.Mother && IsTagged(link.Parent))
-                .Select(link => link.Parent)
-                .Distinct()
-                .ToList();
+            var taggedMothers = FindParents(person, ParentRole.Mother).Where(IsTagged).ToList();
 
             if (ownLines.Count > 1)
             {
@@ -64,6 +60,9 @@ public static class TaggingGapFinder
         }
 
         return new TaggingGaps(likely, worthChecking);
+
+        List<Person> FindParents(Person person, ParentRole role) =>
+            linksToParents[person].Where(link => link.Role == role).Select(link => link.Parent).Distinct().ToList();
 
         bool IsTagged(Person person) => memberships[person].TaggedBranches.Count > 0;
 

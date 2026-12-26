@@ -35,4 +35,17 @@ public sealed record EventDate(string Text, DateOnly? Earliest, DateOnly? Latest
 }
 
 /// <summary>The first and last day that something could have happened.</summary>
-public readonly record struct DayRange(DateOnly First, DateOnly Last);
+public readonly record struct DayRange(DateOnly First, DateOnly Last)
+{
+    public DayRange Widen(int years) => new(First.AddYearsSafely(-years), Last.AddYearsSafely(years));
+}
+
+public static class DateOnlyExtensions
+{
+    /// <summary>Stops at the first or last date that can be stored, instead of failing.</summary>
+    public static DateOnly AddYearsSafely(this DateOnly date, int years)
+    {
+        var year = date.Year + years;
+        return year < 1 ? DateOnly.MinValue : year > 9999 ? DateOnly.MaxValue : date.AddYears(years);
+    }
+}

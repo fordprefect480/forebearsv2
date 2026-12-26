@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 
 namespace Forebears.Generator.Publishing;
 
@@ -12,7 +11,7 @@ public sealed record PublishedSurname(string? Name, PageLink Page, IReadOnlyList
     public BranchNumbers Branches { get; } = BranchNumbers.Combine(People.Select(person => person.Branches));
 
     /// <summary>The letter to list it under, without any accent. Names in other alphabets come under "Other".</summary>
-    public string Letter => RemoveAccents(Name ?? "").FirstOrDefault(char.IsLetter) is var letter && char.IsAsciiLetter(letter)
+    public string Letter => TextFormat.RemoveAccents(Name ?? "").FirstOrDefault(char.IsLetter) is var letter && char.IsAsciiLetter(letter)
         ? char.ToUpperInvariant(letter).ToString()
         : "Other";
 
@@ -40,7 +39,7 @@ public sealed record PublishedSurname(string? Name, PageLink Page, IReadOnlyList
 
         string CreatePath(string name)
         {
-            var words = RemoveAccents(name).ToLowerInvariant()
+            var words = TextFormat.RemoveAccents(name).ToLowerInvariant()
                 .Select(character => char.IsAsciiLetterOrDigit(character) ? character : ' ')
                 .ToArray();
             var readableName = string.Join("-", new string(words).Split(' ', StringSplitOptions.RemoveEmptyEntries));
@@ -50,9 +49,4 @@ public sealed record PublishedSurname(string? Name, PageLink Page, IReadOnlyList
                 .First(usedPaths.Add);
         }
     }
-
-    private static string RemoveAccents(string text) => new(text
-        .Normalize(NormalizationForm.FormD)
-        .Where(character => CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
-        .ToArray());
 }

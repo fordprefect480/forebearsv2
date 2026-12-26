@@ -32,7 +32,7 @@ public static class PersonPage
 
     /// <summary>A person's parents, partners and children, for the home page. Links there start from the top of the site.</summary>
     public static Html RenderFamilySummary(PublishedPerson person, FamilyLine pageLine) => Html.Of($"""
-        {PageParts.RenderPeople(person.Parents.Count == 1 ? "Parent" : "Parents", person.Parents, pageLine, pathToRoot: "")}
+        {RenderParents(person, pageLine, "")}
         {Html.Each(person.Couples, couple => RenderCouple(couple with { FamilyPage = null }, person.Couples.Count > 1, pageLine, ""))}
         """);
 
@@ -41,8 +41,7 @@ public static class PersonPage
         var groups = new List<Html>();
         if (person.Parents.Count > 0)
         {
-            var heading = person.Parents.Count == 1 ? "Parent" : "Parents";
-            groups.Add(RenderGroup(PageParts.RenderPeople(heading, person.Parents, pageLine), person.ParentFamilies));
+            groups.Add(RenderGroup(RenderParents(person, pageLine), person.ParentFamilies));
         }
 
         groups.AddRange(person.Couples.Select(couple => RenderCouple(couple, person.Couples.Count > 1, pageLine)));
@@ -53,8 +52,11 @@ public static class PersonPage
         return content.IsEmpty ? Html.Of($"<p>No close family is recorded.</p>") : content;
     }
 
+    private static Html RenderParents(PublishedPerson person, FamilyLine? pageLine, string pathToRoot = PageParts.PathToRoot) =>
+        PageParts.RenderPeople(person.Parents.Count == 1 ? "Parent" : "Parents", person.Parents, pageLine, pathToRoot: pathToRoot);
+
     /// <summary>Keeps a partner and the children of that couple together, so each family reads as one group.</summary>
-    private static Html RenderCouple(PublishedCouple couple, bool hasSeveralCouples, FamilyLine? pageLine, string pathToRoot = "../")
+    private static Html RenderCouple(PublishedCouple couple, bool hasSeveralCouples, FamilyLine? pageLine, string pathToRoot = PageParts.PathToRoot)
     {
         var childWord = couple.Children.Count == 1 ? "child" : "children";
         var isBlendedFamily = couple.Children.Any(child => child.Relationship is "stepchild" or "foster child");
@@ -83,7 +85,7 @@ public static class PersonPage
         <div class="family-group">
         {rows}
         {Html.Each(familyPages, page => Html.Of($"""
-        <p class="family-link"><a href="../{page.Path}" aria-label="More about this family: {page.Title}">More about this family</a></p>
+        <p class="family-link"><a href="{PageParts.PathToRoot}{page.Path}" aria-label="More about this family: {page.Title}">More about this family</a></p>
 
         """))}
         </div>

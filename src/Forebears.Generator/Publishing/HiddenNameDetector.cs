@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using Forebears.Generator.Model;
 
 namespace Forebears.Generator.Publishing;
@@ -41,15 +39,9 @@ public sealed class HiddenNameDetector
     private static string[] SplitIntoWords(string text)
     {
         // "Frank's" becomes "frank s", so possessives still match.
-        var simplified = new StringBuilder(text.Length);
-        foreach (var character in text.Normalize(NormalizationForm.FormD))
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
-            {
-                simplified.Append(char.IsLetterOrDigit(character) ? char.ToLowerInvariant(character) : ' ');
-            }
-        }
-
-        return simplified.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var simplified = TextFormat.RemoveAccents(text)
+            .Select(character => char.IsLetterOrDigit(character) ? char.ToLowerInvariant(character) : ' ')
+            .ToArray();
+        return new string(simplified).Split(' ', StringSplitOptions.RemoveEmptyEntries);
     }
 }

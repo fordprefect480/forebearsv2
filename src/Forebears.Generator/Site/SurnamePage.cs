@@ -5,7 +5,7 @@ namespace Forebears.Generator.Site;
 /// <summary>Everyone with one surname. The styles hide those who are not on the reader's side.</summary>
 public static class SurnamePage
 {
-    public static Html Render(PublishedSurname surname, PublishedSite site) => PageLayout.Render(site, surname.Page.Title, line: null, pathToRoot: "../", Html.Of($"""
+    public static Html Render(PublishedSurname surname, PublishedSite site) => PageLayout.Render(site, surname.Page.Title, line: null, PageParts.PathToRoot, Html.Of($"""
         <main class="plain-page" id="content">
         <h1>{surname.Page.Title}</h1>
         {PageLayout.ForEachSide(site, (line, audience) => Html.Of($"""
@@ -22,7 +22,7 @@ public static class SurnamePage
         <p class="more show-others for-side" data-for="{branch.Line.Number}">{DescribeOthers(surname, branch.Line)} <a href="{Path.GetFileName(surname.Page.Path)}?others">Show everyone on this page</a></p>
 
         """))}
-        <p class="more"><a href="../{PageLayout.SurnameListPath}">All surnames</a></p>
+        <p class="more"><a href="{PageParts.PathToRoot}{PageLayout.SurnameListPath}">All surnames</a></p>
         {PageParts.RenderCorrection(site, surname.Page.Title)}
         </main>
         """));

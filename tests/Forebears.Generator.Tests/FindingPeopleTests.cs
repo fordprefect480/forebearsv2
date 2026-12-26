@@ -1,9 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Forebears.Generator.Gramps;
 using Forebears.Generator.Publishing;
 using Forebears.Generator.Reporting;
-using Forebears.Generator.Settings;
 using Forebears.Generator.Site;
 
 namespace Forebears.Generator.Tests;
@@ -11,13 +9,7 @@ namespace Forebears.Generator.Tests;
 /// <summary>Checks the sides of the family, the home page, the surnames and the search data of the invented website.</summary>
 public sealed class FindingPeopleTests
 {
-    private static readonly SiteSettings Settings = SettingsReader.ReadFile(RepositoryFiles.Find("samples/website-family.settings.json"));
-
-    private readonly ReportData data = ReportData.Create(
-        GrampsXmlReader.ReadFile(RepositoryFiles.Find("samples/website-family.gramps")),
-        Settings,
-        new DateOnly(2026, 1, 1),
-        new MediaFolder(RepositoryFiles.Find("samples/media")));
+    private readonly ReportData data = Samples.ReadWebsiteFamily();
 
     private PublishedSite Site => data.Site;
 
@@ -26,8 +18,8 @@ public sealed class FindingPeopleTests
     {
         Assert.All(data.Tree.People.Where(person => !person.IsPrivate), person => Assert.Equal(
             data.Memberships[person].AllBranches.Select(branch => branch.DisplayName).Order(),
-            FindPerson(person.GrampsId).Link.Branches.ToList().Select(number => Settings.Branches[number - 1].DisplayName).Order()));
-        Assert.Equal("1 2 3 4", FindPerson("I0005").Link.Branches.ToString());
+            Site.FindPerson(person.GrampsId).Link.Branches.ToList().Select(number => data.Settings.Branches[number - 1].DisplayName).Order()));
+        Assert.Equal("1 2 3 4", Site.FindPerson("I0005").Link.Branches.ToString());
     }
 
     [Fact]
@@ -110,7 +102,7 @@ public sealed class FindingPeopleTests
     [Fact]
     public void A_living_grandparent_shows_only_a_name_and_family()
     {
-        var emma = FindPerson("I0005");
+        var emma = Site.FindPerson("I0005");
         var site = Site with { Branches = [Site.Branches[0] with { StartingPerson = emma }] };
         var start = Regex.Match(HomePage.Render(site).ToString(), "<section class=\"starting-person\">.*?</section>", RegexOptions.Singleline).Value;
 
@@ -148,7 +140,7 @@ public sealed class FindingPeopleTests
     {
         Html[] pages = [HomePage.Render(Site), SurnameListPage.Render(Site), SurnamePage.Render(Site.Surnames[0], Site), SearchPage.Render(Site)];
 
-        Assert.All(pages, page => Assert.Contains($"mailto:{Settings.CorrectionsEmailAddress}", page.ToString()));
+        Assert.All(pages, page => Assert.Contains($"mailto:{data.Settings.CorrectionsEmailAddress}", page.ToString()));
     }
 
     [Fact]
@@ -164,14 +156,12 @@ public sealed class FindingPeopleTests
     [Fact]
     public void A_private_starting_person_stops_the_build()
     {
-        var settings = Settings with { Branches = [Settings.Branches[0] with { StartingPersonGrampsId = "I0029" }] };
+        var settings = data.Settings with { Branches = [data.Settings.Branches[0] with { StartingPersonGrampsId = "I0029" }] };
 
-        var exception = Assert.Throws<UserFacingException>(() => ReportData.Create(data.Tree, settings, new DateOnly(2026, 1, 1)));
+        var exception = Assert.Throws<UserFacingException>(() => ReportData.Create(data.Tree, settings, Samples.Today));
 
         Assert.Contains("I0029, is marked private", exception.Message);
     }
-
-    private PublishedPerson FindPerson(string grampsId) => Site.People.Single(person => person.Link.GrampsId == grampsId);
 
     private JsonElement ReadSearchData()
     {

@@ -44,10 +44,10 @@ public sealed record ReportData(
                 .Select(tag => $"The tag \"{tag}\" for {branch.DisplayName} is not in the export. Check its spelling in the settings file."))
             .ToList();
 
-        var openingIds = settings.Branches.Select(branch => branch.StartingPersonGrampsId).Append(settings.DefaultPersonGrampsId).ToHashSet();
+        // A private starting person has already stopped the build.
         warnings.AddRange(tree.People
-            .Where(person => person.IsPrivate && openingIds.Contains(person.GrampsId))
-            .Select(person => $"{person} is a starting or default person but is marked private, so the tree could not open on them."));
+            .Where(person => person.IsPrivate && person.GrampsId == settings.DefaultPersonGrampsId)
+            .Select(person => $"{person} is the default person but is marked private, so the tree could not open on them."));
         return warnings;
     }
 }

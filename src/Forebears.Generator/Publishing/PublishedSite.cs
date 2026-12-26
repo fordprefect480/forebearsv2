@@ -195,7 +195,7 @@ public sealed record PublishedDocument(PageLink Source, string? Author, string? 
 
 public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList<string> Notes);
 
-public sealed record ImageToCopy(string SourcePath, string FileName);
+public sealed record ImageToCopy(string SourcePath, PublishedImage Image);
 
 public enum WithheldKind
 {

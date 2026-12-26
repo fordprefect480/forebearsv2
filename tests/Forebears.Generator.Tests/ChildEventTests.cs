@@ -1,8 +1,4 @@
-using System.Text;
-using Forebears.Generator.Gramps;
 using Forebears.Generator.Publishing;
-using Forebears.Generator.Reporting;
-using Forebears.Generator.Settings;
 using Forebears.Generator.Site;
 
 namespace Forebears.Generator.Tests;
@@ -10,18 +6,12 @@ namespace Forebears.Generator.Tests;
 /// <summary>Gramps users often record a child's birth on the parents' family as well as on the child.</summary>
 public sealed class ChildEventTests
 {
-    private static readonly SiteSettings Settings = SettingsReader.ReadFile(RepositoryFiles.Find("samples/website-family.settings.json"));
-
-    private readonly PublishedSite site = ReportData.Create(
-        GrampsXmlReader.ReadFile(RepositoryFiles.Find("samples/website-family.gramps")),
-        Settings,
-        new DateOnly(2026, 1, 1),
-        new MediaFolder(RepositoryFiles.Find("samples/media"))).Site;
+    private readonly PublishedSite site = Samples.ReadWebsiteFamily().Site;
 
     [Fact]
     public void A_parent_s_page_names_the_child_in_date_order_with_the_parent_s_age()
     {
-        var events = Find("I0008").Events;
+        var events = site.FindPerson("I0008").Events;
 
         Assert.Equal(
             [
@@ -43,7 +33,7 @@ public sealed class ChildEventTests
     [Fact]
     public void A_child_s_birth_is_never_taken_for_the_parent_s()
     {
-        var father = Find("I0010");
+        var father = site.FindPerson("I0010");
 
         Assert.Equal(["Beatrice Birch"], father.Events.Select(lifeEvent => lifeEvent.Child?.Name));
         Assert.All(father.Events, lifeEvent => Assert.Null(lifeEvent.Age));
@@ -53,7 +43,7 @@ public sealed class ChildEventTests
     public void The_family_s_page_names_the_child_and_the_child_s_own_page_does_not()
     {
         Assert.Contains(site.Families.Single(family => family.GrampsId == "F0001").Events, lifeEvent => lifeEvent.Child?.Name == "Arthur Ashford");
-        Assert.All(Find("I0001").Events, lifeEvent => Assert.NotEqual("Arthur Ashford", lifeEvent.Child?.Name));
+        Assert.All(site.FindPerson("I0001").Events, lifeEvent => Assert.NotEqual("Arthur Ashford", lifeEvent.Child?.Name));
     }
 
     [Fact]
@@ -68,7 +58,7 @@ public sealed class ChildEventTests
     [Fact]
     public void Births_of_living_and_private_children_are_left_out_of_their_parents_pages()
     {
-        PublishedEvent[] events = [.. Find("I0001").Events, .. Find("I0002").Events, .. site.Families.Single(family => family.GrampsId == "F0006").Events];
+        PublishedEvent[] events = [.. site.FindPerson("I0001").Events, .. site.FindPerson("I0002").Events, .. site.Families.Single(family => family.GrampsId == "F0006").Events];
 
         Assert.All(events, lifeEvent => Assert.Null(lifeEvent.Child));
     }
@@ -81,7 +71,7 @@ public sealed class ChildEventTests
     {
         var built = Build($"""<childref hlink="_child" {linkToFamily}/>""", $"""<eventref hlink="_birth" role="Primary" {linkToBirth}/>""");
 
-        var birth = built.People.Single(person => person.Link.GrampsId == "I1").Events.SingleOrDefault(lifeEvent => lifeEvent.Year == 1820);
+        var birth = built.FindPerson("I1").Events.SingleOrDefault(lifeEvent => lifeEvent.Year == 1820);
         var onFamilyPage = built.Families.SelectMany(family => family.Events).SingleOrDefault();
         Assert.Equal((expectedTitle, expectedChild), (birth?.Title, birth?.Child?.Name));
         Assert.Equal((expectedTitle, expectedChild), (onFamilyPage?.Title, onFamilyPage?.Child?.Name));
@@ -92,14 +82,13 @@ public sealed class ChildEventTests
     {
         var built = Build("""<childref hlink="_child"/>""", "");
 
-        var birth = built.People.Single(person => person.Link.GrampsId == "I1").Events.Single(lifeEvent => lifeEvent.Year == 1820);
+        var birth = built.FindPerson("I1").Events.Single(lifeEvent => lifeEvent.Year == 1820);
         Assert.Equal(("Birth of a child", null), (birth.Title, birth.Partner));
     }
 
     private static PublishedSite Build(string childLink, string birthLink)
     {
-        var xml = $"""
-            <database xmlns="http://gramps-project.org/xml/1.7.1/">
+        return Samples.BuildSite($"""
             <events>
             <event handle="_birth" id="E1"><type>Birth</type><dateval val="1820"/></event>
             <event handle="_death" id="E2"><type>Death</type><dateval val="1860"/></event>
@@ -111,16 +100,6 @@ public sealed class ChildEventTests
             <person handle="_child" id="I3"><gender>M</gender><name type="Birth Name"><first>Carl</first><surname>Child</surname></name>{birthLink}<eventref hlink="_childdeath" role="Primary"/></person>
             </people>
             <families><family handle="_f" id="F1"><father hlink="_father"/><mother hlink="_mother"/><eventref hlink="_birth" role="Family"/>{childLink}</family></families>
-            </database>
-            """;
-        var tree = GrampsXmlReader.Read(new MemoryStream(Encoding.UTF8.GetBytes(xml)));
-        var settings = TreeBuilder.Settings with
-        {
-            Branches = TreeBuilder.Settings.Branches.Select(branch => branch with { StartingPersonGrampsId = "I1" }).ToList(),
-            DefaultPersonGrampsId = "I1",
-        };
-        return ReportData.Create(tree, settings, new DateOnly(2026, 1, 1), null).Site;
+            """);
     }
-
-    private PublishedPerson Find(string grampsId) => site.People.Single(person => person.Link.GrampsId == grampsId);
 }

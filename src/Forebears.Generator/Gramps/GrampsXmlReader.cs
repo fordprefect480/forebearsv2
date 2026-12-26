@@ -197,13 +197,12 @@ public sealed class GrampsXmlReader
     private Dictionary<string, LinkedRecord> ReadLinkedRecords()
     {
         // These lead to other people, or to details shared by the whole tree, so they do not show who a photo is about.
-        string[] ignoredReferences = ["childof", "parentin", "personref", "tagref", "father", "mother", "place", "placeref", "reporef"];
+        string[] ignoredReferences = ["childref", "childof", "parentin", "personref", "tagref", "father", "mother", "place", "placeref", "reporef"];
 
         return root.Elements().Elements().Where(element => element.Attribute("handle") is not null).ToDictionary(Handle, record =>
         {
             var links = record.Descendants()
                 .Where(element => element.Attribute("hlink") is not null && !ignoredReferences.Contains(element.Name.LocalName))
-                .Where(element => element.Name.LocalName != "childref")
                 .Select(element => new RecordLink(
                     (string)element.Attribute("hlink")!,
                     (string?)element.Ancestors(grampsNamespace + "childref").FirstOrDefault()?.Attribute("hlink"),
