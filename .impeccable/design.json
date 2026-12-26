@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T12:44:49Z",
+  "generatedAt": "2026-12-26T13:15:27Z",
   "title": "Design System: Forebears",
   "extensions": {
     "colorMeta": {
@@ -138,6 +138,261 @@
           "oklch(84% 0.009 262)",
           "oklch(95% 0.003 262)"
         ]
+      },
+      "person-tint-1": {
+        "role": "primary",
+        "displayName": "Person tint, line 1",
+        "canonical": "#fbd4cc",
+        "tonalRamp": [
+          "oklch(15% 0.020 32)",
+          "oklch(27% 0.034 32)",
+          "oklch(38% 0.045 32)",
+          "oklch(50% 0.045 32)",
+          "oklch(61% 0.039 32)",
+          "oklch(73% 0.027 32)",
+          "oklch(84% 0.016 32)",
+          "oklch(95% 0.005 32)"
+        ]
+      },
+      "person-tint-2": {
+        "role": "primary",
+        "displayName": "Person tint, line 2",
+        "canonical": "#cbe0fc",
+        "tonalRamp": [
+          "oklch(15% 0.020 256)",
+          "oklch(27% 0.033 256)",
+          "oklch(38% 0.045 256)",
+          "oklch(50% 0.045 256)",
+          "oklch(61% 0.038 256)",
+          "oklch(73% 0.027 256)",
+          "oklch(84% 0.016 256)",
+          "oklch(95% 0.005 256)"
+        ]
+      },
+      "person-tint-3": {
+        "role": "primary",
+        "displayName": "Person tint, line 3",
+        "canonical": "#c6e8d3",
+        "tonalRamp": [
+          "oklch(15% 0.021 158)",
+          "oklch(27% 0.034 158)",
+          "oklch(38% 0.046 158)",
+          "oklch(50% 0.046 158)",
+          "oklch(61% 0.039 158)",
+          "oklch(73% 0.027 158)",
+          "oklch(84% 0.016 158)",
+          "oklch(95% 0.005 158)"
+        ]
+      },
+      "person-tint-4": {
+        "role": "primary",
+        "displayName": "Person tint, line 4",
+        "canonical": "#e8d6f4",
+        "tonalRamp": [
+          "oklch(15% 0.020 312)",
+          "oklch(27% 0.034 312)",
+          "oklch(38% 0.045 312)",
+          "oklch(50% 0.045 312)",
+          "oklch(61% 0.038 312)",
+          "oklch(73% 0.027 312)",
+          "oklch(84% 0.016 312)",
+          "oklch(95% 0.005 312)"
+        ]
+      },
+      "person-tint-none": {
+        "role": "neutral",
+        "displayName": "Person tint, no line",
+        "canonical": "#e1e3e8",
+        "tonalRamp": [
+          "oklch(15% 0.003 269)",
+          "oklch(27% 0.005 269)",
+          "oklch(38% 0.007 269)",
+          "oklch(50% 0.007 269)",
+          "oklch(61% 0.006 269)",
+          "oklch(73% 0.004 269)",
+          "oklch(84% 0.002 269)",
+          "oklch(95% 0.001 269)"
+        ]
+      },
+      "tab-tint-1": {
+        "role": "primary",
+        "displayName": "Tab tint, line 1",
+        "canonical": "#e3bcb6",
+        "tonalRamp": [
+          "oklch(15% 0.021 28)",
+          "oklch(27% 0.034 28)",
+          "oklch(38% 0.046 28)",
+          "oklch(50% 0.046 28)",
+          "oklch(61% 0.039 28)",
+          "oklch(73% 0.028 28)",
+          "oklch(84% 0.016 28)",
+          "oklch(95% 0.006 28)"
+        ]
+      },
+      "tab-tint-2": {
+        "role": "primary",
+        "displayName": "Tab tint, line 2",
+        "canonical": "#b7c7dc",
+        "tonalRamp": [
+          "oklch(15% 0.015 255)",
+          "oklch(27% 0.026 255)",
+          "oklch(38% 0.034 255)",
+          "oklch(50% 0.034 255)",
+          "oklch(61% 0.029 255)",
+          "oklch(73% 0.021 255)",
+          "oklch(84% 0.012 255)",
+          "oklch(95% 0.004 255)"
+        ]
+      },
+      "tab-tint-3": {
+        "role": "primary",
+        "displayName": "Tab tint, line 3",
+        "canonical": "#b7cfc4",
+        "tonalRamp": [
+          "oklch(15% 0.013 166)",
+          "oklch(27% 0.022 166)",
+          "oklch(38% 0.030 166)",
+          "oklch(50% 0.030 166)",
+          "oklch(61% 0.025 166)",
+          "oklch(73% 0.018 166)",
+          "oklch(84% 0.010 166)",
+          "oklch(95% 0.004 166)"
+        ]
+      },
+      "tab-tint-4": {
+        "role": "primary",
+        "displayName": "Tab tint, line 4",
+        "canonical": "#d0c0d8",
+        "tonalRamp": [
+          "oklch(15% 0.017 315)",
+          "oklch(27% 0.028 315)",
+          "oklch(38% 0.037 315)",
+          "oklch(50% 0.037 315)",
+          "oklch(61% 0.032 315)",
+          "oklch(73% 0.022 315)",
+          "oklch(84% 0.013 315)",
+          "oklch(95% 0.004 315)"
+        ]
+      },
+      "tab-tint-none": {
+        "role": "neutral",
+        "displayName": "Tab tint, no line",
+        "canonical": "#c9cbd0",
+        "tonalRamp": [
+          "oklch(15% 0.003 269)",
+          "oklch(27% 0.005 269)",
+          "oklch(38% 0.007 269)",
+          "oklch(50% 0.007 269)",
+          "oklch(61% 0.006 269)",
+          "oklch(73% 0.004 269)",
+          "oklch(84% 0.003 269)",
+          "oklch(95% 0.001 269)"
+        ]
+      },
+      "desk-tint-1": {
+        "role": "primary",
+        "displayName": "Desk tint, line 1",
+        "canonical": "#e8dfe0",
+        "tonalRamp": [
+          "oklch(15% 0.004 10)",
+          "oklch(27% 0.007 10)",
+          "oklch(38% 0.010 10)",
+          "oklch(50% 0.010 10)",
+          "oklch(61% 0.008 10)",
+          "oklch(73% 0.006 10)",
+          "oklch(84% 0.003 10)",
+          "oklch(95% 0.001 10)"
+        ]
+      },
+      "desk-tint-2": {
+        "role": "primary",
+        "displayName": "Desk tint, line 2",
+        "canonical": "#dbe2ea",
+        "tonalRamp": [
+          "oklch(15% 0.006 252)",
+          "oklch(27% 0.010 252)",
+          "oklch(38% 0.013 252)",
+          "oklch(50% 0.013 252)",
+          "oklch(61% 0.011 252)",
+          "oklch(73% 0.008 252)",
+          "oklch(84% 0.005 252)",
+          "oklch(95% 0.002 252)"
+        ]
+      },
+      "desk-tint-3": {
+        "role": "primary",
+        "displayName": "Desk tint, line 3",
+        "canonical": "#dbe4e3",
+        "tonalRamp": [
+          "oklch(15% 0.004 189)",
+          "oklch(27% 0.007 189)",
+          "oklch(38% 0.010 189)",
+          "oklch(50% 0.010 189)",
+          "oklch(61% 0.008 189)",
+          "oklch(73% 0.006 189)",
+          "oklch(84% 0.003 189)",
+          "oklch(95% 0.001 189)"
+        ]
+      },
+      "desk-tint-4": {
+        "role": "primary",
+        "displayName": "Desk tint, line 4",
+        "canonical": "#e2e0e9",
+        "tonalRamp": [
+          "oklch(15% 0.006 296)",
+          "oklch(27% 0.009 296)",
+          "oklch(38% 0.012 296)",
+          "oklch(50% 0.012 296)",
+          "oklch(61% 0.010 296)",
+          "oklch(73% 0.007 296)",
+          "oklch(84% 0.004 296)",
+          "oklch(95% 0.001 296)"
+        ]
+      },
+      "soft-grey": {
+        "role": "neutral",
+        "displayName": "Soft Grey",
+        "canonical": "#666e7c",
+        "tonalRamp": [
+          "oklch(15% 0.011 262)",
+          "oklch(27% 0.018 262)",
+          "oklch(38% 0.024 262)",
+          "oklch(50% 0.024 262)",
+          "oklch(61% 0.020 262)",
+          "oklch(73% 0.014 262)",
+          "oklch(84% 0.008 262)",
+          "oklch(95% 0.003 262)"
+        ]
+      },
+      "note": {
+        "role": "neutral",
+        "displayName": "Note Grey",
+        "canonical": "#f1f2f4",
+        "tonalRamp": [
+          "oklch(15% 0.001 265)",
+          "oklch(27% 0.002 265)",
+          "oklch(38% 0.003 265)",
+          "oklch(50% 0.003 265)",
+          "oklch(61% 0.002 265)",
+          "oklch(73% 0.002 265)",
+          "oklch(84% 0.001 265)",
+          "oklch(95% 0.000 265)"
+        ]
+      },
+      "field-border": {
+        "role": "neutral",
+        "displayName": "Field Border Grey",
+        "canonical": "#7b8494",
+        "tonalRamp": [
+          "oklch(15% 0.012 262)",
+          "oklch(27% 0.020 262)",
+          "oklch(38% 0.026 262)",
+          "oklch(50% 0.026 262)",
+          "oklch(61% 0.023 262)",
+          "oklch(73% 0.016 262)",
+          "oklch(84% 0.009 262)",
+          "oklch(95% 0.003 262)"
+        ]
       }
     },
     "typographyMeta": {
@@ -163,7 +418,7 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Relatives' names and document titles."
+        "purpose": "Relatives' names, document titles, and event titles on timelines."
       },
       "body": {
         "displayName": "Body",
@@ -171,12 +426,20 @@
       },
       "body-strong": {
         "displayName": "Body strong",
-        "purpose": "Event dates and titles, tabs and the correction button."
+        "purpose": "Names and dates on place pages, the people at a shared event, tabs and the correction button."
+      },
+      "source-details": {
+        "displayName": "Source details",
+        "purpose": "The sources that open under an event. Nothing else is this small."
       }
     },
     "shadows": [],
     "motion": [],
     "breakpoints": [
+      {
+        "name": "narrow-timeline",
+        "value": "22em"
+      },
       {
         "name": "heading-column",
         "value": "48rem"
@@ -220,53 +483,75 @@
       "css": ".ds-line-label { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); display: inline-flex; align-items: baseline; gap: 0.45em; } .ds-line-label::before { content: \"\"; flex: none; width: 1.1em; height: 0.75em; border-radius: 0 0.3em 0.3em 0; background: var(--line); }"
     },
     {
+      "name": "Link to a Person",
+      "kind": "chip",
+      "description": "A soft tab in the person's line colour, or grey with no line. Used wherever a person is linked.",
+      "html": "<div class=\"ds-people\"><a class=\"ds-person\" href=\"#\">Arthur Ashford</a> <a class=\"ds-person ds-person-2\" href=\"#\">Beatrice Birch</a> <a class=\"ds-person ds-person-none\" href=\"#\">Edith Moss</a></div>",
+      "css": ".ds-people { display: flex; flex-wrap: wrap; column-gap: 0.6rem; } .ds-person { --line: #a82f1c; box-sizing: border-box; display: inline-block; max-width: 100%; padding: 0.2rem 0.6rem; border: solid transparent; border-width: 0.35rem 0; border-radius: 0 0.5rem 0.5rem 0 / 0 0.85rem 0.85rem 0; background: #fbd4cc; background-clip: padding-box; color: var(--ink, #22252b); font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-person:hover { background-color: var(--line); color: var(--paper, #ffffff); } .ds-person:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-person-2 { --line: #1d4f91; background-color: #cbe0fc; } .ds-person-none { --line: #565e6c; background-color: #e1e3e8; }",
+      "refersTo": "person-link"
+    },
+    {
       "name": "Family Row",
       "kind": "custom",
       "refersTo": "relative-link",
-      "description": "A ruled row with a heading column and links to relatives. The heading stacks above them below 48rem.",
-      "html": "<div class=\"ds-row\"><h3 class=\"ds-row-heading\">Partner</h3><div><a class=\"ds-relative\" href=\"#\">Beatrice Birch</a><div class=\"ds-details\"><span>Born 1905</span> <span class=\"ds-row-line\">Paternal grandmother's line</span></div></div></div>",
-      "css": ".ds-row { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); padding-block: 0.8rem; border-top: 2px solid var(--rule, #cfd4dc); } .ds-row-heading { margin: 0; font-size: 1.25rem; font-weight: 400; } .ds-relative { display: inline-block; padding-block: 0.35rem; font-size: 1.4375rem; font-weight: 600; line-height: 1.25; color: var(--ink, #22252b); text-decoration-line: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-relative:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-relative:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-relative:focus-visible { border-radius: 0.2rem; } .ds-details { display: flex; flex-wrap: wrap; column-gap: 1.1rem; line-height: 1.4; } .ds-row-line { --line: #1d4f91; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.4; color: var(--ink, #22252b); display: inline-flex; align-items: baseline; gap: 0.45em; } .ds-row-line::before { content: \"\"; flex: none; width: 1.1em; height: 0.75em; border-radius: 0 0.3em 0.3em 0; background: var(--line); } @media (min-width: 48rem) { .ds-row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 1.5rem; } .ds-row-heading { padding-top: 0.65rem; } }"
+      "description": "A ruled row with a heading column and links to relatives as soft tabs. The heading stacks above them below 48rem.",
+      "html": "<div class=\"ds-row\"><h3 class=\"ds-row-heading\">Partner</h3><div><a class=\"ds-relative\" href=\"#\">Beatrice Birch</a><div class=\"ds-details\"><span>Born 1905</span></div></div></div>",
+      "css": ".ds-row { font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); padding-block: 0.8rem; border-top: 2px solid var(--rule, #cfd4dc); } .ds-row-heading { margin: 0; font-size: 1.25rem; font-weight: 400; } .ds-relative { --line: #1d4f91; box-sizing: border-box; display: inline-block; max-width: calc(100% + 0.6rem); margin-left: -0.6rem; padding: 0.2rem 0.75rem 0.2rem 0.6rem; border: solid transparent; border-width: 0.35rem 0; border-radius: 0 0.5rem 0.5rem 0 / 0 0.85rem 0.85rem 0; background: #cbe0fc; background-clip: padding-box; color: var(--ink, #22252b); font-size: 1.4375rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-relative:hover { background-color: var(--line); color: var(--paper, #ffffff); } .ds-relative:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-details { display: flex; flex-wrap: wrap; column-gap: 1.1rem; line-height: 1.4; } @media (min-width: 48rem) { .ds-row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 1.5rem; } .ds-row-heading { padding-top: 0.8rem; } }"
     },
     {
-      "name": "Timeline Row",
+      "name": "Timeline Event",
       "kind": "custom",
-      "description": "A ruled row with a bold date and event title, and details below the title.",
-      "html": "<div class=\"ds-event\"><p class=\"ds-event-date\">14 April 1901</p><div><h3 class=\"ds-event-title\">Baptism</h3><p class=\"ds-event-detail\">Wattle Creek, New South Wales, Australia</p></div></div>",
-      "css": ".ds-event { font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); padding-block: 0.8rem; border-top: 2px solid var(--rule, #cfd4dc); } .ds-event-date, .ds-event-title { margin: 0; font-size: 1.25rem; font-weight: 600; } .ds-event-detail { margin: 0; max-width: 65ch; } @media (min-width: 48rem) { .ds-event { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 1.5rem; } }"
+      "description": "One event on a person's or family's timeline: large year, age, dot on the line, title, date and place.",
+      "html": "<div class=\"ds-event\"><div class=\"ds-when\"><p class=\"ds-year\">1901</p><p class=\"ds-age\">Age 30</p></div><span class=\"ds-dot\"></span><div><h3 class=\"ds-event-title\">Census</h3><p>31 March 1901</p><p class=\"ds-place\"><a href=\"#\">Wattle Creek, New South Wales, Australia</a></p></div></div>",
+      "css": ".ds-event { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); position: relative; display: grid; grid-template-columns: 4.25rem 1rem minmax(0, 1fr); column-gap: 0.75rem; } .ds-event p, .ds-event-title { margin: 0; } .ds-when { font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; text-align: right; } .ds-year { color: var(--line); font-size: 1.9rem; } .ds-event .ds-age { margin-top: 0.4rem; color: #666e7c; font-size: 1.27rem; font-weight: 400; text-transform: uppercase; white-space: nowrap; } .ds-dot { position: relative; background: linear-gradient(var(--line), var(--line)) center / 0.25rem 100% no-repeat; } .ds-dot::before { content: \"\"; position: absolute; top: 0.45rem; left: 0; width: 1rem; height: 1rem; border-radius: 1rem; background: var(--line); } .ds-event-title { font-size: 1.4375rem; font-weight: 600; line-height: 1.3; } .ds-place { position: relative; padding-left: 1.3rem; } .ds-place::before { content: \"\"; position: absolute; top: 0.2em; left: 0; width: 0.8em; height: 1.05em; background: #666e7c; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 1.5 16 21'%3E%3Cpath fill-rule='evenodd' d='M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'/%3E%3C/svg%3E\") center / contain no-repeat; } .ds-place a { color: inherit; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-place a:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-place a:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }"
     },
     {
-      "name": "Text Link",
+      "name": "People at a Shared Event",
       "kind": "custom",
-      "description": "The standard underlined link, shown as the link to a family page.",
-      "html": "<a class=\"ds-link\" href=\"#\">More about this family</a>",
-      "css": ".ds-link { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; display: inline-block; padding-block: 0.5rem; line-height: 1.4; color: var(--ink, #22252b); text-decoration-line: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-link:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-link:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-link:focus-visible { border-radius: 0.2rem; }"
+      "description": "Up to five people, or four and a \"+ more\" link that opens the rest in the same list. No script.",
+      "html": "<div class=\"ds-shared\"><p>With</p><ul class=\"ds-names\"><li><a class=\"ds-name\" href=\"#\">William Ashford</a></li><li><a class=\"ds-name\" href=\"#\">Alfred Ashford</a></li><li><a class=\"ds-name\" href=\"#\">Ernest Ashford</a></li><li><a class=\"ds-name\" href=\"#\">Harold Ashford</a></li><li class=\"ds-more\"><details><summary class=\"ds-more-link\">+ 2 more</summary><ul><li><a class=\"ds-name\" href=\"#\">Florence Ashford</a></li><li><a class=\"ds-name ds-name-none\" href=\"#\">Edith Moss</a></li></ul></details></li></ul></div>",
+      "css": ".ds-shared { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); } .ds-shared p, .ds-shared ul { margin: 0; padding: 0; list-style: none; } .ds-names { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; } .ds-names li { max-width: 100%; } .ds-more, .ds-more details, .ds-more ul, .ds-more details[open]::details-content { display: contents; } .ds-more-link { padding: 0.55rem 0.2rem; line-height: 1.25; list-style: none; cursor: pointer; text-decoration: underline 0.09em; text-underline-offset: 0.17em; } .ds-more-link::-webkit-details-marker { display: none; } .ds-more-link:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-more-link:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; border-radius: 0.2rem; } .ds-more details[open] .ds-more-link:not(:focus-visible) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } .ds-name { --line: #a82f1c; box-sizing: border-box; display: inline-block; max-width: 100%; padding: 0.2rem 0.6rem; border: solid transparent; border-width: 0.35rem 0; border-radius: 0 0.5rem 0.5rem 0 / 0 0.85rem 0.85rem 0; background: #fbd4cc; background-clip: padding-box; color: var(--ink, #22252b); font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-name:hover { background-color: var(--line); color: var(--paper, #ffffff); } .ds-name:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-name-2 { --line: #1d4f91; background-color: #cbe0fc; } .ds-name-none { --line: #565e6c; background-color: #e1e3e8; } @media (min-width: 48rem) { .ds-shared { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; align-items: baseline; } }"
+    },
+    {
+      "name": "Event Sources",
+      "kind": "custom",
+      "description": "A quiet grey line under an event that opens to show its sources in a pale panel. No script.",
+      "html": "<details class=\"ds-sources\" open><summary class=\"ds-sources-link\">1 source</summary><ul class=\"ds-sources-list\"><li><a class=\"ds-source-name\" href=\"#\">Wattle Creek birth register</a><br>Entry 114, 20 March 1901</li></ul></details>",
+      "css": ".ds-sources { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; } .ds-sources-link { position: relative; width: fit-content; padding: 0.45rem 0.5rem 0.45rem 1.3rem; color: #666e7c; cursor: pointer; list-style: none; text-decoration: underline #a9afba 0.06em; text-underline-offset: 0.17em; } .ds-sources-link::before { content: \"\"; position: absolute; top: 0.45rem; left: 0.1rem; width: 0.8em; height: 1.5em; background: currentColor; mask: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 3l5 5-5 5'/%3E%3C/svg%3E\") center / contain no-repeat; } .ds-sources[open] .ds-sources-link { color: var(--ink, #22252b); } .ds-sources[open] .ds-sources-link::before { rotate: 90deg; } .ds-sources-link::-webkit-details-marker { display: none; } .ds-sources-link:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-sources-link:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; border-radius: 0.2rem; } .ds-sources-list { margin: 0.2rem 0 0; padding: 0.9rem 0.75rem; list-style: none; border: 1px solid #f1f2f4; border-radius: 0.6rem; background: #f1f2f4; color: #565e6c; font-size: 1.125rem; } .ds-source-name { color: var(--ink, #22252b); line-height: 1.4; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-source-name:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-source-name:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "description": "The search box on the home and search pages, with its label above.",
+      "html": "<div class=\"ds-search\"><label for=\"ds-search-input\">Type a name or a place</label><input class=\"ds-search-input\" id=\"ds-search-input\" type=\"search\"></div>",
+      "css": ".ds-search { --line: #565e6c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); display: grid; gap: 0.75rem; max-width: 44rem; } .ds-search-input { box-sizing: border-box; width: 100%; min-height: 3.5rem; padding: 0.5rem 1rem; border: 2px solid #7b8494; border-radius: 0.6rem; background: var(--paper, #ffffff); color: var(--ink, #22252b); font: inherit; } .ds-search-input:focus-visible { border-color: var(--line); outline: 0.2rem solid var(--line); }"
     }
   ],
   "narrative": {
     "northStar": "The Address Book",
-    "overview": "Each person has a white page in the family's address book, lying on a pale desk tinted with the line's colour. Their name is large at the top, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.\n\nThe design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.\n\nThis system is taken from the finished person page. Other kinds of page should start from it, and add to it only what they need.",
+    "overview": "Each person has a white page in the family's address book, lying on a pale desk tinted with the line's colour. Their name is large at the top, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.\n\nThe design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.\n\nThe person page came first. Family, place, source, photo and scan pages use the same parts, with a smaller title. The home page, surname lists and search are the ways in.",
     "keyCharacteristics": [
       "White page on a pale desk tinted with the line's colour, with no shadows",
       "One line colour for each page",
       "Index tabs with a square left side and a rounded right side",
       "Ruled rows with a heading column on larger screens",
-      "One typeface, never smaller than 20px on screen",
-      "Static HTML and CSS, with no JavaScript or animation on the person page"
+      "One typeface, never smaller than 20px on screen, except for the sources under an event (18px)",
+      "Static HTML and CSS, with no animation. A little JavaScript remembers the reader's side of the family and runs the search"
     ],
     "rules": [
       {
         "name": "The Named Line Rule",
-        "body": "A line colour identifies a person only when the line's name is beside it in text. Grey means the person has no line.",
+        "body": "The line is named in text at the top of a person's page, in search results and in surname lists. The soft tab behind a link to a person is only a hint, and opening the link names the line. Grey means the person has no line.",
         "section": "colors"
       },
       {
         "name": "The One Line Rule",
-        "body": "A page takes one line colour. Another line's colour appears only in the small marker beside that line's name.",
+        "body": "A page takes one line colour, except where the reader is choosing between lines: the first question, the \"Everyone\" home page and the side tabs. Apart from that, another line's colour appears only in the small marker beside that line's name, and in the soft tab behind a link to a person.",
         "section": "colors"
       },
       {
         "name": "The 20px Rule",
-        "body": "No text on screen is smaller than 1.25rem (20px at the browser's default size). Print sets body text at 12pt.",
+        "body": "No text on screen is smaller than 1.25rem (20px at the browser's default size). The one exception, chosen by the owner, is an event's opened sources, at 1.125rem (18px), so that they do not compete with the event. Print sets body text at 12pt.",
         "section": "typography"
       },
       {
@@ -278,7 +563,7 @@
     "dos": [
       "Do take line colours from `--line`, and let the settings order decide which one a page uses.",
       "Do put the line's name beside its colour in ink.",
-      "Do keep all screen text at 1.25rem or larger.",
+      "Do keep all screen text at 1.25rem or larger, except an event's opened sources.",
       "Do underline links in text, lists and the correction button. Tabs rely on their shape and gain an underline on hover.",
       "Do keep the visible focus outline (0.2rem, in the line colour).",
       "Do leave out empty sections and their tabs.",
@@ -298,6 +583,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "6d14b9a58ed31747bec7af067fa3bdd3cc488ee35770d57d5f2c34ec436e650a"
+    "digest": "b19588c029103abb0b5d33d204b8170398240bfd313ce97c0ce93fd7f12b8881"
   }
 }

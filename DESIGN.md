@@ -11,6 +11,23 @@ colors:
   line-3: "#1f6846"
   line-4: "#6b3a86"
   line-none: "#565e6c"
+  person-tint-1: "#fbd4cc"
+  person-tint-2: "#cbe0fc"
+  person-tint-3: "#c6e8d3"
+  person-tint-4: "#e8d6f4"
+  person-tint-none: "#e1e3e8"
+  tab-tint-1: "#e3bcb6"
+  tab-tint-2: "#b7c7dc"
+  tab-tint-3: "#b7cfc4"
+  tab-tint-4: "#d0c0d8"
+  tab-tint-none: "#c9cbd0"
+  desk-tint-1: "#e8dfe0"
+  desk-tint-2: "#dbe2ea"
+  desk-tint-3: "#dbe4e3"
+  desk-tint-4: "#e2e0e9"
+  soft-grey: "#666e7c"
+  note: "#f1f2f4"
+  field-border: "#7b8494"
 typography:
   display:
     fontFamily: "Gabarito, system-ui, sans-serif"
@@ -53,6 +70,11 @@ typography:
     fontFamily: "Gabarito, system-ui, sans-serif"
     fontSize: "1.25rem"
     fontWeight: 600
+    lineHeight: 1.5
+  source-details:
+    fontFamily: "Gabarito, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 400
     lineHeight: 1.5
 rounded:
   focus: "0.2rem"
@@ -100,10 +122,21 @@ components:
     typography: "{typography.body-strong}"
     rounded: "{rounded.control}"
     padding: "0.85rem 1.4rem"
+  person-link:
+    backgroundColor: "{colors.person-tint-1}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-strong}"
+    rounded: "0 0.5rem 0.5rem 0"
+    padding: "0.2rem 0.6rem"
+  person-link-hover:
+    backgroundColor: "{colors.line-1}"
+    textColor: "{colors.paper}"
   relative-link:
+    backgroundColor: "{colors.person-tint-1}"
     textColor: "{colors.ink}"
     typography: "{typography.title}"
-    padding: "0.5rem 0"
+    rounded: "0 0.5rem 0.5rem 0"
+    padding: "0.2rem 0.75rem 0.2rem 0.6rem"
   portrait:
     rounded: "{rounded.control}"
     width: "12.5rem"
@@ -177,7 +210,7 @@ The desk takes the line of the page: the side on a home page, and the person's o
 
 **The Named Line Rule.** The line is named in text at the top of a person's page, in search results and in surname lists. The soft tab behind a link to a person is only a hint, and opening the link names the line. Grey means the person has no line.
 
-**The One Line Rule.** A page takes one line colour, except where the reader is choosing between lines: the first question, the "Everyone" home page and the side tabs. Another line's colour appears only in the small marker beside that line's name.
+**The One Line Rule.** A page takes one line colour, except where the reader is choosing between lines: the first question, the "Everyone" home page and the side tabs. Apart from that, another line's colour appears only in the small marker beside that line's name, and in the soft tab behind a link to a person.
 
 ## Typography
 
@@ -196,7 +229,7 @@ Gabarito is rounded and friendly but clear at large sizes. It is self-hosted in 
 - **Title** (600, 1.4375rem, line height 1.25): relatives' names and the titles of timeline events. Document titles use the same size with a line height of 1.3.
 - **Body** (400, 1.25rem, line height 1.5): everything else, including captions and family row headings. Notes, document details and text in rows are at most 65ch wide.
 - **Source details** (400, 1.125rem, line height 1.5): the sources that open under an event. Nothing else is this small.
-- **Body strong** (600, 1.25rem, line height 1.5): event titles on place pages, dates on place pages, tabs and the correction button.
+- **Body strong** (600, 1.25rem, line height 1.5): names and dates on place pages, the people at a shared event, tabs and the correction button. Event titles on place pages are in regular Body text.
 
 ### Named Rules
 
@@ -271,7 +304,7 @@ A small tab-shaped marker in the line's colour, followed by the line's name in i
 
 ### Rows
 
-The ruled lines of the address book. Family rows have a regular-weight heading, such as "Parents", then links to relatives, with their dates and relationship below. Events on place pages have a bold date, then a bold title with the details below.
+The ruled lines of the address book. Family rows have a regular-weight heading, such as "Parents", then links to relatives, with their dates and relationship below. Events on place pages have a bold date, then the names of the people in bold, with the event and its description below.
 
 Each partner and the children of that couple form one group. Rules divide whole groups, never a partner from their children. The children are set in beside a 2px Rule Grey line, under "Their children". Children with no partner shown go in a group of their own. If one is a stepchild or foster child, the heading is "Children in this family".
 
