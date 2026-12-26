@@ -1,22 +1,22 @@
 {
   "branches": [
     {
-      "displayName": "Paternal grandfather's line",
+      "displayName": "Garner Zieliński Line",
       "grampsTags": ["TAG 1"],
       "startingPersonGrampsId": "I0044"
     },
     {
-      "displayName": "Paternal grandmother's line",
+      "displayName": "Martel Line",
       "grampsTags": ["TAG 2"],
       "startingPersonGrampsId": "I0045"
     },
     {
-      "displayName": "Maternal grandfather's line",
+      "displayName": "Garner Line",
       "grampsTags": ["TAG 3"],
       "startingPersonGrampsId": "I0046"
     },
     {
-      "displayName": "Maternal grandmother's line",
+      "displayName": "Reed Line",
       "grampsTags": ["TAG 4"],
       "startingPersonGrampsId": "I0047"
     }

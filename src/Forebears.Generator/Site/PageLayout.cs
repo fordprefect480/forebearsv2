@@ -1,3 +1,4 @@
+using System.Globalization;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
@@ -5,8 +6,21 @@ namespace Forebears.Generator.Site;
 /// <summary>The parts shared by every page: the document head, header and page background.</summary>
 public static class PageLayout
 {
+    public const string HomePath = "index.html";
+    public const string SurnameListPath = "surnames/index.html";
+    public const string SearchPath = "search/index.html";
+
+    /// <summary>
+    /// Goes in "data-for" on parts of a page that are shown only to some readers. These are for "Everyone",
+    /// for readers who have not chosen a side yet, and for browsers without JavaScript.
+    /// </summary>
+    public const string ForEveryone = "everyone none";
+
+    /// <param name="title">Null for the home page, which has only the site's name.</param>
     /// <param name="pathToRoot">The relative path from the page to the top of the site, such as "../".</param>
-    public static Html Render(PublishedSite site, string title, FamilyLine? line, string pathToRoot, Html content) => Html.Of($"""
+    public static Html Render(PublishedSite site, string? title, FamilyLine? line, string pathToRoot, Html content)
+    {
+        return Html.Of($"""
         <!doctype html>
         <html lang="en">
         <head>
@@ -14,17 +28,43 @@ public static class PageLayout
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="robots" content="noindex, nofollow">
         <meta name="referrer" content="no-referrer">
-        <title>{title} – {site.SiteName}</title>
+        <title>{(title is null ? site.SiteName : $"{title} – {site.SiteName}")}</title>
+        <script src="{pathToRoot}assets/scripts/side.js" data-side-count="{site.Branches.Count}"{(title is null ? Html.Of($" data-asks-for-side") : Html.Empty)}></script>
         <link rel="stylesheet" href="{pathToRoot}assets/site.css">
         </head>
         <body class="{LineClass(line)}">
         <a class="skip-link" href="#content">Skip to the page</a>
-        <header class="site-header"><p class="site-name">{site.SiteName}</p></header>
+        <header class="site-header">
+        <p class="site-name"><a href="{pathToRoot}{HomePath}">{site.SiteName}</a></p>
+        <nav class="site-links" aria-label="Site">{RenderSiteLink("Home", HomePath)} {RenderSiteLink("Surnames", SurnameListPath)} {RenderSiteLink("Search", SearchPath)}</nav>
+        {RenderChosenSide(site, pathToRoot)}
+        </header>
         {content}
         </body>
         </html>
 
         """);
+
+        Html RenderSiteLink(string name, string path) =>
+            Html.Of($"""<a href="{pathToRoot}{path}"{((title ?? "Home") == name ? Html.Of($" aria-current=\"page\"") : Html.Empty)}>{name}</a>""");
+    }
+
+    /// <summary>Has a name for every possible choice. The styles show only the reader's own.</summary>
+    private static Html RenderChosenSide(PublishedSite site, string pathToRoot) => Html.Of($"""
+        <p class="chosen-side">
+        {Html.Each(site.Branches, branch => Html.Of($"""<span class="line-label for-side {LineClass(branch.Line)}" data-for="{branch.Line.Number}">{branch.Line.Name}</span>"""))}
+        <span class="line-label for-side line-none" data-for="everyone">Everyone</span>
+        <a class="for-side" data-for="1 2 3 4 everyone" href="{pathToRoot}{HomePath}?choose">Change<span class="for-screen-readers"> your side of the family</span></a>
+        <a class="for-side" data-for="none" href="{pathToRoot}{HomePath}?choose">Choose your side of the family</a>
+        </p>
+        """);
+
+    /// <summary>Repeats a template for each side, then for everyone. The styles show only the reader's own.</summary>
+    public static Html ForEachSide(PublishedSite site, Func<FamilyLine?, string, Html> template) => Html.Join(site.Branches
+        .Select(branch => template(branch.Line, branch.Line.Number.ToString(CultureInfo.InvariantCulture)))
+        .Append(template(null, ForEveryone)));
+
+    public static string CountPeople(int count) => count == 1 ? "1 person" : $"{count} people";
 
     public static string LineClass(FamilyLine? line) => line is { Number: <= 4 } ? $"line-{line.Number}" : "line-none";
 

@@ -17,12 +17,13 @@ public static class ImagePage
             Html.Of($"""
                 <div class="introduction introduction-plain">
                 <h1 class="image-title">{imagePage.Title}</h1>
-                <p>Back to {PageParts.RenderLinks(imagePage.UsedOn)}</p>
+                <p>Back to {Html.Join(imagePage.UsedOn.Select(page => PageParts.RenderLink(page, site)), ", ")}</p>
                 {(imagePage.IsScan
                     ? Html.Of($"""<div class="large-scan" tabindex="0" role="region" aria-label="Scan. Scroll sideways to see all of it.">{picture}</div>""")
                     : Html.Of($"""<div class="large-photo">{picture}</div>"""))}
                 </div>
                 """),
-            []);
+            [],
+            imagePage.Branches);
     }
 }

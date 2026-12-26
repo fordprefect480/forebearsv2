@@ -70,29 +70,19 @@ public static partial class GrampsDateReader
         return date.Problem is not null ? date : date with
         {
             Year = ReadYear((string)element.Attribute(isSingleDate ? "val" : "start")!),
-            DetailBesidesYear = DescribeBesidesYear(element, text),
+            TextAfterBornOrDied = DescribeAfterBornOrDied(element, text),
         };
     }
 
     private static int ReadYear(string value) => int.Parse(DatePattern().Match(value).Groups["year"].Value, CultureInfo.InvariantCulture);
 
-    /// <summary>Uses the full wording whenever leaving out the year could make the date look more certain than it is.</summary>
-    private static string? DescribeBesidesYear(XElement element, string text)
-    {
-        if (element.Attribute("quality") is not null || element.Attribute("type") is not null || element.Name.LocalName == "daterange")
-        {
-            return text;
-        }
+    private static string? DescribeAfterBornOrDied(XElement element, string text) =>
+        element.Name.LocalName == "daterange" ? $"{DescribeDay(element, "start")} to {DescribeDay(element, "stop")}{DescribeQuality(element)}"
+        : element.Attribute("quality") is not null ? text
+        : null;
 
-        if (element.Name.LocalName == "datespan")
-        {
-            var startsWithYearOnly = !((string)element.Attribute("start")!).Contains('-');
-            return startsWithYearOnly ? $"until {DescribeDay(element, "stop")}" : text;
-        }
-
-        var withoutYear = text[..Math.Max(0, text.LastIndexOf(' '))];
-        return withoutYear.Length == 0 ? null : withoutYear;
-    }
+    /// <summary>Readers need to know that a date is not certain, but not whether someone guessed it or worked it out.</summary>
+    private static string DescribeQuality(XElement element) => element.Attribute("quality") is null ? "" : " (est.)";
 
     /// <summary>Returns the first and last modern-calendar days covered by a year, month or day.</summary>
     private static (DateOnly First, DateOnly Last)? ReadDay(string? value, string calendarName)
@@ -145,11 +135,14 @@ public static partial class GrampsDateReader
         {
             "daterange" => $"between {DescribeDay(element, "start")} and {DescribeDay(element, "stop")}",
             "datespan" => $"from {DescribeDay(element, "start")} to {DescribeDay(element, "stop")}",
-            _ => string.Join(" ", new[] { (string?)element.Attribute("type"), DescribeDay(element, "val") }.Where(word => !string.IsNullOrEmpty(word))),
+            _ => string.Join(" ", new[] { DescribeModifier(element), DescribeDay(element, "val") }.Where(word => !string.IsNullOrEmpty(word))),
         };
-        var quality = (string?)element.Attribute("quality");
-        return (quality is null ? "" : $"{quality} ") + words + (IsOtherCalendar(element) ? $" ({calendar} calendar)" : "");
+        return words + (IsOtherCalendar(element) ? $" ({calendar} calendar)" : "") + DescribeQuality(element);
     }
+
+    /// <summary>Leaves "about" out of an estimated date, because "(est.)" already says it.</summary>
+    private static string? DescribeModifier(XElement element) =>
+        (string?)element.Attribute("type") is var modifier && modifier == "about" && element.Attribute("quality") is not null ? null : modifier;
 
     private static string DescribeDay(XElement element, string attributeName)
     {

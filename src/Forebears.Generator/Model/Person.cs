@@ -20,6 +20,12 @@ public sealed class Person
     /// <summary>The first name that is not private, or null if every name is private.</summary>
     public string? PublicName { get; init; }
 
+    /// <summary>The surname in the public name, with any prefix such as "van". Null if there is none.</summary>
+    public string? PublicSurname { get; init; }
+
+    /// <summary>Nicknames and other names that are not private, such as a married name. Used only for search.</summary>
+    public IReadOnlyList<string> OtherPublicNames { get; init; } = [];
+
     /// <summary>Every form of name the person might be called by in text, such as nicknames and married names.</summary>
     public IReadOnlyList<string> NamesInText { get; init; } = [];
 

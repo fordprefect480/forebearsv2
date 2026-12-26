@@ -10,13 +10,21 @@ namespace Forebears.Generator.Publishing;
 public sealed record PublishedSite(
     string SiteName,
     string CorrectionsEmailAddress,
+    IReadOnlyList<PublishedBranch> Branches,
     IReadOnlyList<PublishedPerson> People,
     IReadOnlyList<PublishedFamily> Families,
     IReadOnlyList<PublishedPlace> Places,
     IReadOnlyList<PublishedSource> Sources,
     IReadOnlyList<PublishedImagePage> ImagePages,
     IReadOnlyList<ImageToCopy> Images,
-    IReadOnlyList<WithheldItem> Withheld);
+    IReadOnlyList<WithheldItem> Withheld)
+{
+    public IReadOnlyList<PublishedSurname> Surnames { get; } = PublishedSurname.GroupPeople(People);
+}
+
+/// <summary>One side of the family, in the order of the settings.</summary>
+/// <param name="StartingPerson">The grandparent whose details open the home page for this side.</param>
+public sealed record PublishedBranch(FamilyLine Line, PublishedPerson StartingPerson);
 
 /// <param name="Path">The page's path from the top of the site, such as "places/P0001.html".</param>
 public sealed record PageLink(string Path, string Title);
@@ -25,6 +33,15 @@ public sealed record PageLink(string Path, string Title);
 public sealed record PublishedPerson
 {
     public required PersonLink Link { get; init; }
+
+    /// <summary>Null if no surname is recorded.</summary>
+    public string? Surname { get; init; }
+
+    /// <summary>False if the person's name is private, so there is nothing to list or search for.</summary>
+    public bool HasPublicName { get; init; }
+
+    /// <summary>Nicknames and married names, for search. Empty for a living person.</summary>
+    public IReadOnlyList<string> OtherNames { get; init; } = [];
 
     public required IReadOnlyList<PersonLink> Parents { get; init; }
 
@@ -63,6 +80,9 @@ public sealed record FamilyNotes(string Family, IReadOnlyList<string> Notes);
 public sealed record PersonLink(string GrampsId, string Name, string? Dates, FamilyLine? Line, string? Relationship = null)
 {
     public PageLink Page => new(PageName.ForPerson(GrampsId), Name);
+
+    /// <summary>Every branch the person belongs to, not only their main line.</summary>
+    public BranchNumbers Branches { get; init; }
 }
 
 /// <param name="Number">The line's position in the settings, from 1. It chooses the line's colour.</param>
@@ -86,6 +106,8 @@ public sealed record PublishedFamily
 
     public required IReadOnlyList<PersonLink> Children { get; init; }
 
+    public BranchNumbers Branches => BranchNumbers.Combine(Partners.Concat(Children).Select(person => person.Branches));
+
     public IReadOnlyList<PublishedEvent> Events { get; init; } = [];
 
     public IReadOnlyList<PublishedImage> Photos { get; init; } = [];
@@ -106,7 +128,11 @@ public sealed record PublishedPlace(
     IReadOnlyList<PublishedPlaceEvent> Events,
     IReadOnlyList<PublishedImage> Photos,
     IReadOnlyList<string> Notes,
-    IReadOnlyList<PublishedDocument> Documents);
+    IReadOnlyList<PublishedDocument> Documents)
+{
+    /// <summary>The branches of everyone with an event here, or in a smaller place within it.</summary>
+    public BranchNumbers Branches { get; init; }
+}
 
 /// <param name="People">Everyone the event belongs to, such as both partners in a marriage.</param>
 public sealed record PublishedPlaceEvent(string Title, IReadOnlyList<PersonLink> People, string? Date, string? Description);
@@ -127,11 +153,11 @@ public sealed record PublishedMention(PublishedCitation? Citation, IReadOnlyList
 /// <param name="Partner">For an event the person shared with a partner, such as a marriage.</param>
 public sealed record PublishedEvent(string Title, PersonLink? Partner, string? Date, PageLink? Place, string? Description, IReadOnlyList<string> Notes)
 {
+    /// <summary>The child it happened to, for an event such as a birth on a parent's or family's page.</summary>
+    public PersonLink? Child { get; init; }
+
     /// <summary>Null if the event has no clear year, so it cannot be placed on a timeline.</summary>
     public int? Year { get; init; }
-
-    /// <summary>What to show beside the year, such as "9 April" or "About 1870".</summary>
-    public string? DateBesidesYear { get; init; }
 
     /// <summary>When it happened or, for a period, when it began, as written in the record. Null if that is not clear.</summary>
     public DayRange? Start { get; init; }
@@ -162,7 +188,8 @@ public sealed record PublishedImage(string FileName, string? Caption, int Width,
 
 /// <param name="IsScan">Scans are shown larger than photos, so that their writing can be read.</param>
 /// <param name="UsedOn">Every page that shows the image, so readers can find their way back.</param>
-public sealed record PublishedImagePage(PublishedImage Image, string Title, bool IsScan, IReadOnlyList<PageLink> UsedOn);
+/// <param name="Branches">Null if only sources use the image, because sources belong to no branch.</param>
+public sealed record PublishedImagePage(PublishedImage Image, string Title, bool IsScan, IReadOnlyList<PageLink> UsedOn, BranchNumbers? Branches);
 
 public sealed record PublishedDocument(PageLink Source, string? Author, string? PublicationDetails, IReadOnlyList<PublishedCitation> Citations, IReadOnlyList<PublishedImage> Scans);
 

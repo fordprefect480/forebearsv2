@@ -2,28 +2,28 @@
   "siteName": "The Ashford family book",
   "branches": [
     {
-      "displayName": "Paternal grandfather's line",
+      "displayName": "Ashford Line",
       "grampsTags": [
         "TAG 1"
       ],
       "startingPersonGrampsId": "I0001"
     },
     {
-      "displayName": "Paternal grandmother's line",
+      "displayName": "Birch Line",
       "grampsTags": [
         "TAG 2"
       ],
       "startingPersonGrampsId": "I0002"
     },
     {
-      "displayName": "Maternal grandfather's line",
+      "displayName": "Calder Line",
       "grampsTags": [
         "TAG 3"
       ],
       "startingPersonGrampsId": "I0003"
     },
     {
-      "displayName": "Maternal grandmother's line",
+      "displayName": "Dunmore Line",
       "grampsTags": [
         "TAG 4"
       ],

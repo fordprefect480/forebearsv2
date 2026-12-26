@@ -19,14 +19,14 @@ public static class SourcePage
         [
             new PageSection("scans", "Scans", "Scans", PageParts.RenderScans(source.Scans, source.Page.Title)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(source.Notes)),
-            new PageSection("mentions", "Who and what it mentions", "Mentions", Html.Each(source.Mentions, RenderMention)),
+            new PageSection("mentions", "Who and what it mentions", "Mentions", Html.Each(source.Mentions, mention => RenderMention(mention, site))),
         ]);
 
-    private static Html RenderMention(PublishedMention mention) => Html.Of($"""
+    private static Html RenderMention(PublishedMention mention, PublishedSite site) => Html.Of($"""
         <article class="document">
         {Html.IfAny(mention.Citation, RenderCitation)}
         <ul class="relatives">
-        {Html.Each(mention.Pages, page => Html.Of($"<li>{PageParts.RenderLink(page)}</li>"))}
+        {Html.Each(mention.Pages, page => Html.Of($"<li>{PageParts.RenderLink(page, site)}</li>"))}
         </ul>
         </article>
 

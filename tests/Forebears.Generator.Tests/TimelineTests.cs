@@ -9,22 +9,37 @@ namespace Forebears.Generator.Tests;
 public class TimelineTests
 {
     [Theory]
-    [InlineData("<dateval val='1927-04-09'/>", 1927, "9 April")]
-    [InlineData("<dateval val='1927-04'/>", 1927, "April")]
-    [InlineData("<dateval val='1927'/>", 1927, null)]
+    [InlineData("<dateval val='1927-04-09'/>", 1927, "9 April 1927")]
+    [InlineData("<dateval val='1927-04'/>", 1927, "April 1927")]
+    [InlineData("<dateval val='1927'/>", 1927, "1927")]
     [InlineData("<dateval val='1870' type='about'/>", 1870, "about 1870")]
     [InlineData("<dateval val='1870' type='before'/>", 1870, "before 1870")]
-    [InlineData("<dateval val='1870' quality='estimated'/>", 1870, "estimated 1870")]
+    [InlineData("<dateval val='1870' quality='estimated'/>", 1870, "1870 (est.)")]
+    [InlineData("<dateval val='1870' type='about' quality='calculated'/>", 1870, "1870 (est.)")]
+    [InlineData("<dateval val='1870' type='before' quality='estimated'/>", 1870, "before 1870 (est.)")]
+    [InlineData("<daterange start='1860' stop='1870' quality='calculated'/>", 1860, "between 1860 and 1870 (est.)")]
     [InlineData("<daterange start='1860' stop='1870'/>", 1860, "between 1860 and 1870")]
-    [InlineData("<datespan start='1907' stop='1914'/>", 1907, "until 1914")]
-    [InlineData("<datespan start='1907-02' stop='1914'/>", 1907, "from February 1907 to 1914")]
-    [InlineData("<datestr val='One Easter'/>", null, null)]
-    [InlineData("<dateval val='1350' cformat='Islamic'/>", null, null)]
-    public void A_date_is_split_without_hiding_any_doubt(string date, int? year, string? detail)
+    [InlineData("<datespan start='1907' stop='1914'/>", 1907, "from 1907 to 1914")]
+    [InlineData("<datestr val='One Easter'/>", null, "One Easter")]
+    [InlineData("<dateval val='1350' cformat='Islamic'/>", null, "1350 (Islamic calendar)")]
+    public void A_date_gives_a_year_and_wording_that_keeps_any_doubt(string date, int? year, string text)
     {
         var read = Read(date);
 
-        Assert.Equal((year, detail), (read.Year, read.DetailBesidesYear));
+        Assert.Equal((year, text), (read.Year, read.Text));
+    }
+
+    [Fact]
+    public void Every_event_shows_its_year_beside_it_or_in_its_date()
+    {
+        var html = PageParts.RenderTimeline(
+        [
+            Event("Enlisted", 1916),
+            Event("Sailed", 1916),
+            Event("Wounded", 1916) with { Date = "24 May 1916" },
+        ]).ToString();
+
+        Assert.Equal(["", "<p>1916</p>", "<p>24 May 1916</p>"], html.Split("</h3>").Skip(1).Select(part => part[..part.IndexOf("</div>", StringComparison.Ordinal)].Trim()));
     }
 
     [Theory]
@@ -82,7 +97,7 @@ public class TimelineTests
 
         var html = PageParts.RenderTimeline([Event(type, 1927) with { Partner = partner }]).ToString();
 
-        Assert.Contains($"{expected} <a href=\"../people/I0002.html\">Beatrice Birch</a>", html);
+        Assert.Contains($"{expected} <a class=\"person line-none\" href=\"../people/I0002.html\">Beatrice Birch</a>", html);
     }
 
     [Fact]
@@ -162,7 +177,7 @@ public class TimelineTests
         string[] dates = ["<datespan start='1901' stop='1906'/>", "<datespan start='1901' stop='1913' quality='estimated'/>", "<dateval val='1901'/>"];
 
         Assert.Equal(
-            ["estimated from 1901 to 1913", "from 1901 to 1906", "1901"],
+            ["from 1901 to 1913 (est.)", "from 1901 to 1906", "1901"],
             dates.Select(Read).OrderBy(date => date.RecordedOrder).Select(date => date.Text));
     }
 

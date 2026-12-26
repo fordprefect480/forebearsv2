@@ -236,6 +236,10 @@ public sealed class GrampsXmlReader
             PublicName = Children(element, "name").Any()
                 ? ReadDisplayName(element, includePrivateNames: false)
                 : "Unnamed person",
+            PublicSurname = FindMainName(element, includePrivateNames: false) is { } publicName && ReadSurname(publicName) is { Length: > 0 } surname
+                ? surname
+                : null,
+            OtherPublicNames = ReadOtherPublicNames(element),
             NamesInText = ReadNamesInText(element),
             Attachments = ReadAttachments(element, owner),
             Gender = Child(element, "gender")?.Value switch
@@ -328,16 +332,37 @@ public sealed class GrampsXmlReader
     /// <summary>Returns the main name, or null if every name is private and those are not wanted.</summary>
     private string? ReadDisplayName(XElement person, bool includePrivateNames)
     {
-        var names = Children(person, "name").Where(name => includePrivateNames || !IsPrivate(name)).ToList();
-        var name = names.FirstOrDefault(candidate => (string?)candidate.Attribute("alt") != "1") ?? names.FirstOrDefault();
-        if (name is null)
+        if (FindMainName(person, includePrivateNames) is not { } name)
         {
             return null;
         }
 
+        return ReadFullName(name) is { Length: > 0 } fullName ? fullName : "Unnamed person";
+    }
+
+    private XElement? FindMainName(XElement person, bool includePrivateNames)
+    {
+        var names = Children(person, "name").Where(name => includePrivateNames || !IsPrivate(name)).ToList();
+        return names.FirstOrDefault(candidate => (string?)candidate.Attribute("alt") != "1") ?? names.FirstOrDefault();
+    }
+
+    private string ReadFullName(XElement name)
+    {
         var parts = new[] { TextOf(name, "first"), ReadSurname(name), TextOf(name, "suffix") };
-        var fullName = string.Join(" ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
-        return fullName.Length == 0 ? "Unnamed person" : fullName;
+        return string.Join(" ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
+    }
+
+    private List<string> ReadOtherPublicNames(XElement person)
+    {
+        var mainName = FindMainName(person, includePrivateNames: false);
+        var publicNames = Children(person, "name").Where(name => !IsPrivate(name)).ToList();
+        return publicNames
+            .Where(name => name != mainName)
+            .Select(ReadFullName)
+            .Concat(publicNames.SelectMany(name => new[] { TextOf(name, "call"), TextOf(name, "nick") }).OfType<string>())
+            .Where(name => name.Length > 0 && name != (mainName is null ? null : ReadFullName(mainName)))
+            .Distinct()
+            .ToList();
     }
 
     private string ReadSurname(XElement name) => string.Join(" ", Children(name, "surname")

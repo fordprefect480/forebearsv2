@@ -135,7 +135,7 @@ public class PrivacyRuleTests
         var page = PersonPage.Render(Dead(site), site).ToString();
 
         Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt; {0}", page);
-        Assert.DoesNotContain("<script", page);
+        Assert.DoesNotContain("<script>", page);
     }
 
     [Theory]

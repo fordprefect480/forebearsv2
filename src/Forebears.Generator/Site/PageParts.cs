@@ -15,12 +15,14 @@ public static class PageParts
     /// Puts sections on the page, leaving out any that are empty. The first comes straight after the introduction,
     /// before the tabs, so that phones show it without a tap.
     /// </summary>
-    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections)
+    /// <param name="branches">Null if the page belongs to no branch, so it never says it is outside the reader's side.</param>
+    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null)
     {
         var filledSections = sections.Where(section => !section.Content.IsEmpty).ToList();
         var content = Html.Of($"""
             <main class="book" id="content">
             <div class="page page-start">
+            {RenderOutsideNotes(site, branches)}
             {introduction}
             {Html.Each(filledSections.Take(1), RenderSection)}
             </div>
@@ -28,24 +30,53 @@ public static class PageParts
             <div class="page page-end">
             {Html.Each(filledSections.Skip(1), RenderSection)}
             {(filledSections.Count < 2 ? Html.Empty : Html.Of($"""<p class="back-to-top"><a href="#content">Back to top</a></p>"""))}
-            <div class="correction">
-            <p><a class="button" href="{CreateCorrectionLink(page, grampsId, site)}">Suggest a correction</a></p>
-            <p>Or write to {site.CorrectionsEmailAddress}</p>
-            </div>
+            {RenderCorrection(site, $"{page.Title} ({grampsId})")}
             </div>
             </main>
             """);
         return PageLayout.Render(site, page.Title, line, PathToRoot, content);
     }
 
-    public static Html RenderLink(PageLink page) => Html.Of($"""<a href="{PathToRoot}{page.Path}">{page.Title}</a>""");
+    /// <param name="subject">What the page is about, for the subject of the email.</param>
+    public static Html RenderCorrection(PublishedSite site, string subject) => Html.Of($"""
+        <div class="correction">
+        <p><a class="button" href="{CreateCorrectionLink(subject, site)}">Suggest a correction</a></p>
+        <p>Or write to {site.CorrectionsEmailAddress}</p>
+        </div>
+        """);
+
+    /// <summary>One note for each side the page is not part of. The styles show only the one for the reader's side.</summary>
+    private static Html RenderOutsideNotes(PublishedSite site, BranchNumbers? branches) => Html.Each(
+        site.Branches.Where(branch => branches?.Contains(branch.Line.Number) == false),
+        branch => Html.Of($"""
+            <p class="outside-note for-side" data-for="{branch.Line.Number}">Not part of the {branch.Line.Name}, the side you chose.</p>
+
+            """));
+
+    public static Html RenderLink(PageLink page) => RenderLink(page, PathToRoot);
+
+    public static Html RenderLink(PageLink page, string pathToRoot) => Html.Of($"""<a href="{pathToRoot}{page.Path}">{page.Title}</a>""");
+
+    /// <summary>People stand out from other links by a soft tab in the colour of their line.</summary>
+    public static Html RenderPersonLink(PersonLink person, string pathToRoot = PathToRoot) =>
+        Html.Of($"""<a class="person {PageLayout.LineClass(person.Line)}" href="{pathToRoot}{person.Page.Path}">{person.Name}</a>""");
+
+    /// <summary>For lists that mix people with families and places.</summary>
+    public static Html RenderLink(PageLink page, PublishedSite site) =>
+        site.People.FirstOrDefault(person => person.Link.Page.Path == page.Path) is { } person ? RenderPersonLink(person.Link) : RenderLink(page);
 
     public static Html RenderLinks(IEnumerable<PageLink> pages) => Html.Join(pages.Select(RenderLink), ", ");
 
-    /// <summary>A row of people. The line is named only for those whose line differs from the page's.</summary>
-    public static Html RenderPeople(string heading, IReadOnlyList<PersonLink> people, FamilyLine? pageLine, string? explanation = null) => people.Count == 0
+    /// <summary>
+    /// A row of people. Screen readers hear the line of anyone whose line differs from the page's, because they
+    /// cannot see its colour.
+    /// </summary>
+    public static Html RenderPeople(string heading, IReadOnlyList<PersonLink> people, FamilyLine? pageLine, string? explanation = null, string pathToRoot = PathToRoot) => people.Count == 0
         ? Html.Empty
-        : RenderRow(heading, people.Select(person => Html.Of($"{RenderLink(person.Page)}{RenderPersonDetails(person, pageLine)}")), explanation);
+        : RenderRow(heading, people.Select(person => Html.Of($"{RenderPersonLink(person, pathToRoot)}{RenderHiddenLineName(person, pageLine)}{RenderPersonDetails(person, namesLine: false)}")), explanation);
+
+    private static Html RenderHiddenLineName(PersonLink person, FamilyLine? pageLine) =>
+        Html.IfAny(person.Line == pageLine ? null : person.Line, line => Html.Of($"""<span class="for-screen-readers">, {line.Name}</span>"""));
 
     public static Html RenderRow(string heading, IEnumerable<Html> items, string? explanation = null) => Html.Of($"""
         <div class="row">
@@ -104,6 +135,8 @@ public static class PageParts
                 ReferenceEquals(lifeEvent, endOfLine) ? "end-of-line" : null,
             }.Where(name => name is not null));
             var repeatsYear = previous?.Year == lifeEvent.Year;
+            // Other dates include the year, so that nobody has to scroll back up to find it.
+            var isOnlyTheYearShown = !repeatsYear && lifeEvent.Date == lifeEvent.Year!.Value.ToString(CultureInfo.InvariantCulture);
             var repeatsAge = repeatsYear && previous?.Age == lifeEvent.Age;
             return Html.Of($"""
                 <li class="{classes}">
@@ -113,7 +146,7 @@ public static class PageParts
                 </div>
                 <div class="timeline-details">
                 <h3 class="event-title">{RenderEventTitle(lifeEvent)}</h3>
-                {Html.IfAny(TextFormat.CapitaliseFirst(lifeEvent.DateBesidesYear), date => Html.Of($"<p>{date}</p>"))}
+                {Html.IfAny(isOnlyTheYearShown ? null : lifeEvent.Date, date => Html.Of($"<p>{date}</p>"))}
                 {RenderEventDetails(lifeEvent)}
                 </div>
                 {Html.Each(pieces, RenderBarPiece)}
@@ -134,8 +167,9 @@ public static class PageParts
             """);
     }
 
-    private static Html RenderEventTitle(PublishedEvent lifeEvent) =>
-        Html.Of($"{lifeEvent.Title}{Html.IfAny(lifeEvent.Partner, partner => Html.Of($" {FindJoiningWord(lifeEvent.Title)} {RenderLink(partner.Page)}"))}");
+    private static Html RenderEventTitle(PublishedEvent lifeEvent) => lifeEvent.Child is { } child
+        ? Html.Of($"{lifeEvent.Title} {(lifeEvent.Title == "Adopted" ? "" : "of ")}{RenderPersonLink(child)}")
+        : Html.Of($"{lifeEvent.Title}{Html.IfAny(lifeEvent.Partner, partner => Html.Of($" {FindJoiningWord(lifeEvent.Title)} {RenderPersonLink(partner)}"))}");
 
     /// <summary>Titles are Gramps event types, so this gives, for example, "Marriage to Beatrice Birch".</summary>
     private static string FindJoiningWord(string eventType) => eventType switch
@@ -170,6 +204,13 @@ public static class PageParts
             </div>
             """);
 
+    /// <summary>Photos chosen from other pages, each with its title so that it makes sense on its own.</summary>
+    public static Html RenderPhotoSelection(IEnumerable<PublishedImagePage> photos, string pathToRoot) => Html.Of($"""
+        <div class="photos">
+        {Html.Each(photos, photo => RenderFigure(photo.Image with { Caption = photo.Title }, "photo", photo.Title, pathToRoot))}
+        </div>
+        """);
+
     public static Html RenderScans(IReadOnlyList<PublishedImage> scans, string sourceTitle) => scans.Count == 0
         ? Html.Empty
         : Html.Of($"""<div class="scans">{Html.Each(scans, scan => RenderFigure(scan, "scan", $"Scan from {sourceTitle}"))}</div>""");
@@ -198,7 +239,7 @@ public static class PageParts
 
     public static string FullImagePath(PublishedImage image) => $"{PathToRoot}media/{image.FileName}";
 
-    public static string SmallImagePath(PublishedImage image) => $"{PathToRoot}media/{image.SmallFileName}";
+    public static string SmallImagePath(PublishedImage image, string pathToRoot = PathToRoot) => $"{pathToRoot}media/{image.SmallFileName}";
 
     private static Html RenderSection(PageSection section) => Html.Of($"""
         <section id="{section.Id}">
@@ -220,21 +261,21 @@ public static class PageParts
             </nav>
             """);
 
-    private static Html RenderPersonDetails(PersonLink person, FamilyLine? pageLine)
+    public static Html RenderPersonDetails(PersonLink person, bool namesLine)
     {
         var details = new[]
         {
             Html.IfAny(person.Dates, dates => Html.Of($"<span>{dates}</span>")),
             Html.IfAny(person.Relationship, relationship => Html.Of($"<span>{relationship}</span>")),
-            Html.IfAny(person.Line == pageLine ? null : person.Line, PageLayout.LineLabel),
+            Html.IfAny(namesLine ? person.Line : null, PageLayout.LineLabel),
         }.Where(detail => !detail.IsEmpty).ToList();
         return details.Count == 0 ? Html.Empty : Html.Of($"""<div class="relative-details">{Html.Join(details, " ")}</div>""");
     }
 
     /// <summary>The image's shape is given to the styles, so the page keeps space for it before it loads.</summary>
-    private static Html RenderFigure(PublishedImage image, string kind, string descriptionWithoutCaption) => Html.Of($"""
+    private static Html RenderFigure(PublishedImage image, string kind, string descriptionWithoutCaption, string pathToRoot = PathToRoot) => Html.Of($"""
         <figure style="{DescribeShape(image)}">
-        <a href="{PathToRoot}{image.PagePath}"><img src="{SmallImagePath(image)}" width="{image.Width}" height="{image.Height}" loading="lazy" alt="See larger {kind}: {image.Caption ?? descriptionWithoutCaption}"></a>
+        <a href="{pathToRoot}{image.PagePath}"><img src="{SmallImagePath(image, pathToRoot)}" width="{image.Width}" height="{image.Height}" loading="lazy" alt="See larger {kind}: {image.Caption ?? descriptionWithoutCaption}"></a>
         {Html.IfAny(image.Caption, caption => Html.Of($"<figcaption>{caption}</figcaption>"))}
         </figure>
 
@@ -243,9 +284,9 @@ public static class PageParts
     private static string DescribeShape(PublishedImage image) =>
         string.Create(CultureInfo.InvariantCulture, $"--shape: {(double)image.Width / image.Height:0.####}; --full-width: {image.Width}px");
 
-    private static string CreateCorrectionLink(PageLink page, string grampsId, PublishedSite site)
+    private static string CreateCorrectionLink(string pageSubject, PublishedSite site)
     {
-        var subject = Uri.EscapeDataString($"Correction for {page.Title} ({grampsId})");
+        var subject = Uri.EscapeDataString($"Correction for {pageSubject}");
         return $"mailto:{Uri.EscapeDataString(site.CorrectionsEmailAddress).Replace("%40", "@")}?subject={subject}";
     }
 }

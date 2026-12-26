@@ -6,6 +6,9 @@ namespace Forebears.Generator.Settings;
 
 public static class SettingsReader
 {
+    /// <summary>The site has a colour, and styles for choosing a side, for this many.</summary>
+    private const int MostBranches = 4;
+
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -54,6 +57,12 @@ public static class SettingsReader
             .Select(branch => $"The starting person for \"{branch.DisplayName}\", {branch.StartingPersonGrampsId}, is not in the export.")
             .ToList();
 
+        // The home page opens with these people, so there must be something to show.
+        var privateIds = tree.People.Where(person => person.IsPrivate).Select(person => person.GrampsId).ToHashSet();
+        problems.AddRange(settings.Branches
+            .Where(branch => privateIds.Contains(branch.StartingPersonGrampsId))
+            .Select(branch => $"The starting person for \"{branch.DisplayName}\", {branch.StartingPersonGrampsId}, is marked private. Choose someone else as its \"startingPersonGrampsId\"."));
+
         if (!knownIds.Contains(settings.DefaultPersonGrampsId))
         {
             problems.Add($"The default person, {settings.DefaultPersonGrampsId}, is not in the export.");
@@ -69,6 +78,10 @@ public static class SettingsReader
         if (settings.Branches is null || settings.Branches.Count == 0)
         {
             problems.Add("\"branches\" must list at least one branch.");
+        }
+        else if (settings.Branches.Count > MostBranches)
+        {
+            problems.Add($"\"branches\" can list at most {MostBranches} branches.");
         }
         else
         {

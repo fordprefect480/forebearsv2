@@ -193,7 +193,7 @@
       "kind": "nav",
       "refersTo": "index-tab-current",
       "description": "Sticky section links on the page edge, shown with the first section current.",
-      "html": "<nav class=\"ds-tabs\" aria-label=\"Sections of this page\"><a class=\"ds-tab ds-tab-current\" href=\"#family\">Family</a><a class=\"ds-tab\" href=\"#life\">Life</a><a class=\"ds-tab\" href=\"#photos\">Photos</a></nav>",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Sections of this page\"><a class=\"ds-tab ds-tab-current\" href=\"#family\">Family</a><a class=\"ds-tab\" href=\"#timeline\">Timeline</a><a class=\"ds-tab\" href=\"#photos\">Photos</a></nav>",
       "css": ".ds-tabs { --line: #a82f1c; display: grid; gap: 0.6rem; padding: 1rem 1rem 1rem 0; background: var(--desk, #e4e7ec); } .ds-tab { font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; font-weight: 600; box-sizing: border-box; display: flex; align-items: center; border-radius: 0 0.8rem 0.8rem 0; text-decoration: none; width: 9.5rem; min-height: 4.75rem; padding: 0.5rem 1.25rem; background: var(--paper, #ffffff); color: var(--ink, #22252b); } .ds-tab-current { width: 10.5rem; background: var(--line); color: var(--paper, #ffffff); } .ds-tab:hover { text-decoration: underline; } .ds-tab:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }"
     },
     {
@@ -201,7 +201,7 @@
       "kind": "nav",
       "refersTo": "index-tab",
       "description": "A wrapping list of section links after close family. All tabs have the line colour.",
-      "html": "<nav class=\"ds-jump\" aria-label=\"Sections of this page\"><p class=\"ds-jump-heading\">Jump to</p><div class=\"ds-jump-list\"><a class=\"ds-jump-tab\" href=\"#life\">Life</a><a class=\"ds-jump-tab\" href=\"#photos\">Photos</a><a class=\"ds-jump-tab\" href=\"#notes\">Notes</a></div></nav>",
+      "html": "<nav class=\"ds-jump\" aria-label=\"Sections of this page\"><p class=\"ds-jump-heading\">Jump to</p><div class=\"ds-jump-list\"><a class=\"ds-jump-tab\" href=\"#timeline\">Timeline</a><a class=\"ds-jump-tab\" href=\"#photos\">Photos</a><a class=\"ds-jump-tab\" href=\"#notes\">Notes</a></div></nav>",
       "css": ".ds-jump { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); } .ds-jump-heading { margin: 0 0 0.5rem; } .ds-jump-list { display: flex; flex-wrap: wrap; gap: 0.6rem; } .ds-jump-tab { font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; font-weight: 600; box-sizing: border-box; display: flex; align-items: center; border-radius: 0 0.8rem 0.8rem 0; text-decoration: none; min-height: 3.25rem; padding: 0.5rem 1.1rem; background: var(--line); color: var(--paper, #ffffff); } .ds-jump-tab:hover { text-decoration: underline; } .ds-jump-tab:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }"
     },
     {
@@ -216,7 +216,7 @@
       "name": "Line Label",
       "kind": "chip",
       "description": "A tab-shaped marker in the line's colour, always followed by the line's name.",
-      "html": "<span class=\"ds-line-label\">Paternal grandfather's line</span>",
+      "html": "<span class=\"ds-line-label\">Ashford Line</span>",
       "css": ".ds-line-label { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); display: inline-flex; align-items: baseline; gap: 0.45em; } .ds-line-label::before { content: \"\"; flex: none; width: 1.1em; height: 0.75em; border-radius: 0 0.3em 0.3em 0; background: var(--line); }"
     },
     {
@@ -228,7 +228,7 @@
       "css": ".ds-row { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); padding-block: 0.8rem; border-top: 2px solid var(--rule, #cfd4dc); } .ds-row-heading { margin: 0; font-size: 1.25rem; font-weight: 400; } .ds-relative { display: inline-block; padding-block: 0.35rem; font-size: 1.4375rem; font-weight: 600; line-height: 1.25; color: var(--ink, #22252b); text-decoration-line: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-relative:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-relative:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-relative:focus-visible { border-radius: 0.2rem; } .ds-details { display: flex; flex-wrap: wrap; column-gap: 1.1rem; line-height: 1.4; } .ds-row-line { --line: #1d4f91; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.4; color: var(--ink, #22252b); display: inline-flex; align-items: baseline; gap: 0.45em; } .ds-row-line::before { content: \"\"; flex: none; width: 1.1em; height: 0.75em; border-radius: 0 0.3em 0.3em 0; background: var(--line); } @media (min-width: 48rem) { .ds-row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 1.5rem; } .ds-row-heading { padding-top: 0.65rem; } }"
     },
     {
-      "name": "Life Row",
+      "name": "Timeline Row",
       "kind": "custom",
       "description": "A ruled row with a bold date and event title, and details below the title.",
       "html": "<div class=\"ds-event\"><p class=\"ds-event-date\">14 April 1901</p><div><h3 class=\"ds-event-title\">Baptism</h3><p class=\"ds-event-detail\">Wattle Creek, New South Wales, Australia</p></div></div>",
@@ -244,9 +244,9 @@
   ],
   "narrative": {
     "northStar": "The Address Book",
-    "overview": "Each person has a white page in the family's address book, lying on a cool grey desk. Their name is large at the top, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.\n\nThe design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.\n\nThis system is taken from the finished person page. Other kinds of page should start from it, and add to it only what they need.",
+    "overview": "Each person has a white page in the family's address book, lying on a pale desk tinted with the line's colour. Their name is large at the top, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.\n\nThe design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.\n\nThis system is taken from the finished person page. Other kinds of page should start from it, and add to it only what they need.",
     "keyCharacteristics": [
-      "White page on a cool grey desk, with no shadows",
+      "White page on a pale desk tinted with the line's colour, with no shadows",
       "One line colour for each page",
       "Index tabs with a square left side and a rounded right side",
       "Ruled rows with a heading column on larger screens",

@@ -21,22 +21,22 @@ Build a static site generator that turns a Gramps XML export into a website for 
 {
   "branches": [
     {
-      "displayName": "Paternal grandfather's line",
+      "displayName": "Ashford Line",
       "grampsTags": ["TAG 1"],
       "startingPersonGrampsId": "I0001"
     },
     {
-      "displayName": "Paternal grandmother's line",
+      "displayName": "Birch Line",
       "grampsTags": ["TAG 2"],
       "startingPersonGrampsId": "I0002"
     },
     {
-      "displayName": "Maternal grandfather's line",
+      "displayName": "Calder Line",
       "grampsTags": ["TAG 3"],
       "startingPersonGrampsId": "I0003"
     },
     {
-      "displayName": "Maternal grandmother's line",
+      "displayName": "Dunmore Line",
       "grampsTags": ["TAG 4"],
       "startingPersonGrampsId": "I0004"
     }
@@ -85,7 +85,7 @@ In Gramps, each person in a line has a tag. Descendants are tagged too, but take
 - Each view has its own web address, so the Back button works and relatives can share a link.
 - Open on the chosen branch's starting person, or on the default person for "Everyone".
 - Colour each person by main line, and also show the line's name, so colour is not the only cue. Give people without a tag a neutral colour.
-- Where the tree leaves the chosen branch, show a labelled stub, such as "Jones line". Tapping it reveals those relatives without changing the chosen branch.
+- Where the tree leaves the chosen branch, show a labelled stub, such as "Jones Line". Tapping it reveals those relatives without changing the chosen branch.
 - Show all of a person's partners, with children under the correct couple.
 - If someone appears twice because relatives married, mark both places as the same person.
 - Support drag, pinch to zoom, keyboard use and a "Back to start" button.

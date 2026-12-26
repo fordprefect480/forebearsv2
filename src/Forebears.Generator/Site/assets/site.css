@@ -1,4 +1,4 @@
-/* The address book: a white page on a cool grey desk, with index tabs in the colour of the person's line. */
+/* The address book: a white page on a pale desk, with index tabs. Both take the colour of the person's line. */
 
 @font-face {
   font-family: "Gabarito";
@@ -21,6 +21,7 @@
   --paper: #ffffff;
   --ink: #22252b;
   --rule: #cfd4dc;
+  --note: #f1f2f4;
   --page-padding: clamp(1.25rem, 4vw, 3.5rem);
   --heading-column: 14rem;
   /* Large text stands out by its size, so it needs less weight than bold text at body size. */
@@ -28,11 +29,17 @@
   --bold-weight: 600;
 }
 
-.line-1 { --line: #a82f1c; }
-.line-2 { --line: #1d4f91; }
-.line-3 { --line: #1f6846; }
-.line-4 { --line: #6b3a86; }
-.line-none { --line: #565e6c; }
+.line-1 { --line: #a82f1c; --tab-tint: #e3bcb6; --person-tint: #fbd4cc; --desk-tint: #e8dfe0; }
+.line-2 { --line: #1d4f91; --tab-tint: #b7c7dc; --person-tint: #cbe0fc; --desk-tint: #dbe2ea; }
+.line-3 { --line: #1f6846; --tab-tint: #b7cfc4; --person-tint: #c6e8d3; --desk-tint: #dbe4e3; }
+.line-4 { --line: #6b3a86; --tab-tint: #d0c0d8; --person-tint: #e8d6f4; --desk-tint: #e2e0e9; }
+.line-none { --line: #565e6c; --tab-tint: #c9cbd0; --person-tint: #e1e3e8; --desk-tint: var(--desk); }
+
+/* Pages without a line of their own, such as search, take the reader's side. */
+html[data-side="1"]:not([data-choosing]) body.line-none { --desk-tint: #e8dfe0; }
+html[data-side="2"]:not([data-choosing]) body.line-none { --desk-tint: #dbe2ea; }
+html[data-side="3"]:not([data-choosing]) body.line-none { --desk-tint: #dbe4e3; }
+html[data-side="4"]:not([data-choosing]) body.line-none { --desk-tint: #e2e0e9; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -44,7 +51,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--desk);
+  background: var(--desk-tint);
   color: var(--ink);
   font: 1.25rem/1.5 "Gabarito", system-ui, sans-serif;
   /* Macs thicken text unless told not to. */
@@ -88,8 +95,32 @@ a:hover { color: var(--line); text-decoration-thickness: 0.16em; }
 
 /* Page frame */
 
-.site-header { padding: 1rem var(--page-padding); }
-.site-name { font-size: 1.5rem; font-weight: var(--large-weight); }
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 2rem;
+  padding: 0.75rem var(--page-padding);
+}
+
+.site-header a { display: inline-block; padding-block: 0.5rem; }
+.site-name { width: 100%; font-size: 1.5rem; font-weight: var(--large-weight); }
+.site-name a { text-decoration: none; }
+.site-name a:hover { text-decoration: underline; }
+.site-links { display: flex; flex-wrap: wrap; gap: 0 clamp(1.25rem, 6vw, 1.75rem); }
+.site-links [aria-current] { font-weight: var(--bold-weight); }
+.chosen-side { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 1rem; }
+.chosen-side .line-label { font-weight: var(--bold-weight); }
+
+/* A page without index tabs, such as the list of surnames. */
+.plain-page {
+  max-width: 83rem;
+  margin-inline: auto;
+  padding: var(--page-padding);
+  background: var(--paper);
+}
+
+.plain-page h1 { color: var(--ink); }
 
 .page {
   display: flow-root;
@@ -115,6 +146,158 @@ h2 {
   border-top: 2px solid var(--rule);
 }
 
+/*
+ * The reader's side of the family, which side.js puts on the page as "data-side". Anything marked "data-for" is
+ * shown only for those sides. Anything marked "data-branches" is hidden from sides that it is not part of.
+ * Without JavaScript there is no side, so everyone is shown. "data-shows-others" is for a surname page whose
+ * reader asked to see the people outside their side as well.
+ */
+
+html[data-side="1"] .for-side:not([data-for~="1"]),
+html[data-side="2"] .for-side:not([data-for~="2"]),
+html[data-side="3"] .for-side:not([data-for~="3"]),
+html[data-side="4"] .for-side:not([data-for~="4"]),
+html[data-side="none"] .for-side:not([data-for~="none"]),
+html:is([data-side="everyone"], :not([data-side])) .for-side:not([data-for~="everyone"]),
+html[data-side="1"]:not([data-shows-others]) [data-branches]:not([data-branches~="1"]),
+html[data-side="2"]:not([data-shows-others]) [data-branches]:not([data-branches~="2"]),
+html[data-side="3"]:not([data-shows-others]) [data-branches]:not([data-branches~="3"]),
+html[data-side="4"]:not([data-shows-others]) [data-branches]:not([data-branches~="4"]),
+/* In a list of people, the reader's own side does not need naming on every row. */
+html[data-side="1"] .people-list .line-label.line-1,
+html[data-side="2"] .people-list .line-label.line-2,
+html[data-side="3"] .people-list .line-label.line-3,
+html[data-side="4"] .people-list .line-label.line-4,
+html[data-shows-others] .show-others,
+html:not([data-side]) :is(.chosen-side, .needs-script),
+html[data-choosing] :is(.chosen-side, .home),
+html:not([data-choosing]) .question { display: none; }
+
+.outside-note, .notice {
+  margin-bottom: 1.5rem;
+  padding: 0.8rem 1.1rem;
+  border: 2px solid var(--rule);
+  border-radius: 0.6rem;
+}
+
+/* The question about the reader's side. Each answer looks like an index tab. */
+
+.question h1 { max-width: 22ch; font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem); }
+.question > p { max-width: 62ch; }
+.side-choices { display: grid; gap: 0.75rem; margin-top: 1.75rem; }
+.side-choices .everyone { margin-top: 0.75rem; }
+
+.side-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  height: 100%;
+  min-height: 7rem;
+  padding: 1rem 1.25rem;
+  border-radius: 0 0.8rem 0.8rem 0;
+  background: var(--line);
+  color: var(--paper);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.side-choice:hover { color: var(--paper); }
+.side-choice:hover b { text-decoration: underline; text-decoration-thickness: 0.07em; text-underline-offset: 0.15em; }
+.side-choice span > * { display: block; }
+
+.side-choice b {
+  margin-bottom: 0.2rem;
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.5rem);
+  font-weight: var(--large-weight);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.side-choice .current-choice { display: inline-block; margin-top: 0.4rem; padding: 0.1rem 0.6rem; border-radius: 0.4rem; background: var(--paper); color: var(--line); font-weight: var(--bold-weight); }
+.side-choice img { width: 4.75rem; height: 5.5rem; border-radius: 0.5rem; object-fit: cover; }
+.everyone .side-choice { min-height: 4.5rem; }
+
+/* Home page for one side, or for everyone */
+
+.home .page { padding-block: var(--page-padding); }
+
+.starting-person { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1.25rem; align-items: start; }
+.starting-person h2 { margin: 0 0 0.4rem; }
+.starting-person .life-dates { grid-column: 1; }
+.starting-person .portrait { grid-column: 2; grid-row: 1 / 4; }
+.starting-person-link { grid-column: 1 / -1; margin-top: 1.1rem; }
+.starting-person-link:not(.portrait + *) { margin-top: 0.8rem; }
+.starting-family { margin-top: 1.5rem; }
+
+.starting-people { display: grid; column-gap: 2.5rem; }
+
+.starting-people li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  padding-block: 1.1rem;
+  border-top: 2px solid var(--rule);
+}
+
+.starting-people a {
+  display: inline-block;
+  padding-block: 0.4rem;
+  color: var(--line);
+  font-size: 1.75rem;
+  font-weight: var(--large-weight);
+  line-height: 1.15;
+}
+
+.starting-people img { width: 6rem; height: 7rem; border-radius: 0.6rem; object-fit: cover; }
+.home .photos { --largest-height: 15rem; }
+.side-tabs { display: none; }
+
+/* Search and surnames */
+
+.search-form { display: flex; flex-wrap: wrap; gap: 0.75rem; max-width: 44rem; }
+.search-form label { width: 100%; }
+
+.search-form input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid #7b8494;
+  border-radius: 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.search-form input:focus-visible { border-color: var(--line); border-radius: 0.6rem; outline-offset: 0; }
+.search-status { min-height: 1.5em; margin-top: 1.25rem; }
+#search-results section:first-child h2 { margin-top: 1.25rem; }
+
+.surnames { columns: 15rem; column-gap: 2.5rem; }
+
+.surnames li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1rem;
+  break-inside: avoid;
+  border-top: 2px solid var(--rule);
+}
+
+.surnames li > span { margin-left: auto; padding-bottom: 0.4rem; }
+.surnames a { min-width: 2.75rem; max-width: 100%; padding-block: 0.6rem; font-weight: var(--bold-weight); overflow-wrap: break-word; }
+.letter { margin-top: 1.75rem; }
+.letter h2 { margin-top: 0; }
+.letter .back-to-top { margin-top: 0.75rem; }
+.letter-links { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 1rem 0 0 -0.6rem; }
+.letter-links a { display: block; min-width: 2.75rem; padding: 0.45rem 0.6rem; text-align: center; }
+.people-list { margin-top: 1.25rem; }
+.more { margin-top: 1.25rem; }
+.more a { display: inline-block; padding-block: 0.5rem; }
+.more .button { padding-block: 0.85rem; }
+
 /* Name, dates, line and photo */
 
 .introduction {
@@ -134,6 +317,7 @@ h1 {
   text-wrap: balance;
 }
 
+.page-line { grid-column: 1 / -1; margin-bottom: 0.6rem; }
 .life-dates { margin-bottom: 0.4rem; font-size: 1.5rem; line-height: 1.3; }
 
 /* Family, place and source names are often longer than a person's. */
@@ -170,11 +354,41 @@ h1 {
 
 .relatives a {
   display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding-block: 0.5rem;
   font-size: 1.4375rem;
   font-weight: var(--bold-weight);
   line-height: 1.25;
 }
+
+/*
+ * People stand out from other links by a soft tab in the colour of their line. In lists, clear borders make the
+ * area to tap taller than the tab.
+ */
+a.person {
+  padding: 0.2em 0.45em;
+  border-radius: 0 0.35em 0.35em 0;
+  background: var(--person-tint);
+  font-weight: var(--bold-weight);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+a.person:hover { background-color: var(--line); color: var(--paper); }
+
+.relatives a.person {
+  max-width: calc(100% + 0.6rem);
+  margin-left: -0.6rem;
+  padding: 0.2rem 0.75rem 0.2rem 0.6rem;
+  border: solid transparent;
+  border-width: 0.35rem 0;
+  border-radius: 0 0.5rem 0.5rem 0 / 0 0.85rem 0.85rem 0;
+  background-clip: padding-box;
+}
+
+/* The tab already shows the colour. */
+.relatives .line-label::before { display: none; }
 
 .relative-details {
   display: flex;
@@ -194,7 +408,9 @@ h1 {
   border-left: 2px solid var(--rule);
 }
 
-.family-link { margin-top: 0.5rem; }
+/* Grey and on the right, so that it is not read as one of the relatives. */
+.family-link { text-align: right; }
+.family-link a:not(:hover) { color: #666e7c; text-decoration-color: #a9afba; text-decoration-thickness: 0.06em; }
 .family-link a, .back-to-top a { display: inline-block; padding-block: 0.5rem; }
 .back-to-top { margin-top: 2.5rem; }
 .back-to-top + .correction { margin-top: 1.5rem; }
@@ -236,7 +452,17 @@ h1 {
 .note + .note { margin-top: 2.5rem; }
 .notes-heading { margin: 1.75rem 0 0.25rem; font-size: 1.4375rem; }
 .notes-heading:first-child { margin-top: 0; }
-.event-title ~ .note { margin-top: 0.5rem; }
+
+/* A box keeps an event's note apart from its description. The thin border shows in print and high contrast. */
+.event-title ~ .note {
+  width: fit-content;
+  margin-top: 0.6rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--note);
+  border-radius: 0.6rem;
+  background: var(--note);
+}
+
 
 .document { padding-block: 1.1rem; border-top: 2px solid var(--rule); }
 .document h3 a, .event-title a, .row p a, .timeline p a, .undated p a { padding-block: 0.3rem; }
@@ -348,7 +574,7 @@ h1 {
 .repeated + .timeline-age { margin-top: 0.35rem; }
 
 /* Events in a row share one visible year and age. Screen readers still hear them for each event. */
-.repeated {
+.repeated, .for-screen-readers {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -434,7 +660,7 @@ figcaption { margin-top: 0.5rem; line-height: 1.4; }
 
 /* Corrections */
 
-.correction { margin-top: 3.25rem; }
+.correction { margin-top: 3.25rem; overflow-wrap: anywhere; }
 
 .correction p + p { margin-top: 0.75rem; }
 
@@ -444,8 +670,11 @@ figcaption { margin-top: 0.5rem; line-height: 1.4; }
   border-radius: 0.6rem;
   background: var(--line);
   color: var(--paper);
+  font: inherit;
   font-weight: var(--bold-weight);
 }
+
+button.button { border: 0; cursor: pointer; }
 
 .button:hover { color: var(--paper); }
 
@@ -465,14 +694,28 @@ figcaption { margin-top: 0.5rem; line-height: 1.4; }
   .timeline > li { grid-template-columns: 6rem var(--marker-width) minmax(0, 1fr); column-gap: 1.1rem; }
   .timeline-details { padding-top: 0.35rem; }
   .family-group { padding-block: 1.1rem; }
-  .family-link { margin-left: calc(var(--heading-column) + 1.5rem); }
   .family-group .row + .row { margin-left: 0; padding-left: 0; border-left: 0; }
   .family-group .row + .row .relatives { margin-left: 0.3rem; padding-left: 1.1rem; border-left: 2px solid var(--rule); }
 
-  .introduction { grid-template-rows: auto 1fr; column-gap: 2.5rem; }
+  .site-header { flex-wrap: nowrap; }
+  .site-name { width: auto; margin-right: auto; }
+  .site-links, .chosen-side { flex: none; }
+  .home h1 { font-size: min(1.1rem + 4.5vw, 4.75rem); }
+  .letter { display: grid; grid-template-columns: 6rem minmax(0, 1fr); }
+  .surnames { columns: 17rem; }
+  .side-choices { grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .side-choices .everyone { grid-column: 1 / -1; }
+  .side-choice { min-height: 9.5rem; padding: 1.25rem 1.5rem; }
+  .side-choice .current-choice { display: inline-block; margin-top: 0.4rem; padding: 0.1rem 0.6rem; border-radius: 0.4rem; background: var(--paper); color: var(--line); font-weight: var(--bold-weight); }
+.side-choice img { width: 6rem; height: 7rem; }
+  .starting-person { grid-template-rows: auto auto 1fr; column-gap: 2.5rem; }
+  .starting-person-link { grid-column: 1; }
+  .starting-people { grid-template-columns: 1fr 1fr; }
+
+  .introduction { grid-template-rows: auto auto 1fr; column-gap: 2.5rem; }
   h1 { grid-column: 1; font-size: min(1.1rem + 5.5vw, 5.5rem); }
-  .introduction-details { grid-column: 1; }
-  .portrait { grid-column: 2; grid-row: 1 / 3; width: 12.5rem; height: 14rem; }
+  .page-line, .introduction-details { grid-column: 1; }
+  .portrait { grid-column: 2; grid-row: 1 / 4; width: 12.5rem; height: 14rem; }
 }
 
 @media (min-width: 64rem) {
@@ -488,6 +731,38 @@ figcaption { margin-top: 0.5rem; line-height: 1.4; }
   }
 
   .page { grid-column: 1; }
+  .plain-page { width: calc(100% - 4rem); margin-bottom: 3rem; border-radius: 0.8rem; }
+  .home .page { grid-row: 1 / 3; border-radius: 0.8rem 0 0.8rem 0.8rem; }
+
+  .side-tabs {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    padding-block: 2.75rem 1rem;
+  }
+
+  .side-tabs ul { display: grid; gap: 0.6rem; }
+
+  .side-tabs a {
+    display: flex;
+    align-items: center;
+    width: 9.5rem;
+    min-height: 4.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0 0.8rem 0.8rem 0;
+    background: var(--tab-tint);
+    color: var(--ink);
+    font-weight: var(--bold-weight);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .side-tabs a:hover { text-decoration: underline; }
+  .side-tabs [aria-current] { width: 10.5rem; background: var(--line); color: var(--paper); }
   .page-start { border-radius: 0.8rem 0.8rem 0 0; }
   .book:has(.tabs) .page-start { border-top-right-radius: 0; }
   .page-end { border-radius: 0 0 0.8rem 0.8rem; }
@@ -529,7 +804,16 @@ figcaption { margin-top: 0.5rem; line-height: 1.4; }
 
 @media print {
   body { background: none; font-size: 12pt; }
-  .tabs, .skip-link, .correction { display: none; }
+  .tabs, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .starting-person-link, .outside-note, .skip-link, .correction { display: none; }
   .book { display: block; }
+  .side-choice { background: none; color: var(--ink); }
+  h2 { break-after: avoid; }
   .row, .timeline > li, figure { break-inside: avoid; }
+}
+
+/* High contrast settings remove background colours, so shapes that rely on them need an outline. */
+@media (forced-colors: active) {
+  .button, .side-choice, .tabs a, .side-tabs a { border: 2px solid ButtonText; }
+  .side-tabs a[aria-current] { border: 5px solid Highlight; }
+  .line-label::before { border: 2px solid CanvasText; }
 }

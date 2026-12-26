@@ -19,6 +19,12 @@ public static class SiteWriter
         WritePages(site.Sources, source => source.Page, source => SourcePage.Render(source, site));
         WritePages(site.ImagePages, image => new PageLink(image.Image.PagePath, image.Title), image => ImagePage.Render(image, site));
 
+        WritePages(site.Surnames, surname => surname.Page, surname => SurnamePage.Render(surname, site));
+        WritePages([PageLayout.SurnameListPath], path => new PageLink(path, ""), _ => SurnameListPage.Render(site));
+        WritePages([PageLayout.SearchPath], path => new PageLink(path, ""), _ => SearchPage.Render(site));
+        File.WriteAllText(Path.Combine(outputPath, SearchPage.DataPath), SearchData.Create(site));
+        File.WriteAllText(Path.Combine(outputPath, PageLayout.HomePath), HomePage.Render(site).ToString());
+
         WriteImages(site, Directory.CreateDirectory(Path.Combine(outputPath, "media")).FullName);
 
         void WritePages<TPage>(IEnumerable<TPage> pages, Func<TPage, PageLink> getLink, Func<TPage, Html> render)

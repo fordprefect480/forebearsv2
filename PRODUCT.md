@@ -42,7 +42,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 - The owner edits in Gramps, then regenerates and publishes. Nothing is edited on the site.
 - Relatives send corrections through a "Suggest a correction" email link on each page.
 - Relatives may share links with each other, including links to a particular tree view.
-- Work proceeds through the brief's five milestones, stopping after each for the owner to check.
+- Work proceeds through the brief's five milestones, stopping after each for the owner to check. Publishing (milestone 3) comes last, after search and the tree, so that relatives first see a finished site.
 
 ## Capabilities and Constraints
 
@@ -53,10 +53,13 @@ A private archive generated from the owner's own Gramps research. It is organise
 - The chosen branch filters the home page, tree, surname list and search. Links to people outside it still open, with a small note.
 - Person pages list parents, partners, siblings and children as plain links, so nobody has to use the tree.
 
+- Search finds people and places. It knows nicknames and married names, if Gramps has them, of people who have died.
+- **Planned with the tree:** "This is me". A relative can choose themselves in the tree, and each person's page then says how they are related and names the ancestor they share. The tree opens on them. It is optional, can be changed, is stored only in their browser, and unlocks nothing private. No relationship is given when it runs through a private person. Step and foster links are named, and a living person's adoption is never mentioned.
+
 ### Privacy constraints
 
 - Records marked private in Gramps, and all references to them, are left out.
-- Living people show only a name and family links: no dates, places, events, notes or photos. Anyone whose status is unsure is treated as living.
+- Living people show only a name and family links: no dates, places, events, notes or photos. They come after dated brothers and sisters in family lists, so that their place does not hint at their age. They appear in the surname list and search by their published name only, never a nickname or other name. Anyone whose status is unsure is treated as living.
 - Group photos that include a living person are left out and listed in the report.
 - Document scans linked to a living person or a private record are left out and listed in the report. The generator cannot read scans, so the owner marks any other scan that names a living person as private in Gramps.
 - Notes and other text that contain a living or private person's full name are left out and listed in the report. First names alone cannot be recognised.
@@ -72,6 +75,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 ### Terminology
 
 - **Branch:** one of the four grandparent lines. A person can belong to several.
+- **Side of the family:** what relatives see a branch called in questions and notes. Each is named by surname, such as "Ashford Line".
 - **Main line:** the single line given by a person's own Gramps tag, used for their colour and label.
 - **Everyone:** the unfiltered view, and the only place people without a branch appear.
 - **Stub:** a labelled point where the tree leaves the chosen branch, such as "Jones line".
@@ -105,6 +109,6 @@ A private archive generated from the owner's own Gramps research. It is organise
 
 - Large readable text, strong contrast and little motion, with older relatives in mind.
 - Must work well on phones.
-- Colour is never the only cue. Main lines are also named in text.
+- Colour is never the only cue. Main lines are also named in text: at the top of each person's page, in search results and in surname lists. Links to people elsewhere show only the colour, which the owner chose to keep pages calm, and screen readers still hear the line's name in lists of relatives.
 - The tree supports keyboard use as well as drag and pinch, and person pages offer the same family links without it.
 - No formal standard, such as a WCAG level, has been set.

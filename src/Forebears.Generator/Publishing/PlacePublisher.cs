@@ -55,8 +55,14 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
             .ToLookup(place => FindVisiblePath(place)[1].GrampsId);
         return publishedPlaces.Values
             .OrderBy(place => place.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(place => CreatePage(place, placesByEnclosingPlace[place.GrampsId]))
+            .Select(place => CreatePage(place, placesByEnclosingPlace[place.GrampsId]) with { Branches = FindBranches(place) })
             .ToList();
+
+        BranchNumbers FindBranches(Place place) => BranchNumbers.Combine(
+            (eventsByPlace.GetValueOrDefault(place.GrampsId) ?? [])
+                .SelectMany(entry => entry.People)
+                .Select(person => person.Branches)
+                .Concat(placesByEnclosingPlace[place.GrampsId].Select(FindBranches)));
     }
 
     private PublishedPlace CreatePage(Place place, IEnumerable<Place> placesWithin)

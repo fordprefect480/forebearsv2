@@ -283,12 +283,12 @@
     </event>
     <event handle="_ew0019" change="1" id="E0519">
       <type>Birth</type>
-      <dateval val="1894" />
+      <daterange start="1892" stop="1896" quality="calculated" />
       <place hlink="_pw0005" />
     </event>
     <event handle="_ew0020" change="1" id="E0520">
       <type>Death</type>
-      <dateval val="1962" />
+      <daterange start="1960" stop="1970" quality="calculated" />
     </event>
     <event handle="_ew0021" change="1" id="E0521">
       <type>Birth</type>
@@ -454,6 +454,15 @@
       <name type="Birth Name">
         <first>Beatrice</first>
         <surname>Birch</surname>
+        <nick>Trixie</nick>
+      </name>
+      <name alt="1" type="Married Name">
+        <first>Beatrice</first>
+        <surname>Ashford</surname>
+      </name>
+      <name alt="1" priv="1" type="Also Known As">
+        <first>Hidden Alias</first>
+        <surname>Concealed</surname>
       </name>
       <eventref hlink="_e0003" role="Primary" />
       <eventref hlink="_e0004" role="Primary" />
@@ -491,6 +500,11 @@
       <name type="Birth Name">
         <first>Emma</first>
         <surname>Ashford</surname>
+        <nick>Living nickname</nick>
+      </name>
+      <name alt="1" type="Married Name">
+        <first>Emma</first>
+        <surname>Livingmarriedname</surname>
       </name>
       <eventref hlink="_e0009" role="Primary" />
       <eventref hlink="_ew0048" role="Primary" />
@@ -957,6 +971,10 @@
       <rel type="Married" />
       <father hlink="_p0008" />
       <mother hlink="_p0009" />
+      <eventref hlink="_e0001" role="Family" />
+      <eventref hlink="_ew0013" role="Family" />
+      <eventref hlink="_ew0014" role="Family" />
+      <childref hlink="_p0043" />
       <childref hlink="_p0032" />
       <childref hlink="_p0033" />
       <childref hlink="_p0034" />
@@ -969,7 +987,6 @@
       <childref hlink="_p0041" />
       <childref hlink="_p0042" />
       <childref hlink="_p0001" />
-      <childref hlink="_p0043" />
       <childref hlink="_p0013" />
       <childref hlink="_p0044" />
       <childref hlink="_p0014" />
@@ -978,6 +995,7 @@
       <rel type="Married" />
       <father hlink="_p0010" />
       <mother hlink="_p0011" />
+      <eventref hlink="_e0003" role="Family" />
       <childref hlink="_p0002" />
     </family>
     <family handle="_f0003" change="1" id="F0003">
@@ -1002,6 +1020,8 @@
       <father hlink="_p0001" />
       <mother hlink="_p0002" />
       <eventref hlink="_ew0008" role="Family" />
+      <eventref hlink="_e0010" role="Family" />
+      <eventref hlink="_e0036" role="Family" />
       <childref hlink="_p0006" />
       <childref hlink="_p0029" />
       <noteref hlink="_nw0006" />

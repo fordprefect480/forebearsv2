@@ -21,11 +21,12 @@ public static class PlacePage
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(place.Photos, place.Name)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(place.Notes)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(place.Documents)),
-        ]);
+        ],
+        place.Branches);
 
     private static Html RenderEvent(PublishedPlaceEvent placeEvent) => PageParts.RenderEvent(
         placeEvent.Date,
-        Html.Join(placeEvent.People.Select(person => PageParts.RenderLink(person.Page)), " and "),
+        Html.Join(placeEvent.People.Select(person => PageParts.RenderPersonLink(person)), " and "),
         Html.Of($"""
             <p>{placeEvent.Title}</p>
             {Html.IfAny(placeEvent.Description, description => Html.Of($"<p>{description}</p>"))}

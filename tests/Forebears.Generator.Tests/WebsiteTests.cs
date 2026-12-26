@@ -43,6 +43,12 @@ public sealed class WebsiteTests : IDisposable
     [InlineData("Household list, 1943")]
     [InlineData("14 July 1965")]
     [InlineData("HiddenCameraName")]
+    [InlineData("Hidden Alias")]
+    [InlineData("Concealed")]
+    [InlineData("concealed")]
+    [InlineData("Living nickname")]
+    [InlineData("Livingmarriedname")]
+    [InlineData("livingmarriedname")]
     [InlineData("/Users/invented")]
     public void Hidden_details_appear_in_no_file(string hiddenText)
     {
@@ -70,7 +76,7 @@ public sealed class WebsiteTests : IDisposable
             Assert.Equal(1, page.Split("<section").Length - 1);
         });
         // Links from other people's pages must not give a living person's dates either.
-        Assert.Contains("""<li><a href="../people/I0006.html">Frank Ashford</a></li>""", ReadPage("I0001"));
+        Assert.Contains("""<li><a class="person line-1" href="../people/I0006.html">Frank Ashford</a></li>""", ReadPage("I0001"));
     }
 
     [Fact]
@@ -105,7 +111,7 @@ public sealed class WebsiteTests : IDisposable
                 }
                 else if (!link.StartsWith("mailto:"))
                 {
-                    Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(page)!, link)), $"{page}: {link}");
+                    Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(page)!, link.Split('?')[0])), $"{page}: {link}");
                 }
             }
         }
@@ -137,7 +143,7 @@ public sealed class WebsiteTests : IDisposable
         Assert.Equal("Arthur Ashford and Beatrice Birch", family.Page.Title);
         Assert.Equal(["Frank Ashford"], family.Children.Select(child => child.Name));
         Assert.Equal(["Marriage"], family.Events.Select(familyEvent => familyEvent.Title));
-        Assert.Equal("Paternal grandfather's line", family.Line!.Name);
+        Assert.Equal("Ashford Line", family.Line!.Name);
     }
 
     [Fact]

@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "lib": ["es2020", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleDetection": "legacy",
+    "outDir": "../../obj/scripts",
+    "rootDir": ".",
+    "types": [],
+    "strict": true,
+    "noUnusedLocals": true,
+    "removeComments": true
+  },
+  "include": ["*.ts"]
+}

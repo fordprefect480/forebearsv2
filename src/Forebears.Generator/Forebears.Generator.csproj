@@ -5,14 +5,26 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <TypeScriptSourceMap>false</TypeScriptSourceMap>
   </PropertyGroup>
 
   <ItemGroup>
     <None Include="Site/assets/**" CopyToOutputDirectory="PreserveNewest" />
+    <None Remove="Site/scripts/tsconfig.json" />
+    <Content Include="Site/scripts/tsconfig.json" />
   </ItemGroup>
+
+  <!-- TypeScript is compiled first. Its results then travel with the other assets, including to the tests. -->
+  <Target Name="AddCompiledScripts" DependsOnTargets="SetTscExecutable;RunTscCompile" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <CompiledScript Include="obj/scripts/*.js" />
+      <None Include="@(CompiledScript)" Link="Site/assets/scripts/%(CompiledScript.Filename)%(CompiledScript.Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="7.0.1" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

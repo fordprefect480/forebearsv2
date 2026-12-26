@@ -11,17 +11,18 @@ public static class FamilyPage
         family.Line,
         Html.Of($"""
             <div class="introduction introduction-plain">
+            {Html.IfAny(family.Line, line => Html.Of($"""<p class="page-line">{PageLayout.LineLabel(line)}</p>"""))}
             <h1>{family.Page.Title}</h1>
-            {Html.IfAny(family.Line, line => Html.Of($"<p>{PageLayout.LineLabel(line)}</p>"))}
             </div>
             """),
         [
             new PageSection("family", "Family", "Family", RenderMembers(family)),
-            new PageSection("life", "Life together", "Life", PageParts.RenderTimeline(family.Events)),
+            new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(family.Events)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(family.Photos, family.Page.Title)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(family.Notes)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(family.Documents)),
-        ]);
+        ],
+        family.Branches);
 
     private static Html RenderMembers(PublishedFamily family) => Html.Of($"""
         <div class="family-group">

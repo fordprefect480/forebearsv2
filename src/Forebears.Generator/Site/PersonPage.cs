@@ -11,27 +11,33 @@ public static class PersonPage
         person.Link.Line,
         RenderIntroduction(person),
         [
-            new PageSection("family", "Close family", "Family", RenderFamily(person)),
-            new PageSection("life", "Life", "Life", PageParts.RenderTimeline(person.Events)),
+            new PageSection("family", "Close family", "Family", RenderFamily(person, person.Link.Line)),
+            new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(person.Events)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Name)),
             new PageSection("notes", "Notes", "Notes", RenderNotes(person)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(person.Documents)),
-        ]);
+        ],
+        person.Link.Branches);
 
     private static Html RenderIntroduction(PublishedPerson person) => Html.Of($"""
         <div class="introduction">
+        {Html.IfAny(person.Link.Line, line => Html.Of($"""<p class="page-line">{PageLayout.LineLabel(line)}</p>"""))}
         <h1>{person.Link.Name}</h1>
         <div class="introduction-details">
         {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}
-        {Html.IfAny(person.Link.Line, line => Html.Of($"<p>{PageLayout.LineLabel(line)}</p>"))}
         </div>
         {Html.IfAny(person.Portrait, portrait => Html.Of($"""<img class="portrait" src="{PageParts.SmallImagePath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" alt="{person.Link.Name}">"""))}
         </div>
         """);
 
-    private static Html RenderFamily(PublishedPerson person)
+    /// <summary>A person's parents, partners and children, for the home page. Links there start from the top of the site.</summary>
+    public static Html RenderFamilySummary(PublishedPerson person, FamilyLine pageLine) => Html.Of($"""
+        {PageParts.RenderPeople(person.Parents.Count == 1 ? "Parent" : "Parents", person.Parents, pageLine, pathToRoot: "")}
+        {Html.Each(person.Couples, couple => RenderCouple(couple with { FamilyPage = null }, person.Couples.Count > 1, pageLine, ""))}
+        """);
+
+    private static Html RenderFamily(PublishedPerson person, FamilyLine? pageLine)
     {
-        var pageLine = person.Link.Line;
         var groups = new List<Html>();
         if (person.Parents.Count > 0)
         {
@@ -48,7 +54,7 @@ public static class PersonPage
     }
 
     /// <summary>Keeps a partner and the children of that couple together, so each family reads as one group.</summary>
-    private static Html RenderCouple(PublishedCouple couple, bool hasSeveralCouples, FamilyLine? pageLine)
+    private static Html RenderCouple(PublishedCouple couple, bool hasSeveralCouples, FamilyLine? pageLine, string pathToRoot = "../")
     {
         var childWord = couple.Children.Count == 1 ? "child" : "children";
         var isBlendedFamily = couple.Children.Any(child => child.Relationship is "stepchild" or "foster child");
@@ -58,8 +64,8 @@ public static class PersonPage
             : couple.Children.Count == 1 ? "Child" : "Children";
         return RenderGroup(
             Html.Of($"""
-                {PageParts.RenderPeople("Partner", couple.Partner is null ? [] : [couple.Partner], pageLine)}
-                {PageParts.RenderPeople(childrenHeading, couple.Children, pageLine)}
+                {PageParts.RenderPeople("Partner", couple.Partner is null ? [] : [couple.Partner], pageLine, pathToRoot: pathToRoot)}
+                {PageParts.RenderPeople(childrenHeading, couple.Children, pageLine, pathToRoot: pathToRoot)}
                 """),
             couple.FamilyPage is null ? [] : [couple.FamilyPage]);
     }

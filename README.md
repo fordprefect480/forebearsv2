@@ -2,14 +2,14 @@
 
 Turns a Gramps XML export into a private family tree website. See [BRIEF.md](BRIEF.md) for the full specification.
 
-So far it writes a report, and pages for people, families, places, sources, photos and scans. Search, the family tree and the home page come later.
+So far it writes a report, and a website with a home page, a choice of family side, a surname list, search, and pages for people, families, places, sources, photos and scans. The interactive tree and publishing come later.
 
 ## Run the report
 
 You need the .NET 10 SDK.
 
 1. In Gramps, export your tree as **Gramps XML**, without media. Save it in the `private` folder.
-2. Copy `settings.sample.json` to `private/settings.json`, then change the tags, Gramps IDs and email address.
+2. Copy `settings.sample.json` to `private/settings.json`, then change the tags, Gramps IDs, names and email address. `displayName` is what relatives see for each side of the family, such as "Ashford Line".
 3. Run this from the top of the repository:
 
 ```bash
@@ -29,7 +29,9 @@ dotnet run --project src/Forebears.Generator -- build --input private/family.gra
 - Check "Left out of the website" in the report. It lists the photos, notes and shared events that were held back, and why.
 - Notes are held back if they contain a living person's full name. The program cannot spot a first name on its own, or names inside a scan, so mark those as private in Gramps.
 
-There is no home page yet. Open a file in `site/people` to see a page.
+Open `site/index.html` in a browser to see the website. It works straight from the folder, including search.
+
+The choice of family side is kept in each reader's own browser. It only filters what they see, and is not a security barrier.
 
 Git ignores the `private` and `site` folders, `settings.json`, and all Gramps exports except the invented samples.
 
@@ -38,6 +40,8 @@ Git ignores the `private` and `site` folders, `settings.json`, and all Gramps ex
 ```bash
 dotnet test
 ```
+
+The browser code is TypeScript, in `src/Forebears.Generator/Site/scripts`. The build compiles it, and any mistake in it stops the build. The search tests run it in [Node](https://nodejs.org), which must be installed for `dotnet test` but not for building the website.
 
 - `samples/invented-family.gramps` is an invented family that covers the branch, living and tagging rules.
 - `samples/website-family.gramps` adds photos, notes, sources and hidden details to that family. Build it with `samples/website-family.settings.json` and `samples/media`, whose pictures are drawings.

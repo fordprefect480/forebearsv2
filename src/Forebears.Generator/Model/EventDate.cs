@@ -15,8 +15,11 @@ public sealed record EventDate(string Text, DateOnly? Earliest, DateOnly? Latest
     public (int Year, int DayOfYear, int LongestFirst) RecordedOrder =>
         (Year ?? int.MaxValue, (Earliest ?? Latest)?.DayOfYear ?? 0, -(WrittenEnd?.Last.DayNumber ?? 0));
 
-    /// <summary>What the record says besides that year, such as "9 April", "until 1914" or "about 1870".</summary>
-    public string? DetailBesidesYear { get; init; }
+    /// <summary>
+    /// The wording to use after "Born" or "died", such as "1881 to 1900 (est.)". Null if the usual text is clear
+    /// in a pair such as "1901 to 1970".
+    /// </summary>
+    public string? TextAfterBornOrDied { get; init; }
 
     /// <summary>When it happened or, for a period, when it began. Null if either limit is missing.</summary>
     public DayRange? Start { get; init; }
