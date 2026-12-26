@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-23T12:44:49Z",
+  "title": "Design System: Forebears",
+  "extensions": {
+    "colorMeta": {
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk Grey",
+        "canonical": "#e4e7ec",
+        "tonalRamp": [
+          "oklch(15% 0.003 261)",
+          "oklch(27% 0.006 261)",
+          "oklch(38% 0.007 261)",
+          "oklch(50% 0.007 261)",
+          "oklch(61% 0.006 261)",
+          "oklch(73% 0.004 261)",
+          "oklch(84% 0.003 261)",
+          "oklch(95% 0.001 261)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(27% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(73% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#22252b",
+        "tonalRamp": [
+          "oklch(15% 0.005 264)",
+          "oklch(27% 0.009 264)",
+          "oklch(38% 0.012 264)",
+          "oklch(50% 0.012 264)",
+          "oklch(61% 0.010 264)",
+          "oklch(73% 0.007 264)",
+          "oklch(84% 0.004 264)",
+          "oklch(95% 0.001 264)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule Grey",
+        "canonical": "#cfd4dc",
+        "tonalRamp": [
+          "oklch(15% 0.006 260)",
+          "oklch(27% 0.009 260)",
+          "oklch(38% 0.012 260)",
+          "oklch(50% 0.012 260)",
+          "oklch(61% 0.010 260)",
+          "oklch(73% 0.007 260)",
+          "oklch(84% 0.004 260)",
+          "oklch(95% 0.001 260)"
+        ]
+      },
+      "line-1": {
+        "role": "primary",
+        "displayName": "Stationery Red",
+        "canonical": "#a82f1c",
+        "tonalRamp": [
+          "oklch(15% 0.072 32)",
+          "oklch(27% 0.120 32)",
+          "oklch(38% 0.160 32)",
+          "oklch(50% 0.160 32)",
+          "oklch(61% 0.136 32)",
+          "oklch(73% 0.096 32)",
+          "oklch(84% 0.056 32)",
+          "oklch(95% 0.019 32)"
+        ]
+      },
+      "line-2": {
+        "role": "primary",
+        "displayName": "Stationery Blue",
+        "canonical": "#1d4f91",
+        "tonalRamp": [
+          "oklch(15% 0.055 257)",
+          "oklch(27% 0.091 257)",
+          "oklch(38% 0.121 257)",
+          "oklch(50% 0.121 257)",
+          "oklch(61% 0.103 257)",
+          "oklch(73% 0.073 257)",
+          "oklch(84% 0.042 257)",
+          "oklch(95% 0.015 257)"
+        ]
+      },
+      "line-3": {
+        "role": "primary",
+        "displayName": "Stationery Green",
+        "canonical": "#1f6846",
+        "tonalRamp": [
+          "oklch(15% 0.041 159)",
+          "oklch(27% 0.068 159)",
+          "oklch(38% 0.091 159)",
+          "oklch(50% 0.091 159)",
+          "oklch(61% 0.077 159)",
+          "oklch(73% 0.055 159)",
+          "oklch(84% 0.032 159)",
+          "oklch(95% 0.011 159)"
+        ]
+      },
+      "line-4": {
+        "role": "primary",
+        "displayName": "Stationery Purple",
+        "canonical": "#6b3a86",
+        "tonalRamp": [
+          "oklch(15% 0.058 312)",
+          "oklch(27% 0.097 312)",
+          "oklch(38% 0.129 312)",
+          "oklch(50% 0.129 312)",
+          "oklch(61% 0.109 312)",
+          "oklch(73% 0.077 312)",
+          "oklch(84% 0.045 312)",
+          "oklch(95% 0.015 312)"
+        ]
+      },
+      "line-none": {
+        "role": "neutral",
+        "displayName": "No-line Grey",
+        "canonical": "#565e6c",
+        "tonalRamp": [
+          "oklch(15% 0.011 262)",
+          "oklch(27% 0.019 262)",
+          "oklch(38% 0.025 262)",
+          "oklch(50% 0.025 262)",
+          "oklch(61% 0.021 262)",
+          "oklch(73% 0.015 262)",
+          "oklch(84% 0.009 262)",
+          "oklch(95% 0.003 262)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The person's name from 48rem."
+      },
+      "display-small-screen": {
+        "displayName": "Display, small screens",
+        "purpose": "The person's name below 48rem."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "site-name": {
+        "displayName": "Site name",
+        "purpose": "The name from settings, above the page."
+      },
+      "life-dates": {
+        "displayName": "Life dates",
+        "purpose": "Dates beneath the person's name."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Relatives' names and document titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text, captions and family row headings."
+      },
+      "body-strong": {
+        "displayName": "Body strong",
+        "purpose": "Event dates and titles, tabs and the correction button."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "heading-column",
+        "value": "48rem"
+      },
+      {
+        "name": "side-tabs",
+        "value": "64rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Index Tabs (large screens)",
+      "kind": "nav",
+      "refersTo": "index-tab-current",
+      "description": "Sticky section links on the page edge, shown with the first section current.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Sections of this page\"><a class=\"ds-tab ds-tab-current\" href=\"#family\">Family</a><a class=\"ds-tab\" href=\"#life\">Life</a><a class=\"ds-tab\" href=\"#photos\">Photos</a></nav>",
+      "css": ".ds-tabs { --line: #a82f1c; display: grid; gap: 0.6rem; padding: 1rem 1rem 1rem 0; background: var(--desk, #e4e7ec); } .ds-tab { font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; font-weight: 600; box-sizing: border-box; display: flex; align-items: center; border-radius: 0 0.8rem 0.8rem 0; text-decoration: none; width: 9.5rem; min-height: 4.75rem; padding: 0.5rem 1.25rem; background: var(--paper, #ffffff); color: var(--ink, #22252b); } .ds-tab-current { width: 10.5rem; background: var(--line); color: var(--paper, #ffffff); } .ds-tab:hover { text-decoration: underline; } .ds-tab:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }"
+    },
+    {
+      "name": "Index Tabs (small screens)",
+      "kind": "nav",
+      "refersTo": "index-tab",
+      "description": "A wrapping list of section links after close family. All tabs have the line colour.",
+      "html": "<nav class=\"ds-jump\" aria-label=\"Sections of this page\"><p class=\"ds-jump-heading\">Jump to</p><div class=\"ds-jump-list\"><a class=\"ds-jump-tab\" href=\"#life\">Life</a><a class=\"ds-jump-tab\" href=\"#photos\">Photos</a><a class=\"ds-jump-tab\" href=\"#notes\">Notes</a></div></nav>",
+      "css": ".ds-jump { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); } .ds-jump-heading { margin: 0 0 0.5rem; } .ds-jump-list { display: flex; flex-wrap: wrap; gap: 0.6rem; } .ds-jump-tab { font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; font-weight: 600; box-sizing: border-box; display: flex; align-items: center; border-radius: 0 0.8rem 0.8rem 0; text-decoration: none; min-height: 3.25rem; padding: 0.5rem 1.1rem; background: var(--line); color: var(--paper, #ffffff); } .ds-jump-tab:hover { text-decoration: underline; } .ds-jump-tab:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }"
+    },
+    {
+      "name": "Correction Button",
+      "kind": "button",
+      "refersTo": "button-correction",
+      "description": "The email link at the end of every page, in the page's line colour.",
+      "html": "<a class=\"ds-correction\" href=\"mailto:me@example.com\">Suggest a correction</a>",
+      "css": ".ds-correction { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; font-weight: 600; display: inline-block; padding: 0.85rem 1.4rem; border-radius: 0.6rem; background: var(--line); color: var(--paper, #ffffff); text-decoration-line: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-correction:hover { text-decoration-thickness: 0.16em; } .ds-correction:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }"
+    },
+    {
+      "name": "Line Label",
+      "kind": "chip",
+      "description": "A tab-shaped marker in the line's colour, always followed by the line's name.",
+      "html": "<span class=\"ds-line-label\">Paternal grandfather's line</span>",
+      "css": ".ds-line-label { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); display: inline-flex; align-items: baseline; gap: 0.45em; } .ds-line-label::before { content: \"\"; flex: none; width: 1.1em; height: 0.75em; border-radius: 0 0.3em 0.3em 0; background: var(--line); }"
+    },
+    {
+      "name": "Family Row",
+      "kind": "custom",
+      "refersTo": "relative-link",
+      "description": "A ruled row with a heading column and links to relatives. The heading stacks above them below 48rem.",
+      "html": "<div class=\"ds-row\"><h3 class=\"ds-row-heading\">Partner</h3><div><a class=\"ds-relative\" href=\"#\">Beatrice Birch</a><div class=\"ds-details\"><span>Born 1905</span> <span class=\"ds-row-line\">Paternal grandmother's line</span></div></div></div>",
+      "css": ".ds-row { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); padding-block: 0.8rem; border-top: 2px solid var(--rule, #cfd4dc); } .ds-row-heading { margin: 0; font-size: 1.25rem; font-weight: 400; } .ds-relative { display: inline-block; padding-block: 0.35rem; font-size: 1.4375rem; font-weight: 600; line-height: 1.25; color: var(--ink, #22252b); text-decoration-line: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-relative:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-relative:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-relative:focus-visible { border-radius: 0.2rem; } .ds-details { display: flex; flex-wrap: wrap; column-gap: 1.1rem; line-height: 1.4; } .ds-row-line { --line: #1d4f91; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.4; color: var(--ink, #22252b); display: inline-flex; align-items: baseline; gap: 0.45em; } .ds-row-line::before { content: \"\"; flex: none; width: 1.1em; height: 0.75em; border-radius: 0 0.3em 0.3em 0; background: var(--line); } @media (min-width: 48rem) { .ds-row { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 1.5rem; } .ds-row-heading { padding-top: 0.65rem; } }"
+    },
+    {
+      "name": "Life Row",
+      "kind": "custom",
+      "description": "A ruled row with a bold date and event title, and details below the title.",
+      "html": "<div class=\"ds-event\"><p class=\"ds-event-date\">14 April 1901</p><div><h3 class=\"ds-event-title\">Baptism</h3><p class=\"ds-event-detail\">Wattle Creek, New South Wales, Australia</p></div></div>",
+      "css": ".ds-event { font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); padding-block: 0.8rem; border-top: 2px solid var(--rule, #cfd4dc); } .ds-event-date, .ds-event-title { margin: 0; font-size: 1.25rem; font-weight: 600; } .ds-event-detail { margin: 0; max-width: 65ch; } @media (min-width: 48rem) { .ds-event { display: grid; grid-template-columns: 14rem minmax(0, 1fr); column-gap: 1.5rem; } }"
+    },
+    {
+      "name": "Text Link",
+      "kind": "custom",
+      "description": "The standard underlined link, shown as the link below a photo.",
+      "html": "<a class=\"ds-link\" href=\"#\">See larger photo</a>",
+      "css": ".ds-link { --line: #a82f1c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; display: inline-block; padding-block: 0.5rem; line-height: 1.4; color: var(--ink, #22252b); text-decoration-line: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; } .ds-link:hover { color: var(--line); text-decoration-thickness: 0.16em; } .ds-link:focus-visible { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; } .ds-link:focus-visible { border-radius: 0.2rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Address Book",
+    "overview": "Each person has a white page in the family's address book, lying on a cool grey desk. Their name is large at the top, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.\n\nThe design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.\n\nThis system is taken from the finished person page. Other kinds of page should start from it, and add to it only what they need.",
+    "keyCharacteristics": [
+      "White page on a cool grey desk, with no shadows",
+      "One line colour for each page",
+      "Index tabs with a square left side and a rounded right side",
+      "Ruled rows with a heading column on larger screens",
+      "One typeface, never smaller than 20px on screen",
+      "Static HTML and CSS, with no JavaScript or animation on the person page"
+    ],
+    "rules": [
+      {
+        "name": "The Named Line Rule",
+        "body": "A line colour identifies a person only when the line's name is beside it in text. Grey means the person has no line.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Line Rule",
+        "body": "A page takes one line colour. Another line's colour appears only in the small marker beside that line's name.",
+        "section": "colors"
+      },
+      {
+        "name": "The 20px Rule",
+        "body": "No text on screen is smaller than 1.25rem (20px at the browser's default size). Print sets body text at 12pt.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Separate things with a rule, space or the change from desk to paper, not with a shadow.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take line colours from `--line`, and let the settings order decide which one a page uses.",
+      "Do put the line's name beside its colour in ink.",
+      "Do keep all screen text at 1.25rem or larger.",
+      "Do underline links in text, lists and the correction button. Tabs rely on their shape and gain an underline on hover.",
+      "Do keep the visible focus outline (0.2rem, in the line colour).",
+      "Do leave out empty sections and their tabs.",
+      "Do test with long names, many relatives, no photo, and almost no information.",
+      "Do use only invented people in examples and screenshots."
+    ],
+    "donts": [
+      "Don't use a line colour as decoration, or on its own to show who belongs to a line.",
+      "Don't give someone without a line one of the four line colours. Use No-line Grey (#565e6c).",
+      "Don't hide sections behind the tabs. They only jump to content that is already on the page.",
+      "Don't add shadows. The page is flat paper on a desk.",
+      "Don't use Rule Grey (#cfd4dc) for text.",
+      "Don't crop scans or round their corners.",
+      "Don't make reading or moving around the person page depend on JavaScript."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "6d14b9a58ed31747bec7af067fa3bdd3cc488ee35770d57d5f2c34ec436e650a"
+  }
+}

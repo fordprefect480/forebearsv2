@@ -1,7 +1,7 @@
 namespace Forebears.Generator.Model;
 
 /// <summary>
-/// Everything milestone 1 needs from the Gramps export, including private records.
+/// Everything the generator needs from the Gramps export, including private records.
 /// It must stay in memory: privacy rules have to run before anything is published from it.
 /// </summary>
 public sealed record FamilyTree
@@ -16,6 +16,10 @@ public sealed record FamilyTree
 
     /// <summary>Unreadable dates, broken references and similar problems found while reading.</summary>
     public required IReadOnlyList<string> Problems { get; init; }
+
+    public IReadOnlyList<MediaItem> Media { get; init; } = [];
+
+    public IReadOnlyDictionary<string, LinkedRecord> RecordsByHandle { get; init; } = new Dictionary<string, LinkedRecord>();
 
     public IEnumerable<ParentLink> ParentLinks => Families.SelectMany(family => family.ParentLinks);
 }

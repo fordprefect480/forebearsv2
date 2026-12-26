@@ -1,0 +1,534 @@
+/* The address book: a white page on a cool grey desk, with index tabs in the colour of the person's line. */
+
+@font-face {
+  font-family: "Gabarito";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/gabarito-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Gabarito";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/gabarito-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --desk: #e4e7ec;
+  --paper: #ffffff;
+  --ink: #22252b;
+  --rule: #cfd4dc;
+  --page-padding: clamp(1.25rem, 4vw, 3.5rem);
+  --heading-column: 14rem;
+  /* Large text stands out by its size, so it needs less weight than bold text at body size. */
+  --large-weight: 500;
+  --bold-weight: 600;
+}
+
+.line-1 { --line: #a82f1c; }
+.line-2 { --line: #1d4f91; }
+.line-3 { --line: #1f6846; }
+.line-4 { --line: #6b3a86; }
+.line-none { --line: #565e6c; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-padding-top: 1.5rem;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 1.25rem/1.5 "Gabarito", system-ui, sans-serif;
+  /* Macs thicken text unless told not to. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  accent-color: var(--line);
+}
+
+::selection { background: var(--line); color: var(--paper); }
+
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+h1, h2 { font-weight: var(--large-weight); }
+h3, h4, b, strong { font-weight: var(--bold-weight); }
+ul, ol { padding: 0; list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.17em;
+}
+
+a:hover { color: var(--line); text-decoration-thickness: 0.16em; }
+
+:focus-visible {
+  outline: 0.2rem solid var(--line);
+  outline-offset: 0.2rem;
+  border-radius: 0.2rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  z-index: 2;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+}
+
+.skip-link:focus { top: 0.5rem; }
+
+/* Page frame */
+
+.site-header { padding: 1rem var(--page-padding); }
+.site-name { font-size: 1.5rem; font-weight: var(--large-weight); }
+
+.page {
+  display: flow-root;
+  min-width: 0;
+  padding-inline: var(--page-padding);
+  background: var(--paper);
+}
+
+.page-start { padding-top: var(--page-padding); }
+/* The overlap stops a hairline of desk showing between the two halves at some zoom levels. */
+.page-end { margin-top: -1px; padding-bottom: var(--page-padding); }
+
+h2 {
+  margin: 3.25rem 0 0.75rem;
+  font-size: clamp(1.75rem, 1.6rem + 0.7vw, 2.125rem);
+  line-height: 1.15;
+}
+
+.introduction + section h2 { margin-top: 1.75rem; }
+
+.row {
+  padding-block: 0.8rem;
+  border-top: 2px solid var(--rule);
+}
+
+/* Name, dates, line and photo */
+
+.introduction {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1.25rem;
+}
+
+h1 {
+  grid-column: 1 / -1;
+  margin-bottom: 0.75rem;
+  color: var(--line);
+  font-size: clamp(2rem, 9.6vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.life-dates { margin-bottom: 0.4rem; font-size: 1.5rem; line-height: 1.3; }
+
+/* Family, place and source names are often longer than a person's. */
+.introduction-plain { display: block; }
+.introduction-plain h1 { font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem); line-height: 1.05; }
+
+.portrait {
+  width: 7.5rem;
+  height: 8.5rem;
+  border-radius: 0.6rem;
+  object-fit: cover;
+}
+
+.line-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+}
+
+.line-label::before {
+  content: "";
+  flex: none;
+  width: 1.1em;
+  height: 0.75em;
+  border-radius: 0 0.3em 0.3em 0;
+  background: var(--line);
+}
+
+/* Family */
+
+.row h3 { font-size: 1.25rem; font-weight: 400; }
+
+.relatives > li { padding-block: 0.15rem; }
+
+.relatives a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  font-size: 1.4375rem;
+  font-weight: var(--bold-weight);
+  line-height: 1.25;
+}
+
+.relative-details {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.1rem;
+  line-height: 1.4;
+}
+
+/* Relatives who belong together, such as a partner and the children of that couple. Only whole groups are divided by a rule. */
+.family-group { padding-block: 0.8rem; border-top: 2px solid var(--rule); }
+.family-group .row { padding-block: 0; border-top: 0; }
+
+/* Children are set in beneath their other parent. On larger screens, only their names are, not the heading. */
+.family-group .row + .row {
+  margin: 0.6rem 0 0 0.3rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--rule);
+}
+
+.family-link { margin-top: 0.5rem; }
+.family-link a, .larger-link, .back-to-top a { display: inline-block; padding-block: 0.5rem; }
+.back-to-top { margin-top: 2.5rem; }
+.back-to-top + .correction { margin-top: 1.5rem; }
+.link-list { padding-top: 0.5rem; border-top: 2px solid var(--rule); }
+
+/* Index tabs */
+
+.tabs { padding: 1.5rem var(--page-padding) 0; background: var(--paper); }
+.tabs-heading { margin-bottom: 0.5rem; }
+.tabs ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.tabs li:first-child { display: none; }
+
+.tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 0 0.8rem 0.8rem 0;
+  background: var(--line);
+  color: var(--paper);
+  font-weight: var(--bold-weight);
+  text-decoration: none;
+}
+
+.tabs a:hover { text-decoration: underline; }
+
+/* Life, notes and documents */
+
+.event-date { font-weight: var(--bold-weight); }
+.event-title { font-size: 1.25rem; }
+.row .event-title { font-weight: var(--bold-weight); }
+
+.note {
+  max-width: 65ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note + .note { margin-top: 2.5rem; }
+.notes-heading { margin: 1.75rem 0 0.25rem; font-size: 1.4375rem; }
+.notes-heading:first-child { margin-top: 0; }
+.event-title ~ .note { margin-top: 0.5rem; }
+
+.document { padding-block: 1.1rem; border-top: 2px solid var(--rule); }
+.document h3 a, .event-title a, .row p a, .timeline p a, .undated p a { padding-block: 0.3rem; }
+.document h3 { font-size: 1.4375rem; line-height: 1.3; }
+.document .note { margin-top: 0.6rem; }
+.document p, .row p, .timeline p, .undated p { max-width: 65ch; overflow-wrap: anywhere; }
+
+/*
+ * Timeline: a line from birth to death, with a dot for a date and a bar for a period.
+ * The line and the dot are both drawn at the right of the middle column, over each other.
+ * A period that other events happened during has a longer bar to their left, in lane 1 or 2.
+ */
+
+.timeline {
+  --year-size: 1.9rem;
+  --dot-size: 1rem;
+  --age-spacing: 0;
+  --event-gap: 1.75rem;
+  --lane-width: 1rem;
+  --bar-width: 0.6rem;
+  --marker-width: calc(var(--dot-size) + var(--lanes, 0) * var(--lane-width));
+  --dot-top: calc((var(--year-size) - var(--dot-size)) / 2);
+  margin-top: 1.25rem;
+  print-color-adjust: exact;
+}
+
+.timeline > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.25rem var(--marker-width) minmax(0, 1fr);
+  column-gap: 0.75rem;
+}
+
+.timeline > li::before, .timeline > li::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / -1;
+  justify-self: end;
+  background: var(--line);
+}
+
+.timeline > li::before { width: 0.25rem; margin-right: calc((var(--dot-size) - 0.25rem) / 2); }
+.timeline > li:first-child::before { margin-top: calc(var(--dot-top) + var(--dot-size) / 2); }
+.timeline > .end-of-line::before { height: calc(var(--dot-top) + var(--dot-size) / 2); }
+.timeline > .end-of-line:first-child::before { display: none; }
+
+.timeline > li::after {
+  width: var(--dot-size);
+  height: var(--dot-size);
+  margin-top: var(--dot-top);
+  border-radius: var(--dot-size);
+}
+
+.timeline > .period::after {
+  width: var(--bar-width);
+  height: auto;
+  margin-right: calc((var(--dot-size) - var(--bar-width)) / 2);
+  margin-bottom: var(--event-gap);
+}
+
+.bar, .bar-link { grid-column: 2; grid-row: 1; justify-self: end; background: var(--line); }
+
+/* The white sides keep a bar separate from the link of another bar that passes behind it. */
+.bar {
+  z-index: 1;
+  width: var(--bar-width);
+  margin-right: calc(var(--dot-size) + var(--lane) * var(--lane-width) - var(--bar-width));
+  box-shadow: -0.15rem 0 var(--paper), 0.15rem 0 var(--paper);
+}
+
+.bar-start { margin-top: var(--dot-top); box-shadow: none; border-radius: var(--bar-width) var(--bar-width) 0 0; }
+.bar-end { margin-bottom: var(--event-gap); border-radius: 0 0 var(--bar-width) var(--bar-width); }
+.bar-end-at-event { height: calc(var(--dot-top) + var(--dot-size)); border-radius: 0 0 var(--bar-width) var(--bar-width); }
+
+.bar-link {
+  width: calc(var(--lane) * var(--lane-width));
+  height: 0.25rem;
+  margin: calc(var(--dot-top) + (var(--dot-size) - 0.25rem) / 2) calc(var(--dot-size) / 2) 0 0;
+}
+
+.timeline-when {
+  grid-column: 1;
+  grid-row: 1;
+  padding-bottom: var(--event-gap);
+  font-weight: var(--large-weight);
+  font-kerning: none;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: right;
+}
+
+.timeline-year { color: var(--line); font-size: var(--year-size); }
+
+/*
+ * The age is as wide as the year above it. In this font, the year is 2.188em wide. At the age's lighter
+ * weight, "AGE " is 2.204em and each figure is 0.54em. Space between the letters makes them smaller, where
+ * there is room for that. An age over 99 may be wider than its year, to stay readable.
+ */
+.timeline-age {
+  margin: 0.4rem calc(var(--age-spacing) * -1em) 0 0;
+  color: #666e7c;
+  font-size: max(1.25rem, var(--year-size) * 2.188 / (2.204 + 0.54 * var(--digits) + var(--age-spacing) * (3 + var(--digits))));
+  font-weight: 400;
+  letter-spacing: calc(var(--age-spacing) * 1em);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.repeated + .timeline-age { margin-top: 0.35rem; }
+
+/* Events in a row share one visible year and age. Screen readers still hear them for each event. */
+.repeated {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.timeline-details {
+  grid-column: 3;
+  grid-row: 1;
+  padding-bottom: var(--event-gap);
+}
+
+.timeline > li:last-child { --event-gap: 0rem; }
+
+/* The pin is drawn here, so screen readers skip it. Long places wrap beside it, not under it. */
+.event-place { position: relative; padding-left: 1.3rem; }
+
+.event-place::before {
+  content: "";
+  position: absolute;
+  top: 0.2em;
+  left: 0;
+  width: 0.8em;
+  height: 1.05em;
+  background: #666e7c;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 1.5 16 21'%3E%3Cpath fill-rule='evenodd' d='M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+/* What follows a death is no longer part of the life, so it is grey and off the line. */
+.after-death .timeline-year { color: #565e6c; }
+.timeline > .after-death::before { display: none; }
+.timeline > .after-death::after { border: 0.2rem solid #565e6c; background: var(--paper); }
+
+.undated-heading { margin-top: 2.5rem; padding-top: 0.8rem; border-top: 2px solid var(--rule); font-size: 1.4375rem; }
+.undated-heading:first-child { margin-top: 0; }
+.undated > li { margin-top: 1rem; }
+
+/* On very narrow screens, or with very large text, the year goes above its event. */
+@media (max-width: 22em) {
+  .timeline > li { grid-template-columns: var(--marker-width) minmax(0, 1fr); }
+  .timeline > li::before, .timeline > li::after, .bar, .bar-link { grid-column: 1; grid-row: 1 / 3; }
+  .timeline-when { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; grid-column: 2; padding-bottom: 0; text-align: left; }
+  .timeline-age { margin-top: 0; }
+  .timeline-details { grid-column: 2; grid-row: 2; }
+}
+
+/* Photos and scans */
+
+.photos, .scans {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.75rem 1.5rem;
+}
+
+.scans { margin-top: 1rem; }
+.photos { --largest-height: 24rem; }
+.scans { --largest-height: 17rem; }
+
+/* The width is worked out from the image's shape, so the space is right before the image loads. */
+figure {
+  --width: min(var(--full-width), var(--largest-height) * var(--shape));
+  width: max(12rem, var(--width));
+  max-width: 100%;
+}
+
+figure a:has(img) { display: block; width: var(--width); max-width: 100%; }
+figure img { width: 100%; }
+.photos img { border-radius: 0.6rem; }
+.scans img { border: 2px solid var(--rule); }
+figcaption { margin-top: 0.5rem; line-height: 1.4; }
+
+/* A photo or scan on its own page. Scans stay wide enough to read, and scroll sideways on phones. */
+.introduction-plain .image-title { font-size: clamp(1.75rem, 1.6rem + 0.7vw, 2.125rem); line-height: 1.2; }
+.large-photo, .large-scan { margin-top: 1.5rem; }
+.large-photo img { border-radius: 0.6rem; }
+.large-scan { overflow-x: auto; border: 2px solid var(--rule); }
+.large-scan img { width: auto; min-width: min(50rem, 250%); max-width: none; }
+
+/* Corrections */
+
+.correction { margin-top: 3.25rem; }
+
+.correction p + p { margin-top: 0.75rem; }
+
+.button {
+  display: inline-block;
+  padding: 0.85rem 1.4rem;
+  border-radius: 0.6rem;
+  background: var(--line);
+  color: var(--paper);
+  font-weight: var(--bold-weight);
+}
+
+.button:hover { color: var(--paper); }
+
+/* Larger screens: rows gain a heading column, and the tabs move to the page's edge */
+
+/* On phones, a single jump link would only point to the section right below it. */
+@media (max-width: 63.99rem) {
+  .tabs:not(:has(li:nth-child(3))) { display: none; }
+}
+
+@media (min-width: 48rem) {
+  .large-scan img { width: 100%; min-width: 0; }
+  .row { display: grid; grid-template-columns: var(--heading-column) minmax(0, 1fr); column-gap: 1.5rem; }
+  .relatives { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); column-gap: 1.5rem; }
+  .row-heading { padding-top: 0.8rem; }
+  .timeline { --year-size: 2.5rem; --age-spacing: 0.12; --dot-size: 1.1rem; --event-gap: 2rem; }
+  .timeline > li { grid-template-columns: 6rem var(--marker-width) minmax(0, 1fr); column-gap: 1.1rem; }
+  .timeline-details { padding-top: 0.35rem; }
+  .family-group { padding-block: 1.1rem; }
+  .family-link { margin-left: calc(var(--heading-column) + 1.5rem); }
+  .family-group .row + .row { margin-left: 0; padding-left: 0; border-left: 0; }
+  .family-group .row + .row .relatives { margin-left: 0.3rem; padding-left: 1.1rem; border-left: 2px solid var(--rule); }
+
+  .introduction { grid-template-rows: auto 1fr; column-gap: 2.5rem; }
+  h1 { grid-column: 1; font-size: min(1.1rem + 5.5vw, 5.5rem); }
+  .introduction-details { grid-column: 1; }
+  .portrait { grid-column: 2; grid-row: 1 / 3; width: 12.5rem; height: 14rem; }
+}
+
+@media (min-width: 64rem) {
+  .site-header { max-width: 83rem; margin-inline: auto; padding-inline: 2rem; }
+
+  .book {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10.5rem;
+    grid-template-rows: auto 1fr;
+    max-width: 83rem;
+    margin: 0 auto 3rem;
+    padding-inline: 2rem;
+  }
+
+  .page { grid-column: 1; }
+  .page-start { border-radius: 0.8rem 0.8rem 0 0; }
+  .book:has(.tabs) .page-start { border-top-right-radius: 0; }
+  .page-end { border-radius: 0 0 0.8rem 0.8rem; }
+
+  .tabs {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    padding: 2.75rem 0 1rem;
+    background: none;
+  }
+
+  .back-to-top { display: none; }
+
+  .tabs-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tabs ul { display: grid; gap: 0.6rem; }
+  .tabs li:first-child { display: list-item; }
+  .tabs a { width: 9.5rem; min-height: 4.75rem; padding-inline: 1.25rem; }
+
+  /*
+   * Browsers that can tell which section is on screen colour only that tab. Others colour them all.
+   * So do pages with two tabs, because they are too short to scroll each section to the top.
+   */
+  @supports selector(:target-current) {
+    .tabs ul:has(> :nth-child(3)) { scroll-target-group: auto; }
+    .tabs ul:has(> :nth-child(3)) a:not(:target-current) { background: var(--paper); color: var(--ink); }
+    .tabs a:target-current { width: 10.5rem; }
+  }
+}
+
+@media print {
+  body { background: none; font-size: 12pt; }
+  .tabs, .skip-link, .correction { display: none; }
+  .book { display: block; }
+  .row, .timeline > li, figure { break-inside: avoid; }
+}

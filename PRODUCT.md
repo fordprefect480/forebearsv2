@@ -59,6 +59,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 - Living people show only a name and family links: no dates, places, events, notes or photos. Anyone whose status is unsure is treated as living.
 - Group photos that include a living person are left out and listed in the report.
 - Document scans linked to a living person or a private record are left out and listed in the report. The generator cannot read scans, so the owner marks any other scan that names a living person as private in Gramps.
+- Notes and other text that contain a living or private person's full name are left out and listed in the report. First names alone cannot be recognised.
 - The rules apply to every output file, including search and tree data. Hiding data in the browser is not enough.
 - The branch choice is a convenience, not a security barrier. Cloudflare Access is the barrier.
 

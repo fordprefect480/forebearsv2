@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Forebears.Generator.Model;
+using Forebears.Generator.Publishing;
 using Forebears.Generator.Rules;
 using Forebears.Generator.Settings;
 
@@ -29,6 +30,7 @@ public static class ReportWriter
         summary.AppendLine($"In no branch: {data.PeopleWithoutBranch.Count()}");
         summary.AppendLine($"Treated as living: {data.LivingPeople.Count()}");
         summary.AppendLine($"Likely tagging gaps: {data.TaggingGaps.Likely.Count}. Worth checking: {data.TaggingGaps.WorthChecking.Count}.");
+        summary.AppendLine($"Left out of the website: {data.Site.Withheld.Count} photos, notes and shared events");
         summary.AppendLine($"Records to fix: {RecordsToFix(data).Count()}");
         foreach (var warning in data.Warnings)
         {
@@ -51,6 +53,7 @@ public static class ReportWriter
         WriteList(report, "## People in no branch", "They appear only under \"Everyone\".", data.PeopleWithoutBranch.Select(NameOf));
         WriteLivingPeople(report, data);
         WriteUncertainDeaths(report, data);
+        WriteWithheldItems(report, data);
         WriteList(report, "## Likely tagging gaps", null, data.TaggingGaps.Likely.Select(DescribeGap));
         WriteList(report, "## Worth checking", "These may be correct as they are.", data.TaggingGaps.WorthChecking.Select(DescribeGap));
         WriteList(report, "## Relationships, dates and references to fix", null, RecordsToFix(data).Select(Escape));
@@ -118,6 +121,21 @@ public static class ReportWriter
             heading,
             null,
             data.Tree.People.Where(person => belongs(data.LivingStatuses[person])).Select(person => DescribeStatus(person, data)));
+    }
+
+    private static void WriteWithheldItems(StringBuilder report, ReportData data)
+    {
+        report.AppendLine("## Left out of the website");
+        report.AppendLine();
+        WriteGroup("### Photos and scans", WithheldKind.PhotoOrScan);
+        WriteGroup("### Notes and other text", WithheldKind.Text);
+        WriteGroup("### Events shared with someone living or private", WithheldKind.SharedEvent);
+
+        void WriteGroup(string heading, WithheldKind kind) => WriteList(
+            report,
+            heading,
+            null,
+            data.Site.Withheld.Where(item => item.Kind == kind).Select(item => Escape($"{item.Item}: {item.Reason}")));
     }
 
     private static void WriteList(StringBuilder report, string heading, string? introduction, IEnumerable<string> items)

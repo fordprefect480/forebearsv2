@@ -11,9 +11,17 @@ public enum Gender
 /// <summary>A person. Two people are equal only if they are the same record.</summary>
 public sealed class Person
 {
+    public string Handle { get; init; } = "";
+
     public required string GrampsId { get; init; }
 
     public required string DisplayName { get; init; }
+
+    /// <summary>The first name that is not private, or null if every name is private.</summary>
+    public string? PublicName { get; init; }
+
+    /// <summary>Every form of name the person might be called by in text, such as nicknames and married names.</summary>
+    public IReadOnlyList<string> NamesInText { get; init; } = [];
 
     public required Gender Gender { get; init; }
 
@@ -23,6 +31,8 @@ public sealed class Person
 
     /// <summary>Events in which this person is the main participant, not a witness or other guest.</summary>
     public required IReadOnlyList<LifeEvent> OwnEvents { get; init; }
+
+    public Attachments Attachments { get; init; } = Attachments.None;
 
     public override string ToString() => $"{DisplayName} ({GrampsId})";
 }

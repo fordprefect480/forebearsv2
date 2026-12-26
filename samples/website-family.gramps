@@ -1,0 +1,1243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE database PUBLIC "-//Gramps//DTD Gramps XML 1.7.2//EN"
+"http://gramps-project.org/xml/1.7.2/grampsxml.dtd">
+<!-- Everyone in this file is invented. It extends invented-family.gramps with the details a website shows,
+     and with living and private details that must never be published. -->
+<database xmlns="http://gramps-project.org/xml/1.7.2/">
+  <header>
+    <created date="2026-01-01" version="6.0.8" />
+  </header>
+  <tags>
+    <tag handle="_t1" change="1" name="TAG 1" color="#000000000000" priority="0" />
+    <tag handle="_t2" change="1" name="TAG 2" color="#000000000000" priority="1" />
+    <tag handle="_t3" change="1" name="TAG 3" color="#000000000000" priority="2" />
+    <tag handle="_t4" change="1" name="TAG 4" color="#000000000000" priority="3" />
+  </tags>
+  <events>
+    <event handle="_e0001" change="1" id="E0001">
+      <type>Birth</type>
+      <dateval val="1901-03-02" />
+      <place hlink="_pw0005" />
+      <citationref hlink="_cw0001" />
+    </event>
+    <event handle="_e0002" change="1" id="E0002">
+      <type>Death</type>
+      <dateval val="1970" />
+      <place hlink="_pw0004" />
+      <description>After a short illness</description>
+    </event>
+    <event handle="_e0003" change="1" id="E0003">
+      <type>Birth</type>
+      <dateval val="1905" />
+      <place hlink="_pw0004" />
+    </event>
+    <event handle="_e0004" change="1" id="E0004">
+      <type>Burial</type>
+      <dateval val="1980" />
+    </event>
+    <event handle="_e0005" change="1" id="E0005">
+      <type>Birth</type>
+      <dateval val="1908" />
+    </event>
+    <event handle="_e0006" change="1" id="E0006">
+      <type>Death</type>
+      <dateval val="1990" />
+    </event>
+    <event handle="_e0007" change="1" id="E0007">
+      <type>Birth</type>
+      <dateval val="1910" />
+    </event>
+    <event handle="_e0008" change="1" id="E0008">
+      <type>Death</type>
+      <dateval val="2001" />
+    </event>
+    <event handle="_e0009" change="1" id="E0009">
+      <type>Birth</type>
+      <dateval val="1965-07-14" />
+    </event>
+    <event handle="_e0010" change="1" id="E0010">
+      <type>Birth</type>
+      <dateval val="1932" />
+    </event>
+    <event handle="_e0011" change="1" id="E0011">
+      <type>Birth</type>
+      <dateval val="1936" />
+    </event>
+    <event handle="_e0012" change="1" id="E0012">
+      <type>Birth</type>
+      <dateval val="1870" />
+      <place hlink="_pw0007" />
+    </event>
+    <event handle="_e0013" change="1" id="E0013" priv="1">
+      <type>Death</type>
+    </event>
+    <event handle="_e0014" change="1" id="E0014">
+      <type>Birth</type>
+      <dateval val="1885" type="before" />
+    </event>
+    <event handle="_e0015" change="1" id="E0015">
+      <type>Birth</type>
+      <dateval val="1880" type="about" />
+    </event>
+    <event handle="_e0016" change="1" id="E0016">
+      <type>Birth</type>
+      <dateval val="1904" />
+    </event>
+    <event handle="_e0017" change="1" id="E0017">
+      <type>Death</type>
+      <dateval val="1944" />
+    </event>
+    <event handle="_e0018" change="1" id="E0018">
+      <type>Probate</type>
+      <dateval val="1979" />
+    </event>
+    <event handle="_e0019" change="1" id="E0019">
+      <type>Birth</type>
+      <dateval val="1903" />
+    </event>
+    <event handle="_e0020" change="1" id="E0020">
+      <type>Birth</type>
+      <dateval val="1930" />
+    </event>
+    <event handle="_e0021" change="1" id="E0021">
+      <type>Death</type>
+      <dateval val="1999" />
+    </event>
+    <event handle="_e0022" change="1" id="E0022">
+      <type>Birth</type>
+      <dateval val="1908" />
+    </event>
+    <event handle="_e0023" change="1" id="E0023">
+      <type>Death</type>
+      <dateval val="1995" />
+    </event>
+    <event handle="_e0024" change="1" id="E0024">
+      <type>Birth</type>
+      <dateval val="1933" />
+    </event>
+    <event handle="_e0025" change="1" id="E0025">
+      <type>Birth</type>
+      <dateval val="1958" />
+    </event>
+    <event handle="_e0026" change="1" id="E0026">
+      <type>Birth</type>
+      <dateval val="1945" />
+    </event>
+    <event handle="_e0027" change="1" id="E0027">
+      <type>Birth</type>
+      <dateval val="1982" />
+    </event>
+    <event handle="_e0028" change="1" id="E0028">
+      <type>Birth</type>
+      <dateval val="1950" />
+    </event>
+    <event handle="_e0029" change="1" id="E0029">
+      <type>Birth</type>
+      <dateval val="1912" />
+    </event>
+    <event handle="_e0030" change="1" id="E0030">
+      <type>Death</type>
+      <dateval val="1960" />
+    </event>
+    <event handle="_e0031" change="1" id="E0031">
+      <type>Birth</type>
+      <dateval val="1882" />
+    </event>
+    <event handle="_e0032" change="1" id="E0032">
+      <type>Death</type>
+      <dateval val="1950" />
+    </event>
+    <event handle="_e0033" change="1" id="E0033">
+      <type>Birth</type>
+      <dateval val="1911" />
+    </event>
+    <event handle="_e0034" change="1" id="E0034">
+      <type>Death</type>
+      <dateval val="1985" />
+    </event>
+    <event handle="_e0035" change="1" id="E0035">
+      <type>Birth</type>
+      <dateval val="1350" cformat="Islamic" />
+    </event>
+    <event handle="_e0036" change="1" id="E0036">
+      <type>Birth</type>
+      <dateval val="1935" />
+    </event>
+    <event handle="_e0037" change="1" id="E0037">
+      <type>Death</type>
+      <dateval val="1936" />
+    </event>
+    <event handle="_e0038" change="1" id="E0038">
+      <type>Birth</type>
+      <dateval val="1935" />
+    </event>
+    <event handle="_ew0001" change="1" id="E0501">
+      <type>Baptism</type>
+      <dateval val="1901-04-14" />
+      <place hlink="_pw0003" />
+    </event>
+    <event handle="_ew0002" change="1" id="E0502">
+      <type>Education</type>
+      <datespan start="1907" stop="1914" />
+      <place hlink="_pw0002" />
+      <description>Wattle Creek Public School</description>
+    </event>
+    <event handle="_ew0003" change="1" id="E0503">
+      <type>Occupation</type>
+      <datespan start="1919" stop="1964" />
+      <place hlink="_pw0002" />
+      <description>Furniture maker, Ashford &amp; Sons</description>
+      <noteref hlink="_nw0002" />
+      <objref hlink="_ow0002" />
+    </event>
+    <event handle="_ew0004" change="1" id="E0504">
+      <type>Residence</type>
+      <dateval val="1943" />
+      <place hlink="_pw0002" />
+      <description>Mill Street</description>
+      <citationref hlink="_cw0003" />
+    </event>
+    <event handle="_ew0005" change="1" id="E0505">
+      <type>Burial</type>
+      <dateval val="1970-09-08" />
+      <place hlink="_pw0003" />
+    </event>
+    <event handle="_ew0006" change="1" id="E0506" priv="1">
+      <type>Hidden Ceremony</type>
+      <dateval val="1950" />
+      <place hlink="_pw0006" />
+      <description>Private event description</description>
+    </event>
+    <event handle="_ew0007" change="1" id="E0507">
+      <type>Retirement</type>
+      <dateval val="1964" />
+      <place hlink="_pw0006" />
+      <description>Handed over the workshop keys</description>
+    </event>
+    <event handle="_ew0008" change="1" id="E0508">
+      <type>Marriage</type>
+      <dateval val="1927-04-09" />
+      <place hlink="_pw0003" />
+      <description>Marriage of Ashford, Arthur and Birch, Beatrice</description>
+      <citationref hlink="_cw0002" />
+      <objref hlink="_ow0003" />
+    </event>
+    <event handle="_ew0098" change="1" id="E0598">
+      <type>Residence</type>
+      <datespan start="1925" stop="1930" />
+      <place hlink="_pw0002" />
+      <description>Rooms above the workshop</description>
+    </event>
+    <event handle="_ew0099" change="1" id="E0599">
+      <type>Travel</type>
+      <dateval val="1929" type="about" />
+      <description>Sailed to England to see his uncle</description>
+    </event>
+    <event handle="_ew0009" change="1" id="E0509">
+      <type>Occupation</type>
+      <dateval val="1955" />
+      <place hlink="_pw0004" />
+      <description>Frank living occupation</description>
+    </event>
+    <event handle="_ew0010" change="1" id="E0510">
+      <type>Marriage</type>
+      <dateval val="1960" />
+      <place hlink="_pw0003" />
+      <description>Hidden wedding of living couple</description>
+    </event>
+    <event handle="_ew0011" change="1" id="E0511">
+      <type>Birth</type>
+      <dateval val="1889" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0012" change="1" id="E0512">
+      <type>Death</type>
+      <dateval val="1951" />
+    </event>
+    <event handle="_ew0013" change="1" id="E0513">
+      <type>Birth</type>
+      <dateval val="1890" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0014" change="1" id="E0514">
+      <type>Death</type>
+      <dateval val="1890" />
+    </event>
+    <event handle="_ew0015" change="1" id="E0515">
+      <type>Birth</type>
+      <dateval val="1891" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0016" change="1" id="E0516">
+      <type>Death</type>
+      <dateval val="1917" />
+    </event>
+    <event handle="_ew0017" change="1" id="E0517">
+      <type>Birth</type>
+      <dateval val="1893" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0018" change="1" id="E0518">
+      <type>Death</type>
+      <dateval val="1968" />
+    </event>
+    <event handle="_ew0019" change="1" id="E0519">
+      <type>Birth</type>
+      <dateval val="1894" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0020" change="1" id="E0520">
+      <type>Death</type>
+      <dateval val="1962" />
+    </event>
+    <event handle="_ew0021" change="1" id="E0521">
+      <type>Birth</type>
+      <dateval val="1895" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0022" change="1" id="E0522">
+      <type>Death</type>
+      <dateval val="1899" />
+    </event>
+    <event handle="_ew0023" change="1" id="E0523">
+      <type>Birth</type>
+      <dateval val="1896" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0024" change="1" id="E0524">
+      <type>Death</type>
+      <dateval val="1970" />
+    </event>
+    <event handle="_ew0025" change="1" id="E0525">
+      <type>Birth</type>
+      <dateval val="1897" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0026" change="1" id="E0526">
+      <type>Death</type>
+      <dateval val="1980" />
+    </event>
+    <event handle="_ew0027" change="1" id="E0527">
+      <type>Birth</type>
+      <dateval val="1898" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0028" change="1" id="E0528">
+      <type>Death</type>
+      <dateval val="1955" />
+    </event>
+    <event handle="_ew0029" change="1" id="E0529">
+      <type>Birth</type>
+      <dateval val="1899" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0030" change="1" id="E0530">
+      <type>Death</type>
+      <dateval val="1984" />
+    </event>
+    <event handle="_ew0031" change="1" id="E0531">
+      <type>Birth</type>
+      <dateval val="1900" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0032" change="1" id="E0532">
+      <type>Death</type>
+      <dateval val="1969" />
+    </event>
+    <event handle="_ew0033" change="1" id="E0533">
+      <type>Birth</type>
+      <dateval val="1902" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0034" change="1" id="E0534">
+      <type>Death</type>
+      <dateval val="1903" />
+    </event>
+    <event handle="_ew0035" change="1" id="E0535">
+      <type>Birth</type>
+      <dateval val="1905" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0036" change="1" id="E0536">
+      <type>Death</type>
+      <dateval val="1977" />
+    </event>
+    <event handle="_ew0037" change="1" id="E0537">
+      <type>Birth</type>
+      <dateval val="1884" />
+      <place hlink="_pw0004" />
+    </event>
+    <event handle="_ew0038" change="1" id="E0538">
+      <type>Death</type>
+      <dateval val="1961" />
+      <place hlink="_pw0004" />
+    </event>
+    <event handle="_ew0039" change="1" id="E0539">
+      <type>Birth</type>
+      <dateval val="1912" />
+    </event>
+    <event handle="_ew0040" change="1" id="E0540">
+      <type>Death</type>
+      <dateval val="1988" />
+    </event>
+    <event handle="_ew0041" change="1" id="E0541">
+      <type>Birth</type>
+      <dateval val="1914" />
+    </event>
+    <event handle="_ew0042" change="1" id="E0542">
+      <type>Death</type>
+      <dateval val="2003" />
+    </event>
+    <event handle="_ew0043" change="1" id="E0543">
+      <type>Marriage</type>
+      <dateval val="1911" />
+      <place hlink="_pw0004" />
+    </event>
+    <event handle="_ew0044" change="1" id="E0544">
+      <type>Birth</type>
+      <dateval val="1907" type="about" />
+    </event>
+    <event handle="_ew0045" change="1" id="E0545">
+      <type>Death</type>
+      <dateval val="1975" />
+    </event>
+    <event handle="_ew0046" change="1" id="E0546">
+      <type>Immigration</type>
+      <dateval val="1881" />
+      <place hlink="_pw0004" />
+      <description>Arrived with his parents aboard the Lady Merrow</description>
+    </event>
+    <event handle="_ew0047" change="1" id="E0547">
+      <type>Death</type>
+      <dateval val="1948-06-02" />
+      <place hlink="_pw0005" />
+    </event>
+    <event handle="_ew0048" change="1" id="E0548">
+      <type>Residence</type>
+      <dateval val="1999" />
+      <place hlink="_pw0008" />
+      <description>Emma living residence</description>
+      <citationref hlink="_cw0006" />
+    </event>
+  </events>
+  <people>
+    <person handle="_p0001" change="1" id="I0001">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Arthur</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0001" role="Primary" />
+      <eventref hlink="_e0002" role="Primary" />
+      <eventref hlink="_ew0001" role="Primary" />
+      <eventref hlink="_ew0002" role="Primary" />
+      <eventref hlink="_ew0003" role="Primary" />
+      <eventref hlink="_ew0004" role="Primary" />
+      <eventref hlink="_ew0005" role="Primary" />
+      <eventref hlink="_ew0006" role="Primary" />
+      <eventref hlink="_ew0007" role="Primary" />
+      <eventref hlink="_ew0098" role="Primary" />
+      <eventref hlink="_ew0099" role="Primary" />
+      <objref hlink="_ow0001" />
+      <objref hlink="_ow0004" />
+      <childof hlink="_f0001" />
+      <parentin hlink="_f0006" />
+      <noteref hlink="_nw0003" />
+      <noteref hlink="_nw0004" />
+      <noteref hlink="_nw0005" />
+      <citationref hlink="_cw0004" />
+      <citationref hlink="_cw0005" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0002" change="1" id="I0002">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Beatrice</first>
+        <surname>Birch</surname>
+      </name>
+      <eventref hlink="_e0003" role="Primary" />
+      <eventref hlink="_e0004" role="Primary" />
+      <objref hlink="_ow0005" />
+      <childof hlink="_f0002" />
+      <parentin hlink="_f0006" />
+      <tagref hlink="_t2" />
+    </person>
+    <person handle="_p0003" change="1" id="I0003">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Charles</first>
+        <surname>Calder</surname>
+      </name>
+      <eventref hlink="_e0005" role="Primary" />
+      <eventref hlink="_e0006" role="Primary" />
+      <childof hlink="_f0003" />
+      <parentin hlink="_f0007" />
+      <tagref hlink="_t3" />
+    </person>
+    <person handle="_p0004" change="1" id="I0004">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Dorothy</first>
+        <surname>Dunmore</surname>
+      </name>
+      <eventref hlink="_e0007" role="Primary" />
+      <eventref hlink="_e0008" role="Primary" />
+      <childof hlink="_f0005" />
+      <parentin hlink="_f0007" />
+      <tagref hlink="_t4" />
+    </person>
+    <person handle="_p0005" change="1" id="I0005">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Emma</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0009" role="Primary" />
+      <eventref hlink="_ew0048" role="Primary" />
+      <objref hlink="_ow0010" />
+      <childof hlink="_f0008" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0006" change="1" id="I0006">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Frank</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0010" role="Primary" />
+      <eventref hlink="_ew0009" role="Primary" />
+      <objref hlink="_ow0004" />
+      <childof hlink="_f0006" />
+      <parentin hlink="_f0008" />
+      <parentin hlink="_f0009" />
+      <noteref hlink="_nw0007" />
+      <citationref hlink="_cw0003" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0007" change="1" id="I0007">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Grace</first>
+        <surname>Calder</surname>
+      </name>
+      <eventref hlink="_e0011" role="Primary" />
+      <childof hlink="_f0007" />
+      <parentin hlink="_f0008" />
+      <tagref hlink="_t3" />
+    </person>
+    <person handle="_p0008" change="1" id="I0008">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>William</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0012" role="Primary" />
+      <eventref hlink="_ew0046" role="Primary" />
+      <eventref hlink="_ew0047" role="Primary" />
+      <objref hlink="_ow0006" />
+      <parentin hlink="_f0001" />
+      <parentin hlink="_f0013" />
+      <parentin hlink="_f0014" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0009" change="1" id="I0009">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Edith</first>
+        <surname>Moss</surname>
+      </name>
+      <parentin hlink="_f0001" />
+    </person>
+    <person handle="_p0010" change="1" id="I0010">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Henry</first>
+        <surname>Birch</surname>
+      </name>
+      <eventref hlink="_e0013" role="Primary" />
+      <parentin hlink="_f0002" />
+      <tagref hlink="_t2" />
+    </person>
+    <person handle="_p0011" change="1" id="I0011">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Ivy</first>
+        <surname>Stone</surname>
+      </name>
+      <eventref hlink="_e0014" role="Primary" />
+      <parentin hlink="_f0002" />
+    </person>
+    <person handle="_p0012" change="1" id="I0012">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>James</first>
+        <surname>Calder</surname>
+      </name>
+      <eventref hlink="_e0015" role="Primary" />
+      <parentin hlink="_f0003" />
+      <tagref hlink="_t3" />
+    </person>
+    <person handle="_p0013" change="1" id="I0013">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Samuel</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0016" role="Primary" />
+      <eventref hlink="_e0017" role="Primary" />
+      <childof hlink="_f0001" />
+      <parentin hlink="_f0011" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0014" change="1" id="I0014">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Nora</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0018" role="Primary" />
+      <childof hlink="_f0001" />
+      <parentin hlink="_f0010" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0015" change="1" id="I0015">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Owen</first>
+        <surname>Price</surname>
+      </name>
+      <eventref hlink="_e0019" role="Primary" />
+      <parentin hlink="_f0010" />
+    </person>
+    <person handle="_p0016" change="1" id="I0016">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Peter</first>
+        <surname>Price</surname>
+      </name>
+      <eventref hlink="_e0020" role="Primary" />
+      <eventref hlink="_e0021" role="Primary" />
+      <childof hlink="_f0010" />
+      <parentin hlink="_f0012" />
+    </person>
+    <person handle="_p0017" change="1" id="I0017">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Vera</first>
+        <surname>Lane</surname>
+      </name>
+      <eventref hlink="_e0022" role="Primary" />
+      <eventref hlink="_e0023" role="Primary" />
+      <parentin hlink="_f0011" />
+    </person>
+    <person handle="_p0018" change="1" id="I0018">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Rose</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0024" role="Primary" />
+      <childof hlink="_f0011" />
+      <parentin hlink="_f0012" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0019" change="1" id="I0019">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Thomas</first>
+        <surname>Price</surname>
+      </name>
+      <eventref hlink="_e0025" role="Primary" />
+      <childof hlink="_f0012" />
+    </person>
+    <person handle="_p0020" change="1" id="I0020">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Lily</first>
+        <surname>Calder</surname>
+      </name>
+      <eventref hlink="_e0026" role="Primary" />
+      <childof hlink="_f0007" />
+    </person>
+    <person handle="_p0021" change="1" id="I0021">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Helen</first>
+        <surname>Frost</surname>
+      </name>
+      <parentin hlink="_f0009" />
+    </person>
+    <person handle="_p0022" change="1" id="I0022">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Ian</first>
+        <surname>Frost</surname>
+      </name>
+      <childof hlink="_f0009" />
+    </person>
+    <person handle="_p0023" change="1" id="I0023">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Jack</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0027" role="Primary" />
+      <childof hlink="_f0009" />
+    </person>
+    <person handle="_p0024" change="1" id="I0024">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Mia</first>
+        <surname>Reed</surname>
+      </name>
+      <eventref hlink="_e0028" role="Primary" />
+      <childof hlink="_f0007" />
+    </person>
+    <person handle="_p0025" change="1" id="I0025">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Neil</first>
+        <surname>Dunmore</surname>
+      </name>
+      <eventref hlink="_e0029" role="Primary" />
+      <eventref hlink="_e0030" role="Primary" />
+      <childof hlink="_f0005" />
+      <tagref hlink="_t4" />
+      <tagref hlink="_t3" />
+    </person>
+    <person handle="_p0026" change="1" id="I0026">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>George</first>
+        <surname>Dunmore</surname>
+      </name>
+      <eventref hlink="_e0031" role="Primary" />
+      <eventref hlink="_e0032" role="Primary" />
+      <childof hlink="_f0004" />
+      <parentin hlink="_f0005" />
+      <tagref hlink="_t4" />
+    </person>
+    <person handle="_p0027" change="1" id="I0027">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Olive</first>
+        <surname>Calder</surname>
+      </name>
+      <eventref hlink="_e0033" role="Primary" />
+      <eventref hlink="_e0034" role="Primary" />
+      <childof hlink="_f0003" />
+      <tagref hlink="_t4" />
+    </person>
+    <person handle="_p0028" change="1" id="I0028">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Quentin</first>
+        <surname>Reed</surname>
+      </name>
+      <eventref hlink="_e0035" role="Primary" />
+    </person>
+    <person handle="_p0029" change="1" id="I0029" priv="1">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Ruth</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_e0036" role="Primary" />
+      <eventref hlink="_e0037" role="Primary" />
+      <childof hlink="_f0006" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0030" change="1" id="I0030">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Simon</first>
+        <surname>Vale</surname>
+      </name>
+      <eventref hlink="_e0038" role="Primary" />
+      <childof hlink="_f0011" />
+    </person>
+    <person handle="_p0031" change="1" id="I0031">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Walter</first>
+        <surname>Dunmore</surname>
+      </name>
+      <parentin hlink="_f0004" />
+    </person>
+    <person handle="_p0032" change="1" id="I0032">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Alfred</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0011" role="Primary" />
+      <eventref hlink="_ew0012" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0033" change="1" id="I0033">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Clara</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0013" role="Primary" />
+      <eventref hlink="_ew0014" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0034" change="1" id="I0034">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Ernest</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0015" role="Primary" />
+      <eventref hlink="_ew0016" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0035" change="1" id="I0035">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Florence</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0017" role="Primary" />
+      <eventref hlink="_ew0018" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0036" change="1" id="I0036">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Harold</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0019" role="Primary" />
+      <eventref hlink="_ew0020" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0037" change="1" id="I0037">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Mabel</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0021" role="Primary" />
+      <eventref hlink="_ew0022" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0038" change="1" id="I0038">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Percy</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0023" role="Primary" />
+      <eventref hlink="_ew0024" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0039" change="1" id="I0039">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Agnes</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0025" role="Primary" />
+      <eventref hlink="_ew0026" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0040" change="1" id="I0040">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Cecil</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0027" role="Primary" />
+      <eventref hlink="_ew0028" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0041" change="1" id="I0041">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Winifred</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0029" role="Primary" />
+      <eventref hlink="_ew0030" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0042" change="1" id="I0042">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Stanley</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0031" role="Primary" />
+      <eventref hlink="_ew0032" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0043" change="1" id="I0043">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Doris</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0033" role="Primary" />
+      <eventref hlink="_ew0034" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0044" change="1" id="I0044">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Leonard</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0035" role="Primary" />
+      <eventref hlink="_ew0036" role="Primary" />
+      <childof hlink="_f0001" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0045" change="1" id="I0045">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Wilhelmina Alexandrina Constance</first>
+        <surname>Featherstonehaugh-Cholmondeley</surname>
+        <nick>Billie</nick>
+      </name>
+      <eventref hlink="_ew0037" role="Primary" />
+      <eventref hlink="_ew0038" role="Primary" />
+      <parentin hlink="_f0013" />
+    </person>
+    <person handle="_p0046" change="1" id="I0046">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Reginald</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0039" role="Primary" />
+      <eventref hlink="_ew0040" role="Primary" />
+      <childof hlink="_f0013" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0047" change="1" id="I0047">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Constance</first>
+        <surname>Ashford</surname>
+      </name>
+      <eventref hlink="_ew0041" role="Primary" />
+      <eventref hlink="_ew0042" role="Primary" />
+      <childof hlink="_f0013" />
+      <tagref hlink="_t1" />
+    </person>
+    <person handle="_p0048" change="1" id="I0048">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Bartholomew</first>
+        <surname>Ashford-Featherstonehaugh</surname>
+      </name>
+      <eventref hlink="_ew0044" role="Primary" />
+      <eventref hlink="_ew0045" role="Primary" />
+      <childof hlink="_f0014" />
+      <tagref hlink="_t1" />
+    </person>
+  </people>
+  <families>
+    <family handle="_f0001" change="1" id="F0001">
+      <rel type="Married" />
+      <father hlink="_p0008" />
+      <mother hlink="_p0009" />
+      <childref hlink="_p0032" />
+      <childref hlink="_p0033" />
+      <childref hlink="_p0034" />
+      <childref hlink="_p0035" />
+      <childref hlink="_p0036" />
+      <childref hlink="_p0037" />
+      <childref hlink="_p0038" />
+      <childref hlink="_p0039" />
+      <childref hlink="_p0040" />
+      <childref hlink="_p0041" />
+      <childref hlink="_p0042" />
+      <childref hlink="_p0001" />
+      <childref hlink="_p0043" />
+      <childref hlink="_p0013" />
+      <childref hlink="_p0044" />
+      <childref hlink="_p0014" />
+    </family>
+    <family handle="_f0002" change="1" id="F0002">
+      <rel type="Married" />
+      <father hlink="_p0010" />
+      <mother hlink="_p0011" />
+      <childref hlink="_p0002" />
+    </family>
+    <family handle="_f0003" change="1" id="F0003">
+      <rel type="Married" />
+      <father hlink="_p0012" />
+      <childref hlink="_p0003" />
+      <childref hlink="_p0027" />
+    </family>
+    <family handle="_f0004" change="1" id="F0004">
+      <rel type="Married" />
+      <father hlink="_p0031" />
+      <childref hlink="_p0026" />
+    </family>
+    <family handle="_f0005" change="1" id="F0005">
+      <rel type="Married" />
+      <father hlink="_p0026" />
+      <childref hlink="_p0004" />
+      <childref hlink="_p0025" />
+    </family>
+    <family handle="_f0006" change="1" id="F0006">
+      <rel type="Married" />
+      <father hlink="_p0001" />
+      <mother hlink="_p0002" />
+      <eventref hlink="_ew0008" role="Family" />
+      <childref hlink="_p0006" />
+      <childref hlink="_p0029" />
+      <noteref hlink="_nw0006" />
+      <citationref hlink="_cw0002" />
+    </family>
+    <family handle="_f0007" change="1" id="F0007">
+      <rel type="Married" />
+      <father hlink="_p0003" />
+      <mother hlink="_p0004" />
+      <childref hlink="_p0007" />
+      <childref hlink="_p0020" mrel="Adopted" frel="Adopted" />
+      <childref hlink="_p0024" mrel="Foster" frel="Foster" />
+    </family>
+    <family handle="_f0008" change="1" id="F0008">
+      <rel type="Married" />
+      <father hlink="_p0006" />
+      <mother hlink="_p0007" />
+      <eventref hlink="_ew0010" role="Family" />
+      <childref hlink="_p0005" />
+    </family>
+    <family handle="_f0009" change="1" id="F0009">
+      <rel type="Married" />
+      <father hlink="_p0006" />
+      <mother hlink="_p0021" />
+      <childref hlink="_p0022" frel="Stepchild" />
+      <childref hlink="_p0023" />
+    </family>
+    <family handle="_f0010" change="1" id="F0010">
+      <rel type="Married" />
+      <father hlink="_p0015" />
+      <mother hlink="_p0014" />
+      <childref hlink="_p0016" />
+    </family>
+    <family handle="_f0011" change="1" id="F0011">
+      <rel type="Married" />
+      <father hlink="_p0013" />
+      <mother hlink="_p0017" />
+      <childref hlink="_p0018" />
+      <childref hlink="_p0030" mrel="Sponsored" frel="Sponsored" />
+    </family>
+    <family handle="_f0012" change="1" id="F0012">
+      <rel type="Married" />
+      <father hlink="_p0016" />
+      <mother hlink="_p0018" />
+      <childref hlink="_p0019" />
+    </family>
+    <family handle="_f0013" change="1" id="F0013">
+      <rel type="Married" />
+      <father hlink="_p0008" />
+      <mother hlink="_p0045" />
+      <eventref hlink="_ew0043" role="Family" />
+      <childref hlink="_p0046" />
+      <childref hlink="_p0047" />
+    </family>
+    <family handle="_f0014" change="1" id="F0014">
+      <rel type="Unknown" />
+      <father hlink="_p0008" />
+      <childref hlink="_p0048" />
+    </family>
+  </families>
+  <citations>
+    <citation handle="_cw0001" change="1" id="C0501">
+      <dateval val="1901-03-20" />
+      <page>Entry 114</page>
+      <confidence>2</confidence>
+      <objref hlink="_ow0007" />
+      <sourceref hlink="_sw0001" />
+    </citation>
+    <citation handle="_cw0002" change="1" id="C0502">
+      <dateval val="1927-04-14" />
+      <page>Page 3</page>
+      <confidence>2</confidence>
+      <noteref hlink="_nw0001" />
+      <sourceref hlink="_sw0002" />
+    </citation>
+    <citation handle="_cw0003" change="1" id="C0503">
+      <dateval val="1943" />
+      <page>Mill Street</page>
+      <confidence>2</confidence>
+      <objref hlink="_ow0009" />
+      <sourceref hlink="_sw0004" />
+    </citation>
+    <citation handle="_cw0004" change="1" id="C0504">
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0003" />
+    </citation>
+    <citation handle="_cw0005" change="1" id="C0505">
+      <page>Hidden letter reference</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0005" />
+    </citation>
+    <citation handle="_cw0006" change="1" id="C0506">
+      <page>Living Only Page</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0006" />
+    </citation>
+    <citation handle="_cw0007" change="1" id="C0507">
+      <dateval val="1889-10-05" />
+      <page>Page 1</page>
+      <confidence>2</confidence>
+      <sourceref hlink="_sw0002" />
+    </citation>
+  </citations>
+  <sources>
+    <source handle="_sw0001" change="1" id="S0501">
+      <stitle>Wattle Creek birth register</stitle>
+      <sauthor>Wattle Creek Registry Office</sauthor>
+    </source>
+    <source handle="_sw0002" change="1" id="S0502">
+      <stitle>The Wattle Creek Courier</stitle>
+      <spubinfo>Weekly newspaper, 1888 to 1954</spubinfo>
+      <noteref hlink="_nw0009" />
+    </source>
+    <source handle="_sw0003" change="1" id="S0503">
+      <stitle>Will of Arthur Ashford</stitle>
+      <sauthor>Arthur Ashford</sauthor>
+      <objref hlink="_ow0008" />
+    </source>
+    <source handle="_sw0004" change="1" id="S0504">
+      <stitle>Household lists, Wattle Creek</stitle>
+    </source>
+    <source handle="_sw0005" change="1" id="S0505" priv="1">
+      <stitle>Confidential family letters</stitle>
+    </source>
+    <source handle="_sw0006" change="1" id="S0506">
+      <stitle>Living Only Source</stitle>
+    </source>
+  </sources>
+  <places>
+    <placeobj handle="_pw0001" change="1" id="P0501" type="Place">
+      <ptitle>New South Wales, Australia</ptitle>
+      <pname value="New South Wales, Australia" />
+    </placeobj>
+    <placeobj handle="_pw0002" change="1" id="P0502" type="Place">
+      <ptitle>Wattle Creek</ptitle>
+      <pname value="Wattle Creek" />
+      <placeref hlink="_pw0001" />
+    </placeobj>
+    <placeobj handle="_pw0003" change="1" id="P0503" type="Place">
+      <ptitle>St Aidan's Church</ptitle>
+      <pname value="St Aidan's Church" />
+      <placeref hlink="_pw0002" />
+      <objref hlink="_ow0011" />
+      <noteref hlink="_nw0008" />
+      <citationref hlink="_cw0007" />
+    </placeobj>
+    <placeobj handle="_pw0004" change="1" id="P0504" type="Place">
+      <ptitle>Port Larkin</ptitle>
+      <pname value="Port Larkin" />
+      <placeref hlink="_pw0001" />
+    </placeobj>
+    <placeobj handle="_pw0005" change="1" id="P0505" type="Place">
+      <ptitle>Long Paddock</ptitle>
+      <pname value="Long Paddock" />
+      <placeref hlink="_pw0002" />
+    </placeobj>
+    <placeobj handle="_pw0006" change="1" id="P0506" type="Place" priv="1">
+      <ptitle>Secret Hideaway</ptitle>
+      <pname value="Secret Hideaway" />
+    </placeobj>
+    <placeobj handle="_pw0007" change="1" id="P0507" type="Place">
+      <ptitle>Little Marlow, England</ptitle>
+      <pname value="Little Marlow, England" />
+    </placeobj>
+    <placeobj handle="_pw0008" change="1" id="P0508" type="Place">
+      <ptitle>Living Only Town</ptitle>
+      <pname value="Living Only Town" />
+      <placeref hlink="_pw0001" />
+    </placeobj>
+  </places>
+  <objects>
+    <object handle="_ow0001" change="1" id="O0501">
+      <file src="/Users/invented/Photos/arthur.jpg" mime="image/jpeg" description="Arthur Ashford outside his workshop, about 1935" />
+    </object>
+    <object handle="_ow0002" change="1" id="O0502">
+      <file src="/Users/invented/Photos/workshop.jpg" mime="image/jpeg" description="The workshop on Mill Street. The sign was painted by his brother Samuel." />
+    </object>
+    <object handle="_ow0003" change="1" id="O0503">
+      <file src="/Users/invented/Photos/wedding.jpg" mime="image/jpeg" description="Arthur and Beatrice on their wedding day" />
+    </object>
+    <object handle="_ow0004" change="1" id="O0504">
+      <file src="/Users/invented/Photos/picnic.jpg" mime="image/jpeg" description="Family picnic with everyone" />
+    </object>
+    <object handle="_ow0005" change="1" id="O0505">
+      <file src="/Users/invented/Photos/beatrice.jpg" mime="image/jpeg" description="Beatrice Birch" />
+    </object>
+    <object handle="_ow0006" change="1" id="O0506">
+      <file src="/Users/invented/Photos/william.jpg" mime="image/jpeg" description="william" />
+    </object>
+    <object handle="_ow0007" change="1" id="O0507">
+      <file src="/Users/invented/Photos/birth-entry.png" mime="image/png" description="Birth register entry" />
+    </object>
+    <object handle="_ow0008" change="1" id="O0508">
+      <file src="/Users/invented/Photos/will.png" mime="image/png" description="Page 1 of the will" />
+    </object>
+    <object handle="_ow0009" change="1" id="O0509">
+      <file src="/Users/invented/Photos/household.png" mime="image/png" description="Household list, 1943" />
+    </object>
+    <object handle="_ow0010" change="1" id="O0510">
+      <file src="/Users/invented/Photos/emma.jpg" mime="image/jpeg" description="Emma at school" />
+    </object>
+    <object handle="_ow0011" change="1" id="O0511">
+      <file src="/Users/invented/Photos/chapel.jpg" mime="image/jpeg" description="St Aidan's Church, drawn from memory" />
+    </object>
+  </objects>
+  <notes>
+    <note handle="_nw0001" change="1" id="N0501" type="Person Note">
+      <text>The report says the bride wore her mother’s lace and that rain held off until the speeches.</text>
+    </note>
+    <note handle="_nw0002" change="1" id="N0502" type="Person Note">
+      <text>He made most of the pews still in use at St Aidan’s.</text>
+    </note>
+    <note handle="_nw0003" change="1" id="N0503" type="Person Note">
+      <text>Arthur was born at Long Paddock, the farm his father had cleared twenty years before. He was never much interested in sheep. At thirteen he left school to learn furniture making in Wattle Creek, walking the seven miles home on Saturdays.
+
+He opened his own workshop on Mill Street in 1919. People remembered him as quiet and exact: he would plane a drawer until it closed on its own breath of air.
+
+He taught all of his nieces and nephews to use a chisel, and kept a jar of boiled sweets behind the glue pots for anyone who swept the floor.</text>
+    </note>
+    <note handle="_nw0004" change="1" id="N0504" type="Person Note">
+      <text>Frank Ashford remembers the workshop closing. Living memory detail.</text>
+    </note>
+    <note handle="_nw0005" change="1" id="N0505" type="Person Note" priv="1">
+      <text>Private note text about Arthur.</text>
+    </note>
+    <note handle="_nw0006" change="1" id="N0506" type="Person Note">
+      <text>They met at a church dance, where Beatrice was playing the piano.</text>
+    </note>
+    <note handle="_nw0007" change="1" id="N0507" type="Person Note">
+      <text>Living note about him.</text>
+    </note>
+    <note handle="_nw0008" change="1" id="N0508" type="Person Note">
+      <text>The church was built by the families who farmed along the creek. The bell came from a ship.</text>
+    </note>
+    <note handle="_nw0009" change="1" id="N0509" type="Person Note">
+      <text>Bound copies are held at the Port Larkin library. Many 1890s issues are missing.</text>
+    </note>
+  </notes>
+</database>

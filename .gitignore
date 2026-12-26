@@ -64,6 +64,7 @@ settings.json
 *.gramps.gz
 *.gpkg
 !/samples/invented-family.gramps
+!/samples/website-family.gramps
 
 # Generated site
 /site/

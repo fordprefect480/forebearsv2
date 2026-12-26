@@ -1,0 +1,181 @@
+using Forebears.Generator.Model;
+
+namespace Forebears.Generator.Publishing;
+
+/// <summary>
+/// Checks text, notes, photos and sources against the privacy rules, whichever page they are for.
+/// It lists everything it holds back.
+/// </summary>
+internal sealed class AttachmentPublisher(
+    FamilyTree tree,
+    IReadOnlySet<Person> livingPeople,
+    IReadOnlyCollection<Person> hiddenPeople,
+    MediaFolder? mediaFolder)
+{
+    private readonly IReadOnlyDictionary<string, string> hiddenAttachments = HiddenAttachmentFinder.Find(tree, livingPeople);
+    private readonly HiddenNameDetector hiddenNames = new(hiddenPeople);
+    private readonly Dictionary<string, PublishedImage?> imagesByHandle = [];
+    private readonly List<(Source Source, PublishedDocument Document, string? CitationId, PublishedCitation? Citation, PageLink Page)> sourceUses = [];
+
+    public List<ImageToCopy> ImagesToCopy { get; } = [];
+
+    public List<WithheldItem> Withheld { get; } = [];
+
+    public List<string> PublishNotes(IEnumerable<Note> notes)
+    {
+        var texts = new List<string>();
+        foreach (var note in notes.DistinctBy(note => note.Handle).Where(note => !note.IsPrivate))
+        {
+            if (hiddenAttachments.TryGetValue(note.Handle, out var reason))
+            {
+                Withheld.Add(new WithheldItem(WithheldKind.Text, $"Note {note.GrampsId}", reason));
+            }
+            else if (PublishText(note.Text, $"Note {note.GrampsId}") is { } text)
+            {
+                texts.Add(text);
+            }
+        }
+
+        return texts;
+    }
+
+    /// <summary>Groups citations by source, and remembers which page used each source.</summary>
+    public List<PublishedDocument> PublishDocuments(IEnumerable<Citation> citations, PageLink page) => citations
+        .Where(citation => !citation.IsPrivate && !citation.Source.IsPrivate)
+        .DistinctBy(citation => citation.GrampsId)
+        .GroupBy(citation => citation.Source.GrampsId)
+        .Select(group =>
+        {
+            var source = group.First().Source;
+            var name = $"source {source.GrampsId}";
+            var title = PublishText(source.Title, $"The title of {name}");
+            if (title is null)
+            {
+                return null;
+            }
+
+            var citationDetails = group
+                .Select(citation => (citation.GrampsId, Details: new PublishedCitation(
+                    PublishText(TextFormat.CapitaliseFirst(citation.Date?.Text), $"The date of citation {citation.GrampsId}"),
+                    PublishText(citation.Page, $"The page of citation {citation.GrampsId}"),
+                    PublishNotes(citation.Attachments.Notes))))
+                .Where(citation => citation.Details.Date is not null || citation.Details.Page is not null || citation.Details.Notes.Count > 0)
+                .ToList();
+            var scans = PublishImages(group.SelectMany(citation => citation.Attachments.Media).Concat(source.Attachments.Media));
+            var document = new PublishedDocument(
+                new PageLink(PageName.ForSource(source.GrampsId), title),
+                PublishText(source.Author, $"The author of {name}"),
+                PublishText(source.PublicationDetails, $"The publication details of {name}"),
+                citationDetails.Select(citation => citation.Details).ToList(),
+                scans);
+            sourceUses.AddRange(citationDetails.Count == 0
+                ? [(source, document, null, null, page)]
+                : citationDetails.Select(citation => (source, document, (string?)citation.GrampsId, (PublishedCitation?)citation.Details, page)));
+            return document;
+        })
+        .OfType<PublishedDocument>()
+        .ToList();
+
+    /// <summary>Only sources used on a published page get a page. Call this after all other pages are made.</summary>
+    public List<PublishedSource> CreateSourcePages() => sourceUses
+        .GroupBy(use => use.Source.GrampsId)
+        .Select(group =>
+        {
+            var (source, document, _, _, _) = group.First();
+            return new PublishedSource(
+                source.GrampsId,
+                document.Source,
+                document.Author,
+                document.PublicationDetails,
+                group
+                    .GroupBy(use => use.CitationId)
+                    .Select(uses => new PublishedMention(uses.First().Citation, uses.Select(use => use.Page).Distinct().ToList()))
+                    .ToList(),
+                group.SelectMany(use => use.Document.Scans).Distinct().ToList(),
+                PublishNotes(source.Attachments.Notes));
+        })
+        .OrderBy(source => source.Page.Title, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    /// <summary>Returns the text, or null if it is missing or names a living or private person.</summary>
+    public string? PublishText(string? text, string description)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        if (hiddenNames.FindIn(text) is { } person)
+        {
+            Withheld.Add(new WithheldItem(WithheldKind.Text, description, DescribeMention(person)));
+            return null;
+        }
+
+        return text;
+    }
+
+    private string DescribeMention(Person person) => $"it names {person}, who is {(person.IsPrivate ? "private" : "treated as living")}";
+
+    public List<PublishedImage> PublishImages(IEnumerable<MediaItem> media) => media
+        .Select(PublishImage)
+        .OfType<PublishedImage>()
+        .Distinct()
+        .ToList();
+
+    private PublishedImage? PublishImage(MediaItem media)
+    {
+        if (!imagesByHandle.TryGetValue(media.Handle, out var image))
+        {
+            image = PrepareImage(media);
+            imagesByHandle[media.Handle] = image;
+        }
+
+        return image;
+    }
+
+    private PublishedImage? PrepareImage(MediaItem media)
+    {
+        if (mediaFolder is null || FindReasonToHide(media) is not null)
+        {
+            return null;
+        }
+
+        var path = mediaFolder.FindFile(media);
+        if (path is null)
+        {
+            Withheld.Add(new WithheldItem(WithheldKind.PhotoOrScan, DescribeMedia(media), "the file is not in the media folder"));
+            return null;
+        }
+
+        if (ImageCleaner.Clean(File.ReadAllBytes(path)) is not { } cleanImage)
+        {
+            Withheld.Add(new WithheldItem(WithheldKind.PhotoOrScan, DescribeMedia(media), "it is not a JPEG or PNG that could be cleaned of hidden details"));
+            return null;
+        }
+
+        var fileName = $"{PageName.MakeSafe(media.GrampsId)}.{cleanImage.Extension}";
+        ImagesToCopy.Add(new ImageToCopy(path, fileName));
+
+        // Gramps uses the file name when no description is given, which would make a poor caption.
+        var isFileName = media.Description == Path.GetFileNameWithoutExtension(path) || media.Description == Path.GetFileName(path);
+        return new PublishedImage(fileName, isFileName ? null : media.Description, cleanImage.Width, cleanImage.Height);
+    }
+
+    private string? FindReasonToHide(MediaItem media) =>
+        hiddenAttachments.TryGetValue(media.Handle, out var reason) ? reason
+        : hiddenNames.FindIn($"{media.Description} | {media.Path}") is { } person ? DescribeMention(person)
+        : null;
+
+    public void ListHiddenPhotos()
+    {
+        foreach (var media in tree.Media)
+        {
+            if (FindReasonToHide(media) is { } reason)
+            {
+                Withheld.Add(new WithheldItem(WithheldKind.PhotoOrScan, DescribeMedia(media), reason));
+            }
+        }
+    }
+
+    private static string DescribeMedia(MediaItem media) => $"{media.GrampsId} \"{media.Description ?? media.Path}\"";
+}

@@ -15,5 +15,14 @@ public sealed class Family
 
     public required IReadOnlyList<ParentLink> ParentLinks { get; init; }
 
+    public IReadOnlyList<Person> Children { get; init; } = [];
+
+    /// <summary>Children whose link to this family is marked private.</summary>
+    public IReadOnlySet<Person> PrivateChildren { get; init; } = new HashSet<Person>();
+
+    public string Handle { get; init; } = "";
+
+    public Attachments Attachments { get; init; } = Attachments.None;
+
     public IEnumerable<Person> Partners => new[] { Father, Mother }.OfType<Person>();
 }

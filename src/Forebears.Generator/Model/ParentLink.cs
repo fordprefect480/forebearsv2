@@ -10,6 +10,8 @@ public enum ParentRole
 /// <param name="Relationship">The relationship as Gramps names it, such as "Birth", "Stepchild" or a custom value.</param>
 public sealed record ParentLink(Person Child, Person Parent, ParentRole Role, string Relationship, string FamilyGrampsId)
 {
+    public bool IsPrivate { get; init; }
+
     public bool IsBirth => Relationship == "Birth";
 
     public bool PassesBranches => Relationship is "Birth" or "Adopted" or "Unknown";

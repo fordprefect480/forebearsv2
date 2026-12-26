@@ -1,0 +1,99 @@
+using Forebears.Generator.Model;
+
+namespace Forebears.Generator.Publishing;
+
+/// <summary>
+/// Makes a page for each place used by a published event, and for the larger places around it. A place known only
+/// from a hidden event never gets a page, because its name alone could give something away.
+/// </summary>
+internal sealed class PlacePublisher(AttachmentPublisher attachments)
+{
+    private readonly Dictionary<string, Place> publishedPlaces = [];
+    private readonly Dictionary<string, List<(LifeEvent Event, PublishedEvent Published, List<PersonLink> People)>> eventsByPlace = [];
+
+    /// <summary>Returns a link titled with the full place name, such as "Wattle Creek, New South Wales".</summary>
+    public PageLink? Publish(Place? place)
+    {
+        var path = FindVisiblePath(place);
+        if (path.Count == 0)
+        {
+            return null;
+        }
+
+        path.ForEach(visiblePlace => publishedPlaces.TryAdd(visiblePlace.GrampsId, visiblePlace));
+        return new PageLink(PageName.ForPlace(path[0].GrampsId), string.Join(", ", path.Select(visiblePlace => visiblePlace.Name)));
+    }
+
+    /// <summary>Lists an event on its place's page. A marriage arrives once for each partner, and is listed once.</summary>
+    public void AddEvent(LifeEvent lifeEvent, PublishedEvent published, PersonLink person)
+    {
+        if (published.Place is null || FindVisiblePath(lifeEvent.Place) is not [var place, ..])
+        {
+            return;
+        }
+
+        if (!eventsByPlace.TryGetValue(place.GrampsId, out var events))
+        {
+            eventsByPlace[place.GrampsId] = events = [];
+        }
+
+        var existing = events.FirstOrDefault(entry => entry.Event.GrampsId == lifeEvent.GrampsId);
+        if (existing.People is null)
+        {
+            events.Add((lifeEvent, published, [person]));
+        }
+        else if (!existing.People.Contains(person))
+        {
+            existing.People.Add(person);
+        }
+    }
+
+    public List<PublishedPlace> CreatePages()
+    {
+        var placesByEnclosingPlace = publishedPlaces.Values
+            .Where(place => FindVisiblePath(place).Count > 1)
+            .ToLookup(place => FindVisiblePath(place)[1].GrampsId);
+        return publishedPlaces.Values
+            .OrderBy(place => place.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(place => CreatePage(place, placesByEnclosingPlace[place.GrampsId]))
+            .ToList();
+    }
+
+    private PublishedPlace CreatePage(Place place, IEnumerable<Place> placesWithin)
+    {
+        var page = LinkByShortName(place);
+        var events = eventsByPlace.GetValueOrDefault(place.GrampsId) ?? [];
+        return new PublishedPlace(
+            place.GrampsId,
+            page,
+            place.Name,
+            FindVisiblePath(place).Skip(1).Select(LinkByShortName).ToList(),
+            placesWithin.OrderBy(inner => inner.Name, StringComparer.OrdinalIgnoreCase).Select(LinkByShortName).ToList(),
+            events
+                .OrderBy(entry => entry.Event.Date?.Earliest ?? entry.Event.Date?.Latest ?? DateOnly.MaxValue)
+                .Select(entry => new PublishedPlaceEvent(entry.Published.Title, entry.People, entry.Published.Date, entry.Published.Description))
+                .ToList(),
+            attachments.PublishImages(place.Attachments.Media),
+            attachments.PublishNotes(place.Attachments.Notes),
+            attachments.PublishDocuments(place.Attachments.Citations, page));
+    }
+
+    private static PageLink LinkByShortName(Place place) => new(PageName.ForPlace(place.GrampsId), place.Name);
+
+    /// <summary>The place and the larger places around it, stopping at the first that is private or names someone hidden.</summary>
+    private List<Place> FindVisiblePath(Place? place)
+    {
+        var path = new List<Place>();
+        for (var current = place; current is { IsPrivate: false }; current = current.EnclosedBy)
+        {
+            if (attachments.PublishText(current.Name, $"The name of place {current.GrampsId}") is null)
+            {
+                break;
+            }
+
+            path.Add(current);
+        }
+
+        return path;
+    }
+}

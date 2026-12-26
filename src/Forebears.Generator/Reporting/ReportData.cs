@@ -1,4 +1,5 @@
 using Forebears.Generator.Model;
+using Forebears.Generator.Publishing;
 using Forebears.Generator.Rules;
 using Forebears.Generator.Settings;
 
@@ -12,19 +13,22 @@ public sealed record ReportData(
     IReadOnlyDictionary<Person, BranchMembership> Memberships,
     IReadOnlyDictionary<Person, LivingStatus> LivingStatuses,
     TaggingGaps TaggingGaps,
+    PublishedSite Site,
     IReadOnlyList<string> Warnings)
 {
-    public static ReportData Create(FamilyTree tree, SiteSettings settings, DateOnly today)
+    public static ReportData Create(FamilyTree tree, SiteSettings settings, DateOnly today, MediaFolder? mediaFolder = null)
     {
         SettingsReader.CheckPeopleExist(settings, tree);
         var memberships = BranchAssigner.Assign(tree, settings);
+        var livingStatuses = LivingStatusEvaluator.Evaluate(tree, settings.AssumeLivingIfBornWithinYears, today);
         return new ReportData(
             tree,
             settings,
             today,
             memberships,
-            LivingStatusEvaluator.Evaluate(tree, settings.AssumeLivingIfBornWithinYears, today),
+            livingStatuses,
             TaggingGapFinder.Find(tree, settings, memberships),
+            PublishedSiteBuilder.Build(tree, settings, memberships, livingStatuses, mediaFolder),
             FindWarnings(tree, settings));
     }
 

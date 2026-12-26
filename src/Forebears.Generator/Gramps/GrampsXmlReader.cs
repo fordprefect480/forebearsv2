@@ -11,6 +11,11 @@ public sealed class GrampsXmlReader
     private readonly XElement root;
     private readonly XNamespace grampsNamespace;
     private readonly List<string> problems = [];
+    private readonly Dictionary<string, Note> notesByHandle = [];
+    private readonly Dictionary<string, MediaItem> mediaByHandle = [];
+    private readonly Dictionary<string, Source> sourcesByHandle = [];
+    private readonly Dictionary<string, Citation> citationsByHandle = [];
+    private readonly Dictionary<string, Place> placesByHandle = [];
 
     private GrampsXmlReader(XElement root)
     {
@@ -65,6 +70,8 @@ public sealed class GrampsXmlReader
     private FamilyTree ReadTree()
     {
         var tagNamesByHandle = Records("tags", "tag").ToDictionary(Handle, tag => (string?)tag.Attribute("name") ?? "");
+        ReadAttachableRecords();
+        ReadPlaces();
         var eventsByHandle = Records("events", "event").ToDictionary(Handle, ReadEvent);
         var peopleByHandle = Records("people", "person").ToDictionary(Handle, element => ReadPerson(element, tagNamesByHandle, eventsByHandle));
         var families = Records("families", "family").Select(element => ReadFamily(element, peopleByHandle, eventsByHandle)).ToList();
@@ -76,6 +83,8 @@ public sealed class GrampsXmlReader
             EventCount = eventsByHandle.Count,
             TagNames = tagNamesByHandle.Values.ToHashSet(),
             Problems = problems,
+            Media = mediaByHandle.Values.ToList(),
+            RecordsByHandle = ReadLinkedRecords(),
         };
     }
 
@@ -88,7 +97,132 @@ public sealed class GrampsXmlReader
             problems.Add($"{type} event {GrampsId(element)}: the date \"{date.Text}\" was not used because {date.Problem}.");
         }
 
-        return new LifeEvent(GrampsId(element), type, date, IsPrivate(element));
+        var owner = $"Event {GrampsId(element)}";
+        return new LifeEvent(GrampsId(element), type, date, IsPrivate(element))
+        {
+            Place = Child(element, "place") is { } reference ? Find(reference, placesByHandle, owner, "place") : null,
+            Description = TextOf(element, "description"),
+            Attachments = ReadAttachments(element, owner),
+        };
+    }
+
+    /// <summary>Reads notes, media, sources and citations, in the order they can refer to each other.</summary>
+    private void ReadAttachableRecords()
+    {
+        foreach (var element in Records("notes", "note"))
+        {
+            notesByHandle[Handle(element)] = new Note(Handle(element), GrampsId(element), TextOf(element, "text") ?? "", IsPrivate(element));
+        }
+
+        foreach (var element in Records("objects", "object"))
+        {
+            var file = Child(element, "file");
+            mediaByHandle[Handle(element)] = new MediaItem(
+                Handle(element),
+                GrampsId(element),
+                (string?)file?.Attribute("src") ?? "",
+                (string?)file?.Attribute("mime") ?? "",
+                TrimToNull((string?)file?.Attribute("description")));
+        }
+
+        foreach (var element in Records("sources", "source"))
+        {
+            sourcesByHandle[Handle(element)] = new Source(
+                GrampsId(element),
+                TextOf(element, "stitle"),
+                TextOf(element, "sauthor"),
+                TextOf(element, "spubinfo"),
+                IsPrivate(element),
+                ReadAttachments(element, $"Source {GrampsId(element)}"));
+        }
+
+        foreach (var element in Records("citations", "citation"))
+        {
+            var owner = $"Citation {GrampsId(element)}";
+            if (Child(element, "sourceref") is { } reference && Find(reference, sourcesByHandle, owner, "source") is { } source)
+            {
+                citationsByHandle[Handle(element)] = new Citation(
+                    GrampsId(element),
+                    source,
+                    TextOf(element, "page"),
+                    GrampsDateReader.ReadFrom(element),
+                    IsPrivate(element),
+                    ReadAttachments(element, owner));
+            }
+        }
+    }
+
+    private void ReadPlaces()
+    {
+        var elementsByHandle = Records("places", "placeobj").ToDictionary(Handle);
+        foreach (var handle in elementsByHandle.Keys)
+        {
+            ReadPlace(handle, []);
+        }
+
+        Place? ReadPlace(string handle, HashSet<string> placesInside)
+        {
+            if (placesByHandle.TryGetValue(handle, out var known))
+            {
+                return known;
+            }
+
+            // A place recorded as being inside itself is treated as having no larger place.
+            if (!elementsByHandle.TryGetValue(handle, out var element) || !placesInside.Add(handle))
+            {
+                return null;
+            }
+
+            var enclosingHandle = (string?)Child(element, "placeref")?.Attribute("hlink");
+            var name = (string?)Child(element, "pname")?.Attribute("value") ?? TextOf(element, "ptitle") ?? "Unnamed place";
+            var place = new Place(
+                GrampsId(element),
+                name.Trim(),
+                IsPrivate(element),
+                enclosingHandle is null ? null : ReadPlace(enclosingHandle, placesInside))
+            {
+                Attachments = ReadAttachments(element, $"Place {GrampsId(element)}"),
+            };
+            placesByHandle[handle] = place;
+            return place;
+        }
+    }
+
+    private Attachments ReadAttachments(XElement element, string owner) => new(
+        Children(element, "objref").Where(reference => !IsPrivate(reference))
+            .Select(reference => Find(reference, mediaByHandle, owner, "photo or file")).OfType<MediaItem>().ToList(),
+        Children(element, "noteref").Select(reference => Find(reference, notesByHandle, owner, "note")).OfType<Note>().ToList(),
+        Children(element, "citationref").Select(reference => Find(reference, citationsByHandle, owner, "citation")).OfType<Citation>().ToList());
+
+    private Dictionary<string, LinkedRecord> ReadLinkedRecords()
+    {
+        // These lead to other people, or to details shared by the whole tree, so they do not show who a photo is about.
+        string[] ignoredReferences = ["childof", "parentin", "personref", "tagref", "father", "mother", "place", "placeref", "reporef"];
+
+        return root.Elements().Elements().Where(element => element.Attribute("handle") is not null).ToDictionary(Handle, record =>
+        {
+            var links = record.Descendants()
+                .Where(element => element.Attribute("hlink") is not null && !ignoredReferences.Contains(element.Name.LocalName))
+                .Where(element => element.Name.LocalName != "childref")
+                .Select(element => new RecordLink(
+                    (string)element.Attribute("hlink")!,
+                    (string?)element.Ancestors(grampsNamespace + "childref").FirstOrDefault()?.Attribute("hlink"),
+                    element.Parent == record))
+                .ToList();
+            var kind = record.Name.LocalName switch
+            {
+                "person" => RecordKind.Person,
+                "family" => RecordKind.Family,
+                "event" => RecordKind.Event,
+                "placeobj" => RecordKind.Place,
+                "citation" => RecordKind.Citation,
+                "source" => RecordKind.Source,
+                "object" => RecordKind.Media,
+                "note" => RecordKind.Note,
+                _ => RecordKind.Other,
+            };
+            return new LinkedRecord(Handle(record), GrampsId(record), kind, IsPrivate(record), links);
+        });
     }
 
     private Person ReadPerson(XElement element, Dictionary<string, string> tagNamesByHandle, Dictionary<string, LifeEvent> eventsByHandle)
@@ -97,7 +231,13 @@ public sealed class GrampsXmlReader
         return new Person
         {
             GrampsId = GrampsId(element),
-            DisplayName = ReadDisplayName(element),
+            Handle = Handle(element),
+            DisplayName = ReadDisplayName(element, includePrivateNames: true) ?? "Unnamed person",
+            PublicName = Children(element, "name").Any()
+                ? ReadDisplayName(element, includePrivateNames: false)
+                : "Unnamed person",
+            NamesInText = ReadNamesInText(element),
+            Attachments = ReadAttachments(element, owner),
             Gender = Child(element, "gender")?.Value switch
             {
                 "F" => Gender.Female,
@@ -122,12 +262,20 @@ public sealed class GrampsXmlReader
         var father = FindParent("father");
         var mother = FindParent("mother");
         var parentLinks = new List<ParentLink>();
+        var children = new List<Person>();
+        var privateChildren = new HashSet<Person>();
 
         foreach (var reference in Children(element, "childref"))
         {
             if (Find(reference, peopleByHandle, owner, "child") is not { } child)
             {
                 continue;
+            }
+
+            children.Add(child);
+            if (IsPrivate(reference))
+            {
+                privateChildren.Add(child);
             }
 
             AddLink(child, father, ParentRole.Father, "frel", reference);
@@ -142,6 +290,10 @@ public sealed class GrampsXmlReader
             Mother = mother,
             Events = ReadEventReferences(element, eventsByHandle, owner, "Family", "Primary"),
             ParentLinks = parentLinks,
+            Children = children,
+            PrivateChildren = privateChildren,
+            Handle = Handle(element),
+            Attachments = ReadAttachments(element, owner),
         };
 
         Person? FindParent(string elementName) =>
@@ -153,7 +305,7 @@ public sealed class GrampsXmlReader
             {
                 // Gramps leaves the relationship out when it is "Birth".
                 var relationship = (string?)reference.Attribute(relationshipAttribute) ?? "Birth";
-                parentLinks.Add(new ParentLink(child, parent, role, relationship, familyId));
+                parentLinks.Add(new ParentLink(child, parent, role, relationship, familyId) { IsPrivate = IsPrivate(reference) });
             }
         }
     }
@@ -173,24 +325,44 @@ public sealed class GrampsXmlReader
         return events;
     }
 
-    private string ReadDisplayName(XElement person)
+    /// <summary>Returns the main name, or null if every name is private and those are not wanted.</summary>
+    private string? ReadDisplayName(XElement person, bool includePrivateNames)
     {
-        var names = Children(person, "name").ToList();
+        var names = Children(person, "name").Where(name => includePrivateNames || !IsPrivate(name)).ToList();
         var name = names.FirstOrDefault(candidate => (string?)candidate.Attribute("alt") != "1") ?? names.FirstOrDefault();
         if (name is null)
         {
-            return "Unnamed person";
+            return null;
         }
 
-        var surnames = Children(name, "surname").SelectMany(surname => new[]
-        {
-            (string?)surname.Attribute("prefix"),
-            surname.Value,
-            (string?)surname.Attribute("connector"),
-        });
-        var parts = surnames.Prepend(Child(name, "first")?.Value).Append(Child(name, "suffix")?.Value);
-        var fullName = string.Join(" ", parts.Where(part => !string.IsNullOrWhiteSpace(part)).Select(part => part!.Trim()));
+        var parts = new[] { TextOf(name, "first"), ReadSurname(name), TextOf(name, "suffix") };
+        var fullName = string.Join(" ", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
         return fullName.Length == 0 ? "Unnamed person" : fullName;
+    }
+
+    private string ReadSurname(XElement name) => string.Join(" ", Children(name, "surname")
+        .SelectMany(surname => new[] { (string?)surname.Attribute("prefix"), surname.Value, (string?)surname.Attribute("connector") })
+        .Where(part => !string.IsNullOrWhiteSpace(part))
+        .Select(part => part!.Trim()));
+
+    /// <summary>Combines each given name, everyday name and nickname with each surname, in both orders.</summary>
+    private List<string> ReadNamesInText(XElement person)
+    {
+        var names = Children(person, "name").ToList();
+        var givenNames = names
+            .SelectMany(name => new[] { TextOf(name, "first"), TextOf(name, "first")?.Split(' ')[0], TextOf(name, "call"), TextOf(name, "nick") })
+            .OfType<string>()
+            .Distinct()
+            .ToList();
+        var surnames = names
+            .SelectMany(name => Children(name, "surname").Select(surname => surname.Value.Trim()).Append(ReadSurname(name)))
+            .Where(surname => surname.Length > 0)
+            .Distinct()
+            .ToList();
+        return givenNames
+            .SelectMany(given => surnames.SelectMany(surname => new[] { $"{given} {surname}", $"{surname}, {given}", $"{surname} {given}" }))
+            .Distinct()
+            .ToList();
     }
 
     private TRecord? Find<TRecord>(XElement reference, Dictionary<string, TRecord> recordsByHandle, string owner, string kind)
@@ -211,6 +383,10 @@ public sealed class GrampsXmlReader
     private IEnumerable<XElement> Children(XElement element, string name) => element.Elements(grampsNamespace + name);
 
     private XElement? Child(XElement element, string name) => element.Element(grampsNamespace + name);
+
+    private string? TextOf(XElement element, string name) => TrimToNull(Child(element, name)?.Value);
+
+    private static string? TrimToNull(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private static string Handle(XElement element) =>
         (string?)element.Attribute("handle") ?? throw new UserFacingException($"A {element.Name.LocalName} in the export has no handle.");

@@ -53,13 +53,45 @@ public static partial class GrampsDateReader
         var earliest = AddYearsSafely(start.Value.First, -margin);
         var latest = AddYearsSafely(stop.Value.Last, margin);
 
-        return modifier switch
+        var isPeriod = element.Name.LocalName == "datespan";
+        var date = modifier switch
         {
-            null or "about" => new EventDate(text, earliest, latest),
+            null or "about" => new EventDate(text, earliest, latest)
+            {
+                Start = isPeriod ? new DayRange(earliest, AddYearsSafely(start.Value.Last, margin)) : new DayRange(earliest, latest),
+                End = isPeriod ? new DayRange(AddYearsSafely(stop.Value.First, -margin), latest) : null,
+                WrittenStart = new DayRange(start.Value.First, isPeriod ? start.Value.Last : stop.Value.Last),
+                WrittenEnd = isPeriod ? new DayRange(stop.Value.First, stop.Value.Last) : null,
+            },
             "before" or "to" => new EventDate(text, null, latest),
             "after" or "from" => new EventDate(text, earliest, null),
             _ => new EventDate(text, null, null, $"\"{modifier}\" dates are not supported"),
         };
+        return date.Problem is not null ? date : date with
+        {
+            Year = ReadYear((string)element.Attribute(isSingleDate ? "val" : "start")!),
+            DetailBesidesYear = DescribeBesidesYear(element, text),
+        };
+    }
+
+    private static int ReadYear(string value) => int.Parse(DatePattern().Match(value).Groups["year"].Value, CultureInfo.InvariantCulture);
+
+    /// <summary>Uses the full wording whenever leaving out the year could make the date look more certain than it is.</summary>
+    private static string? DescribeBesidesYear(XElement element, string text)
+    {
+        if (element.Attribute("quality") is not null || element.Attribute("type") is not null || element.Name.LocalName == "daterange")
+        {
+            return text;
+        }
+
+        if (element.Name.LocalName == "datespan")
+        {
+            var startsWithYearOnly = !((string)element.Attribute("start")!).Contains('-');
+            return startsWithYearOnly ? $"until {DescribeDay(element, "stop")}" : text;
+        }
+
+        var withoutYear = text[..Math.Max(0, text.LastIndexOf(' '))];
+        return withoutYear.Length == 0 ? null : withoutYear;
     }
 
     /// <summary>Returns the first and last modern-calendar days covered by a year, month or day.</summary>
@@ -108,12 +140,36 @@ public static partial class GrampsDateReader
 
     private static string Describe(XElement element)
     {
-        var value = element.Name.LocalName is "daterange" or "datespan"
-            ? $"{(string?)element.Attribute("start")} to {(string?)element.Attribute("stop")}"
-            : (string?)element.Attribute("val") ?? "";
-        var words = new[] { (string?)element.Attribute("quality"), (string?)element.Attribute("type"), value };
-        return string.Join(" ", words.Where(word => !string.IsNullOrEmpty(word)));
+        var calendar = (string?)element.Attribute("cformat");
+        var words = element.Name.LocalName switch
+        {
+            "daterange" => $"between {DescribeDay(element, "start")} and {DescribeDay(element, "stop")}",
+            "datespan" => $"from {DescribeDay(element, "start")} to {DescribeDay(element, "stop")}",
+            _ => string.Join(" ", new[] { (string?)element.Attribute("type"), DescribeDay(element, "val") }.Where(word => !string.IsNullOrEmpty(word))),
+        };
+        var quality = (string?)element.Attribute("quality");
+        return (quality is null ? "" : $"{quality} ") + words + (IsOtherCalendar(element) ? $" ({calendar} calendar)" : "");
     }
+
+    private static string DescribeDay(XElement element, string attributeName)
+    {
+        var value = (string?)element.Attribute(attributeName) ?? "";
+        var match = DatePattern().Match(value);
+        // Month names differ between calendars, so other calendars keep the recorded numbers.
+        if (!match.Success || IsOtherCalendar(element) || element.Name.LocalName == "datestr")
+        {
+            return value;
+        }
+
+        var month = ParseOptionalNumber(match.Groups["month"]);
+        var day = ParseOptionalNumber(match.Groups["day"]);
+        var year = match.Groups["year"].Value.TrimStart('0');
+        return month is < 1 or > 12
+            ? year
+            : $"{(day == 0 ? "" : $"{day} ")}{CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month)} {year}".Trim();
+    }
+
+    private static bool IsOtherCalendar(XElement element) => (string?)element.Attribute("cformat") is not (null or "Gregorian" or "Julian");
 
     [GeneratedRegex(@"^(?<year>\d{1,4})(-(?<month>\d{1,2})(-(?<day>\d{1,2}))?)?$", RegexOptions.CultureInvariant)]
     private static partial Regex DatePattern();

@@ -2,6 +2,9 @@ namespace Forebears.Generator.Settings;
 
 public sealed record SiteSettings
 {
+    /// <summary>The name shown in the header and browser tab.</summary>
+    public string SiteName { get; init; } = "Family tree";
+
     public required IReadOnlyList<BranchSettings> Branches { get; init; }
 
     public required string DefaultPersonGrampsId { get; init; }
