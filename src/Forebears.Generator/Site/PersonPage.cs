@@ -4,6 +4,9 @@ namespace Forebears.Generator.Site;
 
 public static class PersonPage
 {
+    /// <summary>States the general rule, not that this person is living, because anyone whose status is unsure is treated as living.</summary>
+    private static readonly Html PrivacyLabel = Html.Of($"""<p class="privacy-label">Details of living people are kept private</p>""");
+
     public static Html Render(PublishedPerson person, PublishedSite site) => PageParts.RenderPage(
         site,
         person.Link.Page,
@@ -21,7 +24,10 @@ public static class PersonPage
 
     private static Html RenderIntroduction(PublishedPerson person) => Html.Of($"""
         <div class="introduction">
-        {Html.IfAny(person.Link.Line, line => Html.Of($"""<p class="page-line">{PageLayout.LineLabel(line)}</p>"""))}
+        <div class="page-line">
+        {Html.IfAny(person.Link.Line, line => Html.Of($"<p>{PageLayout.LineLabel(line)}</p>"))}
+        {(person.IsTreatedAsLiving ? PrivacyLabel : Html.Empty)}
+        </div>
         <h1>{person.Link.Name}</h1>
         <div class="introduction-details">
         {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}

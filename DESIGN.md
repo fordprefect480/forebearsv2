@@ -302,6 +302,10 @@ In lists, the tab reaches 0.6rem to the left so that the name lines up with the 
 
 A small tab-shaped marker in the line's colour, followed by the line's name in ink. It appears above the name of a person or family at the top of their page, and in the header. Search results and surname lists show only its text, because the tab behind the name already has the colour.
 
+### Privacy label
+
+"Details of living people are kept private", in No-line Grey with a solid padlock. It sits beside the line label, above the name, or wraps below the line label on phones. It describes the record, not the person's life, so it stays apart from the page's content. It appears for everyone treated as living.
+
 ### Rows
 
 The ruled lines of the address book. Family rows have a regular-weight heading, such as "Parents", then links to relatives, with their dates and relationship below. Events on place pages have a bold date, then the names of the people in bold, with the event and its description below.
@@ -322,7 +326,7 @@ The Timeline section on person and family pages is a vertical line in the page's
 
 - **Years:** 1.9rem, or 2.5rem from 48rem. Events in a row that share a year show it once, beside the first. Screen readers still hear it for each event. The full date, with its year, goes beneath the event's title, so that nobody has to scroll back up to find the year. It is left out only when it would just repeat the year beside it. The wording keeps any doubt, such as "About 1870".
 - **Event titles:** the event type from Gramps, such as "Residence" or "Education". A shared event also names the partner, as in "Marriage to Beatrice Birch". A child's birth recorded on the parents' family names the child, as in "Birth of Clara Ashford", with the parent's own age beneath the year.
-- **Places:** a solid grey pin comes before each event's place, and long places wrap beside it. It is the only icon, apart from the arrow beside an event's sources. Event types have none, because their titles already say the same thing.
+- **Places:** a solid grey pin comes before each event's place, and long places wrap beside it. It is the only icon, apart from the arrow beside an event's sources and the padlock on the privacy label. Event types have none, because their titles already say the same thing.
 - **People at a shared event:** below the place, "With" and up to five people as soft tabs, oldest first, with anyone whose birth date is not published last. From 48rem, "With" has a column of its own; below that it stands above the names. For six or more, only four show, then a plain "+ 7 more" link. Five all show, because "+ 1 more" would take as much room as the name. It opens the rest at the end of the same list, using `<details>`, and then disappears, but stays while a keyboard is on it. The new names ignore clicks for half a second, so that a double-click does not open whoever lands under the pointer. The number counts only people who can be named. Print shows everyone. Family pages and events with a partner in their title have no such list. Place pages use the same list, without "With", for three or more people. One or two stay in a sentence, as in "Arthur Ashford and Beatrice Birch".
 - **Notes:** an event's note sits below its other details in a pale grey box (#f1f2f4, 0.6rem corners), so that it is not mistaken for the description. The box has no label or coloured stripe, which would add words or compete with the bars. The Notes section stays as plain text.
 - **Sources:** the last line of an event says how many sources back it up, such as "2 sources", in the softer grey (#666e7c) with a pale underline and a small arrow. It opens in place, using the browser's own `<details>`, so it needs no JavaScript. It counts sources, not citations, so two pages of one newspaper are one source. An event with none has no line, and place pages leave it out.

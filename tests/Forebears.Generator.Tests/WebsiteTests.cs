@@ -86,6 +86,16 @@ public sealed class WebsiteTests : IDisposable
     }
 
     [Fact]
+    public void Only_living_peoples_pages_say_that_details_are_left_out_for_privacy()
+    {
+        var livingPeople = data.LivingStatuses.Where(entry => entry.Value.IsLiving).Select(entry => entry.Key.GrampsId).ToHashSet();
+
+        Assert.All(data.Site.People, person => Assert.Equal(
+            livingPeople.Contains(person.Link.GrampsId),
+            ReadPage(person.Link.GrampsId).Contains("class=\"privacy-label\"")));
+    }
+
+    [Fact]
     public void Only_allowed_photos_are_copied()
     {
         var files = Directory.EnumerateFiles(Path.Combine(outputPath, "media")).Select(path => Path.GetFileName(path)).ToList();

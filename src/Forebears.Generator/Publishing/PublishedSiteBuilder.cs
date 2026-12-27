@@ -121,7 +121,7 @@ public sealed class PublishedSiteBuilder
         };
         if (livingPeople.Contains(person))
         {
-            return familyOnly;
+            return familyOnly with { IsTreatedAsLiving = true };
         }
 
         var events = FindPublicEvents(person);

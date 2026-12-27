@@ -40,6 +40,9 @@ public sealed record PublishedPerson
     /// <summary>False if the person's name is private, so there is nothing to list or search for.</summary>
     public bool HasPublicName { get; init; }
 
+    /// <summary>True if the person is or may be living, so their page must say why it shows so little.</summary>
+    public bool IsTreatedAsLiving { get; init; }
+
     /// <summary>Nicknames and married names, for search. Empty for a living person.</summary>
     public IReadOnlyList<string> OtherNames { get; init; } = [];
 
