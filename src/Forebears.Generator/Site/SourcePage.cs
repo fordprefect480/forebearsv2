@@ -17,7 +17,7 @@ public static class SourcePage
             </div>
             """),
         [
-            new PageSection("scans", "Scans", "Scans", PageParts.RenderScans(source.Scans, source.Page.Title)),
+            new PageSection("scans", "Scans", "Scans", PageParts.RenderLargerScans(source.Scans, source.Page.Title)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(source.Notes)),
             new PageSection("mentions", "Who and what it mentions", "Mentions", Html.Each(source.Mentions, mention => RenderMention(mention, site))),
         ]);

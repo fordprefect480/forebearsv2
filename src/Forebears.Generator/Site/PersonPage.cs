@@ -13,8 +13,8 @@ public static class PersonPage
         [
             new PageSection("family", "Close family", "Family", RenderFamily(person, person.Link.Line)),
             new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(person.Events)),
-            new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Name)),
             new PageSection("notes", "Notes", "Notes", RenderNotes(person)),
+            new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Page)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(person.Documents)),
         ],
         person.Link.Branches);

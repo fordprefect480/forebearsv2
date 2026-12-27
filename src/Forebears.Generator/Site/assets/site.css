@@ -739,8 +739,9 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 
 .scans { margin-top: 1rem; }
 .photos { --largest-height: 24rem; }
-.scans { --largest-height: 17rem; }
-.event-sources .scans { --largest-height: 9rem; gap: 1rem 1.25rem; margin-top: 0.7rem; }
+.scans { --largest-height: 9rem; }
+.larger-scans { --largest-height: 17rem; }
+.event-sources .scans { gap: 1rem 1.25rem; margin-top: 0.7rem; }
 
 /* The width is worked out from the image's shape, so the space is right before the image loads. */
 figure {
@@ -756,10 +757,39 @@ figure a:hover img { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; 
 .scans img { border: 2px solid var(--rule); }
 figcaption { margin-top: 0.5rem; line-height: 1.4; }
 
+/*
+ * Many photos. Growing each one by its shape gives every photo in a row the same height, without cropping any. The
+ * empty box at the end takes up the space left in the last row, so that its photos do not grow to fill it.
+ */
+.photo-rows { --row-height: 6.5rem; gap: 0.75rem; align-items: flex-start; }
+.photo-rows::after { content: ""; flex: 1000 1 0; }
+.photo-rows figure { flex: var(--shape) 1 calc(var(--row-height) * var(--shape)); width: auto; min-width: 0; scroll-margin-top: 1.5rem; }
+.photo-rows figure a:has(img) { width: 100%; }
+.photo-rows img { border-radius: 0.4rem; }
+.photos figure:target img { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; }
+
+/* The rest join the same rows. An empty line, then the button, come after all of them. */
+.all-photos, .all-photos[open]::details-content { display: contents; }
+.photo-rows::before { content: ""; order: 1; flex: 0 0 100%; margin-top: -0.75rem; }
+.all-photos summary { order: 2; width: fit-content; cursor: pointer; list-style: none; }
+.all-photos summary::-webkit-details-marker { display: none; }
+.all-photos .when-open, .all-photos[open] .when-closed { display: none; }
+.all-photos[open] .when-open { display: inline; }
+
+/* Older browsers cannot join the rows, so the rest follow below the button. */
+@supports not selector(::details-content) {
+  .all-photos { display: block; order: 2; flex: 0 0 100%; }
+  .all-photos figure { display: inline-block; width: calc(var(--row-height) * var(--shape)); margin: 0.75rem 0.75rem 0 0; vertical-align: top; }
+}
+
 /* A photo or scan on its own page. Scans stay wide enough to read, and scroll sideways on phones. */
 .introduction-plain .image-title { font-size: clamp(1.75rem, 1.6rem + 0.7vw, 2.125rem); line-height: 1.2; }
 .large-photo, .large-scan { margin-top: 1.5rem; }
-.large-photo img { border-radius: 0.6rem; }
+.large-photo img { width: min(100%, var(--full-width), var(--largest-height, 100rem) * var(--shape)); border-radius: 0.6rem; }
+.photo-steps:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.75rem; align-items: center; margin-top: 1.25rem; }
+.photo-steps p { grid-column: 1 / -1; }
+.photo-steps .button { text-align: center; }
+.photo-steps .unavailable { background: var(--note); color: #666e7c; }
 .large-scan { overflow-x: auto; border: 2px solid var(--rule); }
 .large-scan img { width: auto; min-width: min(50rem, 250%); max-width: none; }
 
@@ -792,6 +822,12 @@ button.button { border: 0; cursor: pointer; }
 
 @media (min-width: 48rem) {
   .large-scan img { width: 100%; min-width: 0; }
+  .photo-rows { --row-height: 9.5rem; gap: 1rem; }
+  .photo-rows::before { margin-top: -1rem; }
+  /* Fits on the screen below the title and buttons, so that nobody has to scroll at every step. */
+  .large-photo { --largest-height: max(22rem, 100vh - 21rem); }
+  .photo-steps:not([hidden]) { grid-template-columns: 10rem 10rem minmax(0, 1fr); }
+  .photo-steps p { grid-area: 1 / 3; margin-left: 0.5rem; }
   .row { display: grid; grid-template-columns: var(--heading-column) minmax(0, 1fr); column-gap: 1.5rem; }
   .relatives { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); column-gap: 1.5rem; }
   .row-heading { padding-top: 0.8rem; }
@@ -910,7 +946,7 @@ button.button { border: 0; cursor: pointer; }
 
 @media print {
   body { background: none; font-size: 12pt; }
-  .tabs, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .starting-person-link, .outside-note, .skip-link, .correction { display: none; }
+  .tabs, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .starting-person-link, .outside-note, .skip-link, .correction, .all-photos summary, .photo-steps:not([hidden]) { display: none; }
   /* The Evidence section prints every source, so only lists that the reader opened are printed here. */
   .event-sources:not([open]) { display: none; }
   .event-sources ul { font-size: 11pt; }

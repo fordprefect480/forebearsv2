@@ -112,7 +112,7 @@ public class TimelineTests
     [Fact]
     public void A_photo_is_one_link_that_says_what_it_opens()
     {
-        var html = PageParts.RenderPhotos([new PublishedImage("O1.jpg", "The workshop", 800, 600), new PublishedImage("O2.jpg", null, 800, 600)], "Arthur Ashford").ToString();
+        var html = PageParts.RenderPhotos([new PublishedImage("O1.jpg", "The workshop", 800, 600), new PublishedImage("O2.jpg", null, 800, 600)], new PageLink("people/I1.html", "Arthur Ashford")).ToString();
 
         Assert.Equal(2, html.Split("<a ").Length - 1);
         Assert.Contains("alt=\"See larger photo: The workshop\"", html);

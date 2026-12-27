@@ -12,6 +12,8 @@ public static class PageParts
     /// <summary>The way from any page except the home page to the top of the site.</summary>
     public const string PathToRoot = "../";
 
+    private const int MostLargePhotos = 12;
+
     /// <summary>
     /// Puts sections on the page, leaving out any that are empty. The first comes straight after the introduction,
     /// before the tabs, so that phones show it without a tap.
@@ -59,12 +61,15 @@ public static class PageParts
     public static Html RenderLink(PageLink page, string pathToRoot) => Html.Of($"""<a href="{pathToRoot}{page.Path}">{page.Title}</a>""");
 
     /// <summary>People stand out from other links by a soft tab in the colour of their line.</summary>
-    public static Html RenderPersonLink(PersonLink person, string pathToRoot = PathToRoot) =>
-        Html.Of($"""<a class="person {PageLayout.LineClass(person.Line)}" href="{pathToRoot}{person.Page.Path}">{person.Name}</a>""");
+    public static Html RenderPersonLink(PersonLink person, string pathToRoot = PathToRoot, string partOfPage = "") =>
+        Html.Of($"""<a class="person {PageLayout.LineClass(person.Line)}" href="{pathToRoot}{person.Page.Path}{partOfPage}">{person.Name}</a>""");
 
     /// <summary>For lists that mix people with families and places.</summary>
-    public static Html RenderLink(PageLink page, PublishedSite site) =>
-        site.People.FirstOrDefault(person => person.Link.Page.Path == page.Path) is { } person ? RenderPersonLink(person.Link) : RenderLink(page);
+    /// <param name="partOfPage">The part of the page to go to, such as "#photos", or nothing for the top.</param>
+    public static Html RenderLink(PageLink page, PublishedSite site, string partOfPage = "") =>
+        site.People.FirstOrDefault(person => person.Link.Page.Path == page.Path) is { } person
+            ? RenderPersonLink(person.Link, partOfPage: partOfPage)
+            : RenderLink(page with { Path = page.Path + partOfPage });
 
     public static Html RenderLinks(IEnumerable<PageLink> pages) => Html.Join(pages.Select(RenderLink), ", ");
 
@@ -246,24 +251,56 @@ public static class PageParts
             </details>
             """);
 
-    public static Html RenderPhotos(IReadOnlyList<PublishedImage> photos, string pageTitle) => photos.Count == 0
-        ? Html.Empty
-        : Html.Of($"""
-            <div class="photos">
-            {Html.Each(photos, photo => RenderFigure(photo, "photo", $"Photo from the page of {pageTitle}"))}
+    /// <summary>
+    /// A few photos are shown large, with their captions. More than that become rows of small photos, and their
+    /// captions are left to each photo's own page.
+    /// </summary>
+    public static Html RenderPhotos(IReadOnlyList<PublishedImage> photos, PageLink page)
+    {
+        if (photos.Count == 0)
+        {
+            return Html.Empty;
+        }
+
+        if (photos.Count <= MostLargePhotos)
+        {
+            return Html.Of($"""
+                <div class="photos">
+                {Html.Each(photos, photo => RenderFigure(photo, SmallImagePath(photo), $"See larger photo: {photo.Caption ?? $"Photo from the page of {page.Title}"}", photo.Caption, album: page))}
+                </div>
+                """);
+        }
+
+        var smallPhotos = photos
+            .Select((photo, index) => RenderFigure(photo, ThumbnailPath(photo), $"See larger photo: {photo.Caption ?? $"Photo {index + 1} of {photos.Count} from the page of {page.Title}"}", caption: null, album: page))
+            .ToList();
+        return Html.Of($"""
+            <div class="photos photo-rows">
+            {Html.Join(smallPhotos.Take(MostLargePhotos))}
+            <details class="all-photos">
+            <summary class="button"><span class="when-closed">Show all {photos.Count} photos</span><span class="when-open">Show fewer photos</span></summary>
+            {Html.Join(smallPhotos.Skip(MostLargePhotos))}
+            </details>
             </div>
             """);
+    }
 
     /// <summary>Photos chosen from other pages, each with its title so that it makes sense on its own.</summary>
     public static Html RenderPhotoSelection(IEnumerable<PublishedImagePage> photos, string pathToRoot) => Html.Of($"""
         <div class="photos">
-        {Html.Each(photos, photo => RenderFigure(photo.Image with { Caption = photo.Title }, "photo", photo.Title, pathToRoot))}
+        {Html.Each(photos, photo => RenderFigure(photo.Image, SmallImagePath(photo.Image, pathToRoot), $"See larger photo: {photo.Title}", photo.Title, pathToRoot))}
         </div>
         """);
 
-    public static Html RenderScans(IReadOnlyList<PublishedImage> scans, string sourceTitle) => scans.Count == 0
+    /// <summary>Scans at a size to recognise them by, beside the text of their source.</summary>
+    public static Html RenderScans(IReadOnlyList<PublishedImage> scans, string sourceTitle) => RenderScans(scans, sourceTitle, "scans", scan => ThumbnailPath(scan));
+
+    /// <summary>For the source's own page, where the scans come first.</summary>
+    public static Html RenderLargerScans(IReadOnlyList<PublishedImage> scans, string sourceTitle) => RenderScans(scans, sourceTitle, "scans larger-scans", scan => SmallImagePath(scan));
+
+    private static Html RenderScans(IReadOnlyList<PublishedImage> scans, string sourceTitle, string className, Func<PublishedImage, string> getPath) => scans.Count == 0
         ? Html.Empty
-        : Html.Of($"""<div class="scans">{Html.Each(scans, scan => RenderFigure(scan, "scan", $"Scan from {sourceTitle}"))}</div>""");
+        : Html.Of($"""<div class="{className}">{Html.Each(scans, scan => RenderFigure(scan, getPath(scan), $"See larger scan: {scan.Caption ?? $"Scan from {sourceTitle}"}", scan.Caption))}</div>""");
 
     public static Html RenderNotes(IReadOnlyList<string> notes) => Html.Each(notes, text => Html.Of($"""<div class="note">{text}</div>"""));
 
@@ -290,6 +327,11 @@ public static class PageParts
     public static string FullImagePath(PublishedImage image) => $"{PathToRoot}media/{image.FileName}";
 
     public static string SmallImagePath(PublishedImage image, string pathToRoot = PathToRoot) => $"{pathToRoot}media/{image.SmallFileName}";
+
+    private static string ThumbnailPath(PublishedImage image) => $"{PathToRoot}media/{image.ThumbnailFileName}";
+
+    /// <summary>The page for an image, which then steps through the photos of the page the reader came from.</summary>
+    public static string ImagePagePath(PublishedImage image, PageLink album) => $"{PathToRoot}{image.PagePath}?from={album.Path}";
 
     private static Html RenderSection(PageSection section) => Html.Of($"""
         <section id="{section.Id}">
@@ -323,15 +365,16 @@ public static class PageParts
     }
 
     /// <summary>The image's shape is given to the styles, so the page keeps space for it before it loads.</summary>
-    private static Html RenderFigure(PublishedImage image, string kind, string descriptionWithoutCaption, string pathToRoot = PathToRoot) => Html.Of($"""
-        <figure style="{DescribeShape(image)}">
-        <a href="{pathToRoot}{image.PagePath}"><img src="{SmallImagePath(image, pathToRoot)}" width="{image.Width}" height="{image.Height}" loading="lazy" alt="See larger {kind}: {image.Caption ?? descriptionWithoutCaption}"></a>
-        {Html.IfAny(image.Caption, caption => Html.Of($"<figcaption>{caption}</figcaption>"))}
+    /// <param name="album">The page whose Photos section this is in, or null for any other image.</param>
+    private static Html RenderFigure(PublishedImage image, string filePath, string description, string? caption, string pathToRoot = PathToRoot, PageLink? album = null) => Html.Of($"""
+        <figure{(album is null ? Html.Empty : Html.Of($" id=\"{image.PhotoId}\""))} style="{DescribeShape(image)}">
+        <a href="{(album is null ? $"{pathToRoot}{image.PagePath}" : ImagePagePath(image, album))}"><img src="{filePath}" width="{image.Width}" height="{image.Height}" loading="lazy" alt="{description}"></a>
+        {Html.IfAny(caption, text => Html.Of($"<figcaption>{text}</figcaption>"))}
         </figure>
 
         """);
 
-    private static string DescribeShape(PublishedImage image) =>
+    public static string DescribeShape(PublishedImage image) =>
         string.Create(CultureInfo.InvariantCulture, $"--shape: {(double)image.Width / image.Height:0.####}; --full-width: {image.Width}px");
 
     private static string CreateCorrectionLink(string pageSubject, PublishedSite site)

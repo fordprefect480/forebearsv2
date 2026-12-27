@@ -187,18 +187,37 @@ public sealed record PublishedEvent(string Title, PersonLink? Partner, string? D
 /// <param name="FileName">The published file's name, which never includes the original name.</param>
 public sealed record PublishedImage(string FileName, string? Caption, int Width, int Height)
 {
-    public string PagePath => $"images/{Path.GetFileNameWithoutExtension(FileName)}.html";
+    private string Name => Path.GetFileNameWithoutExtension(FileName);
+
+    public string PagePath => $"images/{Name}.html";
+
+    /// <summary>The photo's address on a page that shows it, so that a link back returns to the same photo.</summary>
+    public string PhotoId => $"photo-{Name}";
 
     /// <summary>The file for ordinary pages: a smaller copy if the image is large, or the image itself.</summary>
-    public string SmallFileName => SmallImageMaker.IsNeeded(Width, Height)
-        ? $"{Path.GetFileNameWithoutExtension(FileName)}-small.jpg"
-        : FileName;
+    public string SmallFileName => SmallImageMaker.IsNeeded(Width, Height, SmallImageMaker.SmallSize) ? $"{Name}-small.jpg" : FileName;
+
+    /// <summary>The file for places that show many images at once.</summary>
+    public string ThumbnailFileName => SmallImageMaker.IsNeeded(Width, Height, SmallImageMaker.ThumbnailSize) ? $"{Name}-thumbnail.jpg" : FileName;
 }
 
 /// <param name="IsScan">Scans are shown larger than photos, so that their writing can be read.</param>
 /// <param name="UsedOn">Every page that shows the image, so readers can find their way back.</param>
 /// <param name="Branches">Null if only sources use the image, because sources belong to no branch.</param>
-public sealed record PublishedImagePage(PublishedImage Image, string Title, bool IsScan, IReadOnlyList<PageLink> UsedOn, BranchNumbers? Branches);
+/// <param name="Line">Null unless every person and family whose page shows the image has the same line.</param>
+/// <param name="Albums">The image's place among the photos of each page that has it in its Photos section.</param>
+public sealed record PublishedImagePage(
+    PublishedImage Image,
+    string Title,
+    bool IsScan,
+    IReadOnlyList<PageLink> UsedOn,
+    BranchNumbers? Branches,
+    FamilyLine? Line,
+    IReadOnlyList<AlbumPosition> Albums);
+
+/// <param name="Page">The page whose photos these are.</param>
+/// <param name="Number">The photo's position, from 1.</param>
+public sealed record AlbumPosition(PageLink Page, int Number, int Count, PublishedImage? Previous, PublishedImage? Next);
 
 public sealed record PublishedDocument(PageLink Source, string? Author, string? PublicationDetails, IReadOnlyList<PublishedCitation> Citations, IReadOnlyList<PublishedImage> Scans);
 

@@ -166,7 +166,7 @@ The person page came first. Family, place, source, photo and scan pages use the 
 - Index tabs with a square left side and a rounded right side
 - Ruled rows with a heading column on larger screens
 - One typeface, never smaller than 20px on screen, except for the sources under an event (18px)
-- Static HTML and CSS, with no animation. A little JavaScript remembers the reader's side of the family and runs the search
+- Static HTML and CSS, with no animation. A little JavaScript remembers the reader's side of the family, runs the search and helps readers step through photos
 
 ## Colors
 
@@ -237,7 +237,7 @@ Gabarito is rounded and friendly but clear at large sizes. It is self-hosted in 
 
 ## Layout
 
-The page is a single column that reads in one order: line, name, dates and photo; close family; life; photos; notes; evidence; then the correction button. Sections with nothing in them are left out, along with their tabs.
+The page is a single column that reads in one order: line, name, dates and photo; close family; life; notes; photos; evidence; then the correction button. Sections with nothing in them are left out, along with their tabs.
 
 - **Below 48rem:** the white page fills the screen's width. Rows stack, with the heading above its content. The portrait sits to the right of the dates and line, below the name. The "Jump to" tabs come after close family.
 - **From 48rem:** rows gain a 14rem heading column. Relatives flow into columns at least 16rem wide. The portrait grows and stands beside the name.
@@ -340,11 +340,15 @@ One photo, cropped to 7.5rem by 8.5rem, or 12.5rem by 14rem from 48rem. With no 
 
 ### Photos and scans
 
-Images keep their proportions, up to 24rem high for photos and 17rem for scans. Each is a link that opens the image on a page of its own, with its caption, if any, below. Hovering outlines it in the line colour. Large images use a smaller copy here and the full size on their own page. The page keeps space for each image before it loads, so nothing moves while reading. Screen readers hear each image as "See larger photo" or "See larger scan", followed by its caption or where it comes from.
+Images keep their proportions, up to 24rem high for photos. Scans are up to 9rem high beside the text of their source, and 17rem on the source's own page. Each is a link that opens the image on a page of its own, with its caption, if any, below. Hovering outlines it in the line colour. Large images use smaller copies here. The page keeps space for each image before it loads, so nothing moves while reading. Screen readers hear each image as "See larger photo" or "See larger scan", followed by its caption or where it comes from.
+
+**More than 12 photos** become rows of small ones, about 6.5rem high on phones and 9.5rem from 48rem. They grow to fill each row, so every photo in a row is equally high and none is cropped, because cropping could cut off a face. The last row keeps its size and may be short. The gaps are 0.75rem, or 1rem from 48rem, and the corners 0.4rem. Captions do not fit here, so they appear only on each photo's own page. The first 12 show, in the order of Gramps, then a "Show all 71 photos" button opens the rest in the same rows, using `<details>`. The button moves below them and becomes "Show fewer photos". Print shows only the photos that are open.
 
 ### Photo and scan pages
 
-The caption is the title, followed by links back to every page that shows the image. A photo fills the width of the page. A scan stays wide enough to read, and scrolls sideways inside its border on phones.
+The caption is the title, followed by links back to every page that shows the image. The page takes the line colour of the people and families that share the image, or No-line Grey if they differ. A photo is as wide as the page on phones. From 48rem it is also kept low enough to fit on the screen below the buttons.
+
+If a page has several photos, "Previous" and "Next" buttons sit above the photo, so that they stay in one place, with "Photo 5 of 71" beside them, or above them on phones. The left and right arrow keys do the same. At either end, the button that has nowhere to go is pale grey. A photo on several pages follows the page the reader came from, and says whose it is. Without JavaScript, it follows the first of them. Going back returns to the same photo, opening the full list if needed. A scan stays wide enough to read, and scrolls sideways inside its border on phones.
 
 ### Evidence
 

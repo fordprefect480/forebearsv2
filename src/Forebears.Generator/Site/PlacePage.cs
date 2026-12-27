@@ -18,8 +18,8 @@ public static class PlacePage
         [
             new PageSection("events", "What happened here", "Events", Html.Each(place.Events, RenderEvent)),
             new PageSection("places", "Places within", "Places", RenderPlacesWithin(place.PlacesWithin)),
-            new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(place.Photos, place.Name)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(place.Notes)),
+            new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(place.Photos, place.Page)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(place.Documents)),
         ],
         place.Branches);

@@ -10,7 +10,7 @@ public class SmallImageMakerTests
     [InlineData(1201, 800, true)]
     [InlineData(800, 1201, true)]
     public void Only_large_images_need_a_copy(int width, int height, bool expected) =>
-        Assert.Equal(expected, SmallImageMaker.IsNeeded(width, height));
+        Assert.Equal(expected, SmallImageMaker.IsNeeded(width, height, 1200));
 
     /// <summary>Checks where the red corner lands for every rotation a camera can record.</summary>
     [Theory]
@@ -26,7 +26,7 @@ public class SmallImageMakerTests
     {
         var original = AddExif(DrawWithRedTopLeftCorner(3000, 2000, SKEncodedImageFormat.Jpeg), orientation);
 
-        var small = SmallImageMaker.Make(original)!;
+        var small = SmallImageMaker.Make(original, 1200)!;
 
         using var codec = SKCodec.Create(new MemoryStream(small));
         using var picture = SKBitmap.Decode(small);
@@ -39,7 +39,7 @@ public class SmallImageMakerTests
     [Fact]
     public void Png_scans_become_small_jpegs()
     {
-        var small = SmallImageMaker.Make(DrawWithRedTopLeftCorner(1500, 3000, SKEncodedImageFormat.Png))!;
+        var small = SmallImageMaker.Make(DrawWithRedTopLeftCorner(1500, 3000, SKEncodedImageFormat.Png), 1200)!;
 
         using var picture = SKBitmap.Decode(small);
         Assert.Equal([0xff, 0xd8], small[..2]);
@@ -48,14 +48,14 @@ public class SmallImageMakerTests
     }
 
     [Fact]
-    public void Unreadable_images_give_no_copy() => Assert.Null(SmallImageMaker.Make("not a picture"u8.ToArray()));
+    public void Unreadable_images_give_no_copy() => Assert.Null(SmallImageMaker.Make("not a picture"u8.ToArray(), 1200));
 
     [Fact]
     public void Slightly_damaged_images_still_give_a_copy()
     {
         var original = DrawWithRedTopLeftCorner(3000, 2000, SKEncodedImageFormat.Jpeg);
 
-        Assert.NotNull(SmallImageMaker.Make(original[..^(original.Length / 4)]));
+        Assert.NotNull(SmallImageMaker.Make(original[..^(original.Length / 4)], 1200));
     }
 
     private static byte[] DrawWithRedTopLeftCorner(int width, int height, SKEncodedImageFormat format)

@@ -62,11 +62,21 @@ public static class SiteWriter
                 ?? throw new UserFacingException($"A photo changed while the site was being built: {sourcePath}");
             File.WriteAllBytes(Path.Combine(mediaFolder, image.FileName), cleanImage.Content);
 
-            if (image.SmallFileName != image.FileName)
+            // Each copy is made from the one before it, because reading a large scan twice is slow.
+            var content = cleanImage.Content;
+            WriteCopy(image.SmallFileName, SmallImageMaker.SmallSize);
+            WriteCopy(image.ThumbnailFileName, SmallImageMaker.ThumbnailSize);
+
+            void WriteCopy(string fileName, int longestSide)
             {
-                var smallImage = SmallImageMaker.Make(cleanImage.Content)
+                if (fileName == image.FileName)
+                {
+                    return;
+                }
+
+                content = SmallImageMaker.Make(content, longestSide)
                     ?? throw new UserFacingException($"A photo is damaged, so no smaller copy could be made. Replace it or remove it, then build again: {sourcePath}");
-                File.WriteAllBytes(Path.Combine(mediaFolder, image.SmallFileName), smallImage);
+                File.WriteAllBytes(Path.Combine(mediaFolder, fileName), content);
             }
         }
     }

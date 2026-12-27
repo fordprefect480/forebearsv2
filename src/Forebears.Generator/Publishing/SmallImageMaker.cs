@@ -4,19 +4,22 @@ namespace Forebears.Generator.Publishing;
 
 /// <summary>
 /// Makes the smaller copies used on ordinary pages, so that they load quickly on phones. A copy is redrawn from
-/// the picture alone, so it holds no hidden details.
+/// the picture alone, so it holds no hidden details. Sizes are for the longest side, in pixels.
 /// </summary>
 public static class SmallImageMaker
 {
     /// <summary>Sharp enough for the largest size shown on ordinary pages, even on phones with dense screens.</summary>
-    private const int LongestSide = 1200;
+    public const int SmallSize = 1200;
+
+    /// <summary>For rows of photos, and for scans beside the text of their source.</summary>
+    public const int ThumbnailSize = 480;
 
     private const int JpegQuality = 82;
 
-    public static bool IsNeeded(int width, int height) => Math.Max(width, height) > LongestSide;
+    public static bool IsNeeded(int width, int height, int longestSide) => Math.Max(width, height) > longestSide;
 
     /// <summary>Returns a JPEG the right way up, or null if the picture cannot be read.</summary>
-    public static byte[]? Make(byte[] content)
+    public static byte[]? Make(byte[] content, int longestSide)
     {
         using var data = SKData.CreateCopy(content);
         using var codec = SKCodec.Create(data);
@@ -25,7 +28,7 @@ public static class SmallImageMaker
             return null;
         }
 
-        var scale = Math.Min(1f, (float)LongestSide / Math.Max(codec.Info.Width, codec.Info.Height));
+        var scale = Math.Min(1f, (float)longestSide / Math.Max(codec.Info.Width, codec.Info.Height));
 
         // Large JPEGs can be read at a reduced size, which is much faster and never smaller than asked for.
         var readSize = codec.GetScaledDimensions(scale);
