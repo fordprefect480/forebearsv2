@@ -372,7 +372,7 @@ One for each side, in its line colour: the grandparent, their parents, partners 
 
 ### Showing one side
 
-The chosen side filters lists, counts, search and home page photos. It never blocks a page. A person, family, place or photo page outside it has a bordered note above the title: "Not part of the Ashford Line, the side you chose." Source pages have no note.
+The chosen side filters lists, counts, search and home page photos. It never blocks a page. A person, family, place or photo page outside it has a bordered note above the title: "You’re viewing the Ashford Line. This page is from another side." It says where the reader is, not that the person does not belong. Source pages have no note.
 
 Search and surname pages say how many people they leave out, and offer to show them on that page. Doing so never changes the reader's saved side. Lists leave out the reader's own line label, because it would be on nearly every row.
 

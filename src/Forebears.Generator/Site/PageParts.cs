@@ -52,7 +52,7 @@ public static class PageParts
     private static Html RenderOutsideNotes(PublishedSite site, BranchNumbers? branches) => Html.Each(
         site.Branches.Where(branch => branches?.Contains(branch.Line.Number) == false),
         branch => Html.Of($"""
-            <p class="outside-note for-side" data-for="{branch.Line.Number}">Not part of the {branch.Line.Name}, the side you chose.</p>
+            <p class="outside-note for-side" data-for="{branch.Line.Number}">You’re viewing the {branch.Line.Name}. This page is from another side.</p>
 
             """));
 
