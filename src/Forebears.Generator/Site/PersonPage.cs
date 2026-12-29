@@ -32,7 +32,7 @@ public static class PersonPage
         <div class="introduction-details">
         {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}
         </div>
-        {Html.IfAny(person.Portrait, portrait => Html.Of($"""<img class="portrait" src="{PageParts.SmallImagePath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" alt="{person.Link.Name}">"""))}
+        {Html.IfAny(person.Portrait, portrait => Html.Of($"""<img class="portrait{(portrait.IsCropped ? " chosen-crop" : "")}" src="{PageParts.PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" alt="{person.Link.Name}">"""))}
         </div>
         """);
 

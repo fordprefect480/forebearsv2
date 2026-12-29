@@ -99,6 +99,7 @@ public sealed class WebsiteTests : IDisposable
     public void Only_allowed_photos_are_copied()
     {
         var files = Directory.EnumerateFiles(Path.Combine(outputPath, "media")).Select(path => Path.GetFileName(path)).ToList();
+        Assert.True(files.Remove("O0501-portrait-I0001.jpg"));
         var originals = files.Where(name => !name.EndsWith("-thumbnail.jpg", StringComparison.Ordinal)).Order().ToList();
 
         Assert.Equal(["O0501.jpg", "O0502.jpg", "O0503.jpg", "O0505.jpg", "O0506.jpg", "O0507.png", "O0508.png", "O0511.jpg"], originals);

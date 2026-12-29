@@ -1,3 +1,4 @@
+using Forebears.Generator.Model;
 using SkiaSharp;
 
 namespace Forebears.Generator.Publishing;
@@ -18,8 +19,22 @@ public static class SmallImageMaker
 
     public static bool IsNeeded(int width, int height, int longestSide) => Math.Max(width, height) > longestSide;
 
+    /// <summary>The size of a copy of the picture, or of part of it. It is never larger than the original.</summary>
+    public static (int Width, int Height) FindSize(int width, int height, int longestSide, PhotoCrop? crop = null)
+    {
+        var (partWidth, partHeight) = FindPartSize(width, height, crop);
+        var scale = FindScale(partWidth, partHeight, longestSide);
+        return (Math.Max(1, (int)Math.Round(partWidth * scale)), Math.Max(1, (int)Math.Round(partHeight * scale)));
+    }
+
+    private static (double Width, double Height) FindPartSize(int width, int height, PhotoCrop? crop) =>
+        crop is null ? (width, height) : (width * (crop.Right - crop.Left), height * (crop.Bottom - crop.Top));
+
+    private static double FindScale(double width, double height, int longestSide) => Math.Min(1, longestSide / Math.Max(width, height));
+
     /// <summary>Returns a JPEG the right way up, or null if the picture cannot be read.</summary>
-    public static byte[]? Make(byte[] content, int longestSide)
+    /// <param name="crop">The part to keep, or null for the whole picture.</param>
+    public static byte[]? Make(byte[] content, int longestSide, PhotoCrop? crop = null)
     {
         using var data = SKData.CreateCopy(content);
         using var codec = SKCodec.Create(data);
@@ -28,7 +43,10 @@ public static class SmallImageMaker
             return null;
         }
 
-        var scale = Math.Min(1f, (float)longestSide / Math.Max(codec.Info.Width, codec.Info.Height));
+        var isSideways = codec.EncodedOrigin >= SKEncodedOrigin.LeftTop;
+        var (uprightWidth, uprightHeight) = isSideways ? (codec.Info.Height, codec.Info.Width) : (codec.Info.Width, codec.Info.Height);
+        var (partWidth, partHeight) = FindPartSize(uprightWidth, uprightHeight, crop);
+        var scale = (float)FindScale(partWidth, partHeight, longestSide);
 
         // Large JPEGs can be read at a reduced size, which is much faster and never smaller than asked for.
         var readSize = codec.GetScaledDimensions(scale);
@@ -49,12 +67,17 @@ public static class SmallImageMaker
 
         var width = Math.Max(1, (int)MathF.Round(codec.Info.Width * scale));
         var height = Math.Max(1, (int)MathF.Round(codec.Info.Height * scale));
-        var isSideways = codec.EncodedOrigin >= SKEncodedOrigin.LeftTop;
-        var finalSize = isSideways ? new SKSizeI(height, width) : new SKSizeI(width, height);
+        var wholeSize = isSideways ? new SKSizeI(height, width) : new SKSizeI(width, height);
+        var finalSize = FindSize(uprightWidth, uprightHeight, longestSide, crop);
 
         using var surface = SKSurface.Create(new SKImageInfo(finalSize.Width, finalSize.Height, SKColorType.Rgba8888, SKAlphaType.Premul, colourSpace));
         surface.Canvas.Clear(SKColors.White);
-        surface.Canvas.Concat(TurnUpright(codec.EncodedOrigin, finalSize.Width, finalSize.Height));
+        if (crop is not null)
+        {
+            surface.Canvas.Translate(-(float)(crop.Left * wholeSize.Width), -(float)(crop.Top * wholeSize.Height));
+        }
+
+        surface.Canvas.Concat(TurnUpright(codec.EncodedOrigin, wholeSize.Width, wholeSize.Height));
         using var image = SKImage.FromBitmap(picture);
         surface.Canvas.DrawImage(image, new SKRect(0, 0, width, height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
 

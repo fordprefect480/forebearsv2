@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO.Compression;
 using System.Xml;
 using System.Xml.Linq;
@@ -190,9 +191,29 @@ public sealed class GrampsXmlReader
 
     private Attachments ReadAttachments(XElement element, string owner) => new(
         Children(element, "objref").Where(reference => !IsPrivate(reference))
-            .Select(reference => Find(reference, mediaByHandle, owner, "photo or file")).OfType<MediaItem>().ToList(),
+            .Select(reference => Find(reference, mediaByHandle, owner, "photo or file") is { } media ? media with { Crop = ReadCrop(reference) } : null)
+            .OfType<MediaItem>().ToList(),
         Children(element, "noteref").Select(reference => Find(reference, notesByHandle, owner, "note")).OfType<Note>().ToList(),
         Children(element, "citationref").Select(reference => Find(reference, citationsByHandle, owner, "citation")).OfType<Citation>().ToList());
+
+    /// <summary>Gramps records two opposite corners as percentages. A crop that is empty or covers the whole photo is ignored.</summary>
+    private PhotoCrop? ReadCrop(XElement reference)
+    {
+        if (Child(reference, "region") is not { } region
+            || ReadCorner("corner1_x") is not { } x1 || ReadCorner("corner1_y") is not { } y1
+            || ReadCorner("corner2_x") is not { } x2 || ReadCorner("corner2_y") is not { } y2)
+        {
+            return null;
+        }
+
+        var crop = new PhotoCrop(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2), Math.Max(y1, y2));
+        return crop.Left == crop.Right || crop.Top == crop.Bottom || crop == new PhotoCrop(0, 0, 1, 1) ? null : crop;
+
+        double? ReadCorner(string name) =>
+            double.TryParse((string?)region.Attribute(name), NumberStyles.Float, CultureInfo.InvariantCulture, out var percentage) && double.IsFinite(percentage)
+                ? Math.Clamp(percentage, 0, 100) / 100
+                : null;
+    }
 
     private Dictionary<string, LinkedRecord> ReadLinkedRecords()
     {

@@ -140,6 +140,30 @@ internal sealed class AttachmentPublisher(
         .Distinct()
         .ToList();
 
+    /// <summary>Uses the person's first photo that may be shown, or the part of it that the owner chose for them.</summary>
+    public PublishedPortrait? PublishPortrait(Person person)
+    {
+        foreach (var media in person.Attachments.Media)
+        {
+            if (PublishImage(media) is not { } image)
+            {
+                continue;
+            }
+
+            if (media.Crop is not { } crop)
+            {
+                return new PublishedPortrait(image.SmallFileName, image.Width, image.Height, IsCropped: false);
+            }
+
+            var fileName = $"{Path.GetFileNameWithoutExtension(image.FileName)}-portrait-{PageName.MakeSafe(person.GrampsId)}.jpg";
+            var (width, height) = SmallImageMaker.FindSize(image.Width, image.Height, SmallImageMaker.SmallSize, crop);
+            ImagesToCopy.Single(copy => copy.Image == image).Portraits.Add(new PortraitToCut(fileName, crop));
+            return new PublishedPortrait(fileName, width, height, IsCropped: true);
+        }
+
+        return null;
+    }
+
     private PublishedImage? PublishImage(MediaItem media)
     {
         if (!imagesByHandle.TryGetValue(media.Handle, out var image))

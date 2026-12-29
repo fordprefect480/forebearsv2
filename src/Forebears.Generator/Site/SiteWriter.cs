@@ -1,3 +1,4 @@
+using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
@@ -62,6 +63,12 @@ public static class SiteWriter
                 ?? throw new UserFacingException($"A photo changed while the site was being built: {sourcePath}");
             File.WriteAllBytes(Path.Combine(mediaFolder, image.FileName), cleanImage.Content);
 
+            // Portraits are cut from the full size, because a face may be a small part of a group photo.
+            foreach (var portrait in imageToCopy.Portraits)
+            {
+                File.WriteAllBytes(Path.Combine(mediaFolder, portrait.FileName), MakeCopy(cleanImage.Content, SmallImageMaker.SmallSize, portrait.Crop));
+            }
+
             // Each copy is made from the one before it, because reading a large scan twice is slow.
             var content = cleanImage.Content;
             WriteCopy(image.SmallFileName, SmallImageMaker.SmallSize);
@@ -74,10 +81,12 @@ public static class SiteWriter
                     return;
                 }
 
-                content = SmallImageMaker.Make(content, longestSide)
-                    ?? throw new UserFacingException($"A photo is damaged, so no smaller copy could be made. Replace it or remove it, then build again: {sourcePath}");
+                content = MakeCopy(content, longestSide);
                 File.WriteAllBytes(Path.Combine(mediaFolder, fileName), content);
             }
+
+            byte[] MakeCopy(byte[] original, int longestSide, PhotoCrop? crop = null) => SmallImageMaker.Make(original, longestSide, crop)
+                ?? throw new UserFacingException($"A photo is damaged, so no smaller copy could be made. Replace it or remove it, then build again: {sourcePath}");
         }
     }
 

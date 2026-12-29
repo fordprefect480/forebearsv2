@@ -7,7 +7,17 @@ public sealed record Attachments(IReadOnlyList<MediaItem> Media, IReadOnlyList<N
 }
 
 /// <param name="Path">The path recorded in Gramps, which may be from another computer.</param>
-public sealed record MediaItem(string Handle, string GrampsId, string Path, string MimeType, string? Description);
+public sealed record MediaItem(string Handle, string GrampsId, string Path, string MimeType, string? Description)
+{
+    /// <summary>
+    /// The part of the photo chosen for the record it is attached to, such as one face in a group. The same photo can
+    /// have another crop elsewhere. Null means the whole photo.
+    /// </summary>
+    public PhotoCrop? Crop { get; init; }
+}
+
+/// <summary>Part of a photo that is the right way up. Each side is a fraction of its width or height, from the top left.</summary>
+public sealed record PhotoCrop(double Left, double Top, double Right, double Bottom);
 
 public sealed record Note(string Handle, string GrampsId, string Text, bool IsPrivate);
 

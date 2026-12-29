@@ -89,6 +89,38 @@ public class PhotoTests
         Assert.DoesNotContain("srcset", ImagePage.Render(photo with { IsScan = true }, site).ToString());
     }
 
+    [Theory]
+    [InlineData("25", "10", "75", "70", 400, 600)]
+    [InlineData("75", "70", "25", "10", 400, 600)]
+    [InlineData("50", "0", "120", "100", 400, 1000)]
+    [InlineData("0", "0", "100", "100", null, null)]
+    [InlineData("0", "0", "0", "0", null, null)]
+    [InlineData("left", "0", "50", "50", null, null)]
+    public void A_portrait_shows_the_part_chosen_in_gramps(string x1, string y1, string x2, string y2, int? width, int? height)
+    {
+        var region = $"""<region corner1_x="{x1}" corner1_y="{y1}" corner2_x="{x2}" corner2_y="{y2}"/>""";
+        var site = BuildSiteWithPhotos(2, photosOfSecondPerson: [1], firstRegion: region);
+
+        var expected = width is null
+            ? new PublishedPortrait("O1.jpg", 800, 1000, IsCropped: false)
+            : new PublishedPortrait("O1-portrait-I1.jpg", width.Value, height!.Value, IsCropped: true);
+        Assert.Equal(expected, site.FindPerson("I1").Portrait);
+        Assert.Contains($"src=\"../media/{expected.FileName}\" width=\"{expected.Width}\"", RenderPerson(site));
+
+        // The crop is for one person's portrait only.
+        Assert.Equal("O1.jpg", site.FindPerson("I2").Portrait!.FileName);
+        Assert.Equal((800, 1000), (site.FindPerson("I1").Photos[0].Width, site.FindPerson("I1").Photos[0].Height));
+    }
+
+    [Fact]
+    public void A_private_photo_gives_no_portrait_even_when_cropped()
+    {
+        var site = BuildSiteWithPhotos(2, privatePhoto: 1, firstRegion: """<region corner1_x="0" corner1_y="0" corner2_x="50" corner2_y="50"/>""");
+
+        Assert.Equal("O2.jpg", site.FindPerson("I1").Portrait!.FileName);
+        Assert.All(site.Images, image => Assert.Empty(image.Portraits));
+    }
+
     [Fact]
     public void Notes_come_before_photos()
     {
@@ -103,14 +135,14 @@ public class PhotoTests
     private static string RenderPhoto(PublishedSite site, string id) =>
         ImagePage.Render(site.ImagePages.Single(page => page.Image.FileName == $"{id}.jpg"), site).ToString();
 
-    private static PublishedSite BuildSiteWithPhotos(int count, int? privatePhoto = null, int[]? photosOfSecondPerson = null)
+    private static PublishedSite BuildSiteWithPhotos(int count, int? privatePhoto = null, int[]? photosOfSecondPerson = null, string firstRegion = "")
     {
         var numbers = Enumerable.Range(1, count).ToList();
         return Samples.BuildSite(
             $"""
             <events><event handle="_e1" id="E1"><type>Death</type><dateval val="1950"/></event><event handle="_e2" id="E2"><type>Death</type><dateval val="1960"/></event></events>
             <people>
-            <person handle="_p1" id="I1"><name type="Birth Name"><first>Ann</first><surname>Lee</surname></name><eventref hlink="_e1" role="Primary"/>{Refer(numbers)}<noteref hlink="_n1"/></person>
+            <person handle="_p1" id="I1"><name type="Birth Name"><first>Ann</first><surname>Lee</surname></name><eventref hlink="_e1" role="Primary"/>{Refer(numbers, firstRegion)}<noteref hlink="_n1"/></person>
             <person handle="_p2" id="I2"><name type="Birth Name"><first>Ben</first><surname>Lee</surname></name><eventref hlink="_e2" role="Primary"/>{Refer(photosOfSecondPerson ?? [])}</person>
             </people>
             <objects>{string.Concat(numbers.Select(number => $"""<object handle="_o{number}" id="O{number}"{(number == privatePhoto ? " priv=\"1\"" : "")}><file src="arthur.jpg" mime="image/jpeg" description="Caption {number}"/></object>"""))}</objects>
@@ -118,6 +150,7 @@ public class PhotoTests
             """,
             Samples.Media);
 
-        static string Refer(IEnumerable<int> photos) => string.Concat(photos.Select(number => $"""<objref hlink="_o{number}"/>"""));
+        static string Refer(IEnumerable<int> photos, string firstRegion = "") =>
+            string.Concat(photos.Select((number, index) => $"""<objref hlink="_o{number}">{(index == 0 ? firstRegion : "")}</objref>"""));
     }
 }

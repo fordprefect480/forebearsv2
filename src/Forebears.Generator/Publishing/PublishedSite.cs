@@ -55,7 +55,7 @@ public sealed record PublishedPerson
 
     public required IReadOnlyList<HalfSiblingGroup> HalfSiblings { get; init; }
 
-    public PublishedImage? Portrait { get; init; }
+    public PublishedPortrait? Portrait { get; init; }
 
     public IReadOnlyList<PublishedEvent> Events { get; init; } = [];
 
@@ -231,7 +231,16 @@ public sealed record PublishedDocument(PageLink Source, string? Author, string? 
 
 public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList<string> Notes);
 
-public sealed record ImageToCopy(string SourcePath, PublishedImage Image);
+/// <param name="FileName">A file of its own if the owner chose part of a photo, or else the photo's small file.</param>
+public sealed record PublishedPortrait(string FileName, int Width, int Height, bool IsCropped);
+
+public sealed record ImageToCopy(string SourcePath, PublishedImage Image)
+{
+    /// <summary>The portraits to cut from this photo.</summary>
+    public List<PortraitToCut> Portraits { get; } = [];
+}
+
+public sealed record PortraitToCut(string FileName, PhotoCrop Crop);
 
 public enum WithheldKind
 {

@@ -340,7 +340,7 @@ The Timeline section on person and family pages is a vertical line in the page's
 
 ### Portrait
 
-One photo, cropped to 7.5rem by 8.5rem, or 12.5rem by 14rem from 48rem. With no photo, the space is simply left out. There is no placeholder.
+The person's first photo, cropped to 7.5rem by 8.5rem, or 12.5rem by 14rem from 48rem. If the owner chose part of the photo in Gramps, only that part shows. It has the same height and keeps its own shape, from 5rem to 7.5rem wide, or 8rem to 12.5rem from 48rem. With no photo, the space is simply left out. There is no placeholder.
 
 ### Photos and scans
 

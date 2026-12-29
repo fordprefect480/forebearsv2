@@ -1,3 +1,4 @@
+using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 using SkiaSharp;
 
@@ -34,6 +35,32 @@ public class SmallImageMakerTests
         Assert.Equal(SKEncodedOrigin.TopLeft, codec.EncodedOrigin);
         Assert.Equal(expectedCorner, FindRedCorner(picture));
         Assert.Equal(-1, small.AsSpan().IndexOf("Exif"u8));
+    }
+
+    /// <summary>Keeps the quarter with the red corner, wherever the camera's rotation puts it.</summary>
+    [Theory]
+    [InlineData(1, 0, 0)]
+    [InlineData(3, 0.75, 0.75)]
+    [InlineData(6, 0.75, 0)]
+    [InlineData(8, 0, 0.75)]
+    public void Crops_are_measured_on_the_upright_picture(int orientation, double left, double top)
+    {
+        var original = AddExif(DrawWithRedTopLeftCorner(3000, 2000, SKEncodedImageFormat.Jpeg), orientation);
+
+        using var picture = SKBitmap.Decode(SmallImageMaker.Make(original, 1200, new PhotoCrop(left, top, left + 0.25, top + 0.25)));
+
+        Assert.Equal(orientation >= 5 ? (500, 750) : (750, 500), (picture.Width, picture.Height));
+        Assert.All(new[] { (20, 20), (picture.Width - 20, picture.Height - 20) }, point => Assert.True(picture.GetPixel(point.Item1, point.Item2).Red > 200));
+    }
+
+    [Fact]
+    public void Large_crops_are_made_smaller()
+    {
+        var crop = new PhotoCrop(0, 0, 0.5, 1);
+        using var picture = SKBitmap.Decode(SmallImageMaker.Make(DrawWithRedTopLeftCorner(4000, 3000, SKEncodedImageFormat.Jpeg), 1200, crop));
+
+        Assert.Equal((800, 1200), (picture.Width, picture.Height));
+        Assert.Equal((800, 1200), SmallImageMaker.FindSize(4000, 3000, 1200, crop));
     }
 
     [Fact]

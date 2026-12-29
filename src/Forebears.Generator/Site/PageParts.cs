@@ -328,6 +328,8 @@ public static class PageParts
 
     public static string SmallImagePath(PublishedImage image, string pathToRoot = PathToRoot) => $"{pathToRoot}media/{image.SmallFileName}";
 
+    public static string PortraitPath(PublishedPortrait portrait, string pathToRoot = PathToRoot) => $"{pathToRoot}media/{portrait.FileName}";
+
     private static string ThumbnailPath(PublishedImage image) => $"{PathToRoot}media/{image.ThumbnailFileName}";
 
     /// <summary>The page for an image, which then steps through the photos of the page the reader came from.</summary>

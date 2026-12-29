@@ -135,7 +135,7 @@ public sealed class PublishedSiteBuilder
                 .Select(name => attachments.PublishText(name, $"Another name of person {person.GrampsId}"))
                 .OfType<string>()
                 .ToList(),
-            Portrait = gallery.FirstOrDefault(),
+            Portrait = attachments.PublishPortrait(person),
             Events = events
                 .Select(entry => (Entry: entry, Published: PublishEvent(entry, person)))
                 .Select(entry => IsAfterDeath(entry.Entry, deathDate) ? entry.Published with { IsAfterDeath = true }

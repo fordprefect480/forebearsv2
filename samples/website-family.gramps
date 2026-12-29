@@ -483,7 +483,9 @@
       <eventref hlink="_ew0099" role="Primary" />
       <eventref hlink="_ew0050" role="Primary" />
       <eventref hlink="_ew0051" role="Primary" />
-      <objref hlink="_ow0001" />
+      <objref hlink="_ow0001">
+        <region corner1_x="25" corner1_y="10" corner2_x="75" corner2_y="70" />
+      </objref>
       <objref hlink="_ow0004" />
       <childof hlink="_f0001" />
       <parentin hlink="_f0006" />
