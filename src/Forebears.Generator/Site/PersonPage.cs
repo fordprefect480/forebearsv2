@@ -36,12 +36,6 @@ public static class PersonPage
         </div>
         """);
 
-    /// <summary>A person's parents, partners and children, for the home page. Links there start from the top of the site.</summary>
-    public static Html RenderFamilySummary(PublishedPerson person, FamilyLine pageLine) => Html.Of($"""
-        {RenderParents(person, pageLine, "")}
-        {Html.Each(person.Couples, couple => RenderCouple(couple with { FamilyPage = null }, person.Couples.Count > 1, pageLine, ""))}
-        """);
-
     private static Html RenderFamily(PublishedPerson person, FamilyLine? pageLine)
     {
         var groups = new List<Html>();
@@ -58,11 +52,11 @@ public static class PersonPage
         return content.IsEmpty ? Html.Of($"<p>No close family is recorded.</p>") : content;
     }
 
-    private static Html RenderParents(PublishedPerson person, FamilyLine? pageLine, string pathToRoot = PageParts.PathToRoot) =>
-        PageParts.RenderPeople(person.Parents.Count == 1 ? "Parent" : "Parents", person.Parents, pageLine, pathToRoot: pathToRoot);
+    private static Html RenderParents(PublishedPerson person, FamilyLine? pageLine) =>
+        PageParts.RenderPeople(person.Parents.Count == 1 ? "Parent" : "Parents", person.Parents, pageLine);
 
     /// <summary>Keeps a partner and the children of that couple together, so each family reads as one group.</summary>
-    private static Html RenderCouple(PublishedCouple couple, bool hasSeveralCouples, FamilyLine? pageLine, string pathToRoot = PageParts.PathToRoot)
+    private static Html RenderCouple(PublishedCouple couple, bool hasSeveralCouples, FamilyLine? pageLine)
     {
         var childWord = couple.Children.Count == 1 ? "child" : "children";
         var isBlendedFamily = couple.Children.Any(child => child.Relationship is "stepchild" or "foster child");
@@ -72,8 +66,8 @@ public static class PersonPage
             : couple.Children.Count == 1 ? "Child" : "Children";
         return RenderGroup(
             Html.Of($"""
-                {PageParts.RenderPeople("Partner", couple.Partner is null ? [] : [couple.Partner], pageLine, pathToRoot: pathToRoot)}
-                {PageParts.RenderPeople(childrenHeading, couple.Children, pageLine, pathToRoot: pathToRoot)}
+                {PageParts.RenderPeople("Partner", couple.Partner is null ? [] : [couple.Partner], pageLine)}
+                {PageParts.RenderPeople(childrenHeading, couple.Children, pageLine)}
                 """),
             couple.FamilyPage is null ? [] : [couple.FamilyPage]);
     }

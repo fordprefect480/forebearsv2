@@ -29,7 +29,7 @@ public static class PageLayout
         <meta name="robots" content="noindex, nofollow">
         <meta name="referrer" content="no-referrer">
         <title>{(title is null ? site.SiteName : $"{title} – {site.SiteName}")}</title>
-        <script src="{pathToRoot}assets/scripts/side.js" data-side-count="{site.Branches.Count}"{(title is null ? Html.Of($" data-asks-for-side") : Html.Empty)}></script>
+        <script src="{pathToRoot}assets/scripts/side.js" data-side-count="{site.Lines.Count}"{(title is null ? Html.Of($" data-asks-for-side") : Html.Empty)}></script>
         <link rel="stylesheet" href="{pathToRoot}assets/site.css">
         </head>
         <body class="{LineClass(line)}">
@@ -52,7 +52,7 @@ public static class PageLayout
     /// <summary>Has a name for every possible choice. The styles show only the reader's own.</summary>
     private static Html RenderChosenSide(PublishedSite site, string pathToRoot) => Html.Of($"""
         <p class="chosen-side">
-        {Html.Each(site.Branches, branch => Html.Of($"""<span class="line-label for-side {LineClass(branch.Line)}" data-for="{branch.Line.Number}">{branch.Line.Name}</span>"""))}
+        {Html.Each(site.Lines, line => Html.Of($"""<span class="line-label for-side {LineClass(line)}" data-for="{line.Number}">{line.Name}</span>"""))}
         <span class="line-label for-side line-none" data-for="everyone">Everyone</span>
         <a class="for-side" data-for="1 2 3 4 everyone" href="{pathToRoot}{HomePath}?choose">Change<span class="for-screen-readers"> your side of the family</span></a>
         <a class="for-side" data-for="none" href="{pathToRoot}{HomePath}?choose">Choose your side of the family</a>
@@ -60,8 +60,8 @@ public static class PageLayout
         """);
 
     /// <summary>Repeats a template for each side, then for everyone. The styles show only the reader's own.</summary>
-    public static Html ForEachSide(PublishedSite site, Func<FamilyLine?, string, Html> template) => Html.Join(site.Branches
-        .Select(branch => template(branch.Line, branch.Line.Number.ToString(CultureInfo.InvariantCulture)))
+    public static Html ForEachSide(PublishedSite site, Func<FamilyLine?, string, Html> template) => Html.Join(site.Lines
+        .Select(line => template(line, line.Number.ToString(CultureInfo.InvariantCulture)))
         .Append(template(null, ForEveryone)));
 
     public static string CountPeople(int count) => count == 1 ? "1 person" : $"{count} people";

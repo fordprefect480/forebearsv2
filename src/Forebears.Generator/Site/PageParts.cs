@@ -50,9 +50,9 @@ public static class PageParts
 
     /// <summary>One note for each side the page is not part of. The styles show only the one for the reader's side.</summary>
     private static Html RenderOutsideNotes(PublishedSite site, BranchNumbers? branches) => Html.Each(
-        site.Branches.Where(branch => branches?.Contains(branch.Line.Number) == false),
-        branch => Html.Of($"""
-            <p class="outside-note for-side" data-for="{branch.Line.Number}">You’re viewing the {branch.Line.Name}. This page is from another side.</p>
+        site.Lines.Where(line => branches?.Contains(line.Number) == false),
+        line => Html.Of($"""
+            <p class="outside-note for-side" data-for="{line.Number}">You’re viewing the {line.Name}. This page is from another side.</p>
 
             """));
 
@@ -77,9 +77,9 @@ public static class PageParts
     /// A row of people. Screen readers hear the line of anyone whose line differs from the page's, because they
     /// cannot see its colour.
     /// </summary>
-    public static Html RenderPeople(string heading, IReadOnlyList<PersonLink> people, FamilyLine? pageLine, string? explanation = null, string pathToRoot = PathToRoot) => people.Count == 0
+    public static Html RenderPeople(string heading, IReadOnlyList<PersonLink> people, FamilyLine? pageLine, string? explanation = null) => people.Count == 0
         ? Html.Empty
-        : RenderRow(heading, people.Select(person => Html.Of($"{RenderPersonLink(person, pathToRoot)}{RenderHiddenLineName(person, pageLine)}{RenderPersonDetails(person, namesLine: false)}")), explanation);
+        : RenderRow(heading, people.Select(person => Html.Of($"{RenderPersonLink(person)}{RenderHiddenLineName(person, pageLine)}{RenderPersonDetails(person, namesLine: false)}")), explanation);
 
     private static Html RenderHiddenLineName(PersonLink person, FamilyLine? pageLine) =>
         Html.IfAny(person.Line == pageLine ? null : person.Line, line => Html.Of($"""<span class="for-screen-readers">, {line.Name}</span>"""));

@@ -18,8 +18,8 @@ public static class SurnamePage
 
         """))}
         </ul>
-        {Html.Each(site.Branches.Where(branch => surname.CountPeople(branch.Line.Number) < surname.People.Count), branch => Html.Of($"""
-        <p class="more show-others for-side" data-for="{branch.Line.Number}">{DescribeOthers(surname, branch.Line)} <a href="{Path.GetFileName(surname.Page.Path)}?others">Show everyone on this page</a></p>
+        {Html.Each(site.Lines.Where(line => surname.CountPeople(line.Number) < surname.People.Count), line => Html.Of($"""
+        <p class="more show-others for-side" data-for="{line.Number}">{DescribeOthers(surname, line)} <a href="{Path.GetFileName(surname.Page.Path)}?others">Show everyone on this page</a></p>
 
         """))}
         <p class="more"><a href="{PageParts.PathToRoot}{PageLayout.SurnameListPath}">All surnames</a></p>

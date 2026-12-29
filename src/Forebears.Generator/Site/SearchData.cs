@@ -20,7 +20,7 @@ public static class SearchData
     {
         var data = new
         {
-            LineNames = site.Branches.Select(branch => branch.Line.Name),
+            LineNames = site.Lines.Select(line => line.Name),
             People = site.Surnames.SelectMany(surname => surname.People).Join(
                 site.People,
                 link => link.GrampsId,

@@ -88,39 +88,59 @@ public sealed class FindingPeopleTests
     }
 
     [Fact]
-    public void The_home_page_opens_each_side_with_its_grandparent()
+    public void Each_side_s_home_page_opens_with_its_family_name_then_the_search_box()
     {
         var sides = HomePage.Render(Site).ToString().Split("<div class=\"book home for-side").Skip(1).ToList();
 
         Assert.Equal(5, sides.Count);
-        Assert.Contains("Read about Arthur Ashford", sides[0]);
-        Assert.DoesNotContain("Alfred Ashford", sides[0]);
-        Assert.Contains("Read about Dorothy Dunmore", sides[3]);
-        Assert.All(Site.Branches, branch => Assert.Contains($"{branch.StartingPerson.Link.Page.Path}\">{branch.StartingPerson.Link.Name}</a>", sides[4]));
+        Assert.Matches("<h1>Ashford Family</h1>\\s*<section class=\"find-someone", sides[0]);
+        Assert.Matches("<h1>Dunmore Family</h1>\\s*<section class=\"find-someone", sides[3]);
+        Assert.Matches("<h1>Everyone</h1>\\s*<section class=\"find-someone", sides[4]);
+    }
+
+    [Theory]
+    [InlineData("Ashford Line", "Ashford Family")]
+    [InlineData("Ashford family", "Ashford Family")]
+    [InlineData("Ashford Family", "Ashford Family")]
+    [InlineData("Ashford family line", "Ashford Family")]
+    [InlineData("Van Berg line", "Van Berg Family")]
+    [InlineData("Caroline", "Caroline")]
+    [InlineData("Mum’s side", "Mum’s side")]
+    public void A_line_s_family_name_comes_from_its_display_name(string displayName, string familyName) =>
+        Assert.Equal(familyName, new FamilyLine(1, displayName).FamilyName);
+
+    [Fact]
+    public void The_question_names_each_side_but_no_person()
+    {
+        var question = Regex.Match(HomePage.Render(Site).ToString(), "<ul class=\"side-choices\">.*?</ul>", RegexOptions.Singleline).Value;
+
+        Assert.All(Site.Lines, line => Assert.Contains($"<b>{line.Name}</b>", question));
+        Assert.DoesNotContain("Arthur", question);
+        Assert.DoesNotContain("<img", question);
     }
 
     [Fact]
-    public void A_living_grandparent_shows_only_a_name_and_family()
+    public void Home_page_surnames_start_with_the_most_common()
     {
-        var emma = Site.FindPerson("I0005");
-        var site = Site with { Branches = [Site.Branches[0] with { StartingPerson = emma }] };
-        var start = Regex.Match(HomePage.Render(site).ToString(), "<section class=\"starting-person\">.*?</section>", RegexOptions.Singleline).Value;
+        var sides = HomePage.Render(Site).ToString().Split("<div class=\"book home for-side").Skip(1).ToList();
 
-        Assert.Contains("Open the page of Emma Ashford", start);
-        Assert.DoesNotContain("life-dates", start);
-        Assert.DoesNotContain("<img", start);
+        Assert.All(sides, side =>
+        {
+            var counts = Regex.Matches(side, "<span>(\\d+) (?:person|people)</span>").Select(match => int.Parse(match.Groups[1].Value)).ToList();
+            Assert.NotEmpty(counts);
+            Assert.Equal(counts.OrderDescending(), counts);
+        });
     }
 
     [Fact]
     public void Home_page_photos_belong_to_the_side_and_are_not_scans()
     {
-        Assert.All(Site.Branches, branch => Assert.All(HomePage.ChoosePhotos(Site, branch), photo =>
+        Assert.All(Site.Lines, line => Assert.All(HomePage.ChoosePhotos(Site, line), photo =>
         {
             Assert.False(photo.IsScan);
-            Assert.True(photo.Branches!.Value.Contains(branch.Line.Number));
-            Assert.NotEqual(branch.StartingPerson.Portrait, photo.Image);
+            Assert.True(photo.Branches!.Value.Contains(line.Number));
         }));
-        Assert.NotEmpty(HomePage.ChoosePhotos(Site, Site.Branches[0]));
+        Assert.NotEmpty(HomePage.ChoosePhotos(Site, Site.Lines[0]));
     }
 
     [Fact]

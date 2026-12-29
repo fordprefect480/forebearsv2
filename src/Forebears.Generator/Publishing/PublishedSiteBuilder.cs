@@ -92,11 +92,7 @@ public sealed class PublishedSiteBuilder
         return new PublishedSite(
             settings.SiteName,
             settings.CorrectionsEmailAddress,
-            settings.Branches
-                .Select(branch => new PublishedBranch(
-                    builder.lines[branch],
-                    people.First(person => person.Link.GrampsId == branch.StartingPersonGrampsId)))
-                .ToList(),
+            settings.Branches.Select(branch => builder.lines[branch]).ToList(),
             people,
             families,
             placePages,
@@ -534,6 +530,7 @@ public sealed class PublishedSiteBuilder
                 Year = lifeEvent.Date!.Year,
                 Start = lifeEvent.Date.WrittenStart,
                 End = lifeEvent.Date.WrittenEnd,
+                IsBirth = entry.IsOwn("Birth"),
                 IsDeath = entry.IsOwn("Death"),
             };
         }

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Forebears.Generator.Model;
 
 namespace Forebears.Generator.Publishing;
@@ -10,7 +11,7 @@ namespace Forebears.Generator.Publishing;
 public sealed record PublishedSite(
     string SiteName,
     string CorrectionsEmailAddress,
-    IReadOnlyList<PublishedBranch> Branches,
+    IReadOnlyList<FamilyLine> Lines,
     IReadOnlyList<PublishedPerson> People,
     IReadOnlyList<PublishedFamily> Families,
     IReadOnlyList<PublishedPlace> Places,
@@ -21,10 +22,6 @@ public sealed record PublishedSite(
 {
     public IReadOnlyList<PublishedSurname> Surnames { get; } = PublishedSurname.GroupPeople(People);
 }
-
-/// <summary>One side of the family, in the order of the settings.</summary>
-/// <param name="StartingPerson">The grandparent whose details open the home page for this side.</param>
-public sealed record PublishedBranch(FamilyLine Line, PublishedPerson StartingPerson);
 
 /// <param name="Path">The page's path from the top of the site, such as "places/P0001.html".</param>
 public sealed record PageLink(string Path, string Title);
@@ -88,8 +85,13 @@ public sealed record PersonLink(string GrampsId, string Name, string? Dates, Fam
     public BranchNumbers Branches { get; init; }
 }
 
+/// <summary>One side of the family.</summary>
 /// <param name="Number">The line's position in the settings, from 1. It chooses the line's colour.</param>
-public sealed record FamilyLine(int Number, string Name);
+public sealed record FamilyLine(int Number, string Name)
+{
+    /// <summary>The heading of the line's home page: "Ashford Family" for "Ashford Line" or "Ashford family". Other names stay as they are.</summary>
+    public string FamilyName { get; } = Regex.Replace(Name.Trim(), @"(\s+(family|line))+$", " Family", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+}
 
 /// <param name="Partner">Null if there is no partner to show.</param>
 /// <param name="FamilyPage">Null if the family's page has nothing more to show than names.</param>
@@ -175,6 +177,9 @@ public sealed record PublishedEvent(string Title, PersonLink? Partner, string? D
     public DayRange? End { get; init; }
 
     public bool IsPeriod => End is not null;
+
+    /// <summary>The birth or death of the person whose page it is on, and only if it has a date.</summary>
+    public bool IsBirth { get; init; }
 
     public bool IsDeath { get; init; }
 
