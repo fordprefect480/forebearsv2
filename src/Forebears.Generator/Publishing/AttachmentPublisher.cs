@@ -12,7 +12,7 @@ internal sealed class AttachmentPublisher(
     IReadOnlyCollection<Person> hiddenPeople,
     MediaFolder? mediaFolder)
 {
-    private readonly IReadOnlyDictionary<string, string> hiddenAttachments = HiddenAttachmentFinder.Find(tree, livingPeople);
+    private readonly IReadOnlyDictionary<string, string> hiddenAttachments = FindHiddenAttachments(tree, livingPeople, hiddenPeople);
     private readonly HiddenNameDetector hiddenNames = new(hiddenPeople);
     private readonly Dictionary<string, PublishedImage?> imagesByHandle = [];
     private readonly List<(Source Source, PublishedDocument Document, string? CitationId, PublishedCitation? Citation, PageLink Page)> sourceUses = [];
@@ -22,6 +22,30 @@ internal sealed class AttachmentPublisher(
     public List<WithheldItem> Withheld { get; } = [];
 
     public void Withhold(WithheldKind kind, string item, string reason) => Withheld.Add(new WithheldItem(kind, item, reason));
+
+    /// <summary>
+    /// Adds the scans of any source whose title names someone hidden. The scan is probably about them, and it cannot be
+    /// read to check. It is hidden everywhere, in case it is also attached to something else.
+    /// </summary>
+    private static Dictionary<string, string> FindHiddenAttachments(FamilyTree tree, IReadOnlySet<Person> livingPeople, IReadOnlyCollection<Person> hiddenPeople)
+    {
+        var reasonsByHandle = new Dictionary<string, string>(HiddenAttachmentFinder.Find(tree, livingPeople));
+        var names = new HiddenNameDetector(hiddenPeople);
+        var mediaBySource = tree.Sources.Select(source => (Source: source, source.Attachments.Media))
+            .Concat(tree.Citations.Select(citation => (citation.Source, citation.Attachments.Media)));
+        foreach (var (source, media) in mediaBySource)
+        {
+            if (source.Title is not null && names.FindIn(source.Title) is { } person)
+            {
+                foreach (var item in media)
+                {
+                    reasonsByHandle.TryAdd(item.Handle, $"the title of its source, {source.GrampsId}, names {DescribeHiddenPerson(person)}");
+                }
+            }
+        }
+
+        return reasonsByHandle;
+    }
 
     public List<string> PublishNotes(IEnumerable<Note> notes)
     {
@@ -43,7 +67,8 @@ internal sealed class AttachmentPublisher(
 
     /// <summary>
     /// Groups citations by source, and remembers which page used each source. Every source is listed unless it is
-    /// marked private, even if its title names someone living or private. Its other text, notes and scans are still checked.
+    /// marked private, even if its title names someone living or private. Its scans are then left out, and its other text and notes
+    /// are still checked.
     /// </summary>
     public List<PublishedDocument> PublishDocuments(IEnumerable<Citation> citations, PageLink page) =>
         CreateDocuments(citations, page);

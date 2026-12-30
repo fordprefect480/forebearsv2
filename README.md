@@ -27,7 +27,7 @@ dotnet run --project src/Forebears.Generator -- build --input private/family.gra
 - `--media` is the folder that holds your photos and scans. Only JPEG and PNG files are published, without hidden details such as GPS positions. If you select part of a person's first photo in Gramps, their portrait shows only that part. Ordinary pages use smaller copies of large images, and the page that opens when you click one uses the full size where the screen can show it. If a page has more than 12 photos, only the first 12 show at first, in their order in Gramps.
 - The website is saved in the `site` folder, which is cleared on each build. Use `--site` to choose another folder.
 - Check "Left out of the website" in the report. It lists the photos, notes and shared events that were held back, and why. It also lists events shown without someone living or private, and quotes their text so that you can check it does not hint at them.
-- Every source is listed, even if its title names someone living or private, with a short warning below it. The report lists these. To leave one out, mark the source as private in Gramps.
+- Every source is listed, even if its title names someone living or private, with a short warning below it and without its scans. The report lists these. To leave one out, mark the source as private in Gramps.
 - Notes are held back if they contain a living person's full name. The program cannot spot a first name on its own, or names inside a scan, so mark those as private in Gramps.
 
 Open `site/index.html` in a browser to see the website. It works straight from the folder, including search.

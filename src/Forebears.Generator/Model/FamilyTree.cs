@@ -19,6 +19,10 @@ public sealed record FamilyTree
 
     public IReadOnlyList<MediaItem> Media { get; init; } = [];
 
+    public IReadOnlyList<Source> Sources { get; init; } = [];
+
+    public IReadOnlyList<Citation> Citations { get; init; } = [];
+
     public IReadOnlyDictionary<string, LinkedRecord> RecordsByHandle { get; init; } = new Dictionary<string, LinkedRecord>();
 
     public IEnumerable<ParentLink> ParentLinks => Families.SelectMany(family => family.ParentLinks);

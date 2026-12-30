@@ -85,6 +85,8 @@ public sealed class GrampsXmlReader
             TagNames = tagNamesByHandle.Values.ToHashSet(),
             Problems = problems,
             Media = mediaByHandle.Values.ToList(),
+            Sources = sourcesByHandle.Values.ToList(),
+            Citations = citationsByHandle.Values.ToList(),
             RecordsByHandle = ReadLinkedRecords(),
         };
     }

@@ -240,6 +240,20 @@ public class PrivacyRuleTests
         Assert.Contains(site.Withheld, item => item.Kind == WithheldKind.ShownSourceTitle && item.Item.Contains(title));
     }
 
+    [Theory]
+    [InlineData("Letters to Zoe Quick", 0)]
+    [InlineData("Letters to Cat Secret", 0)]
+    [InlineData("Death register", 2)]
+    public void Scans_of_a_source_naming_someone_hidden_are_left_out(string title, int expected)
+    {
+        var site = BuildWithSource($"""<stitle>{title}</stitle><objref hlink="_o1"/>""", citation: """<objref hlink="_o2"/>""", person: """<objref hlink="_o1"/>""");
+
+        Assert.Equal(expected, site.Images.Count);
+        Assert.Equal(expected, Assert.Single(site.Sources).Scans.Count);
+        Assert.Equal(expected / 2, Dead(site).Photos.Count);
+        Assert.Equal(2 - expected, site.Withheld.Count(item => item.Kind == WithheldKind.PhotoOrScan));
+    }
+
     [Fact]
     public void Other_sources_have_no_warning()
     {
@@ -346,13 +360,14 @@ public class PrivacyRuleTests
     }
 
     /// <summary>Dan's burial, with one source. The page of its citation names someone living.</summary>
-    private static PublishedSite BuildWithSource(string source, string privacy = "") => Samples.BuildSite(
+    private static PublishedSite BuildWithSource(string source, string privacy = "", string citation = "", string person = "") => Samples.BuildSite(
         $"""
         <events><event handle="_death" id="E1"><type>Burial</type><dateval val="1990"/><citationref hlink="_cite"/></event></events>
-        <people>{DeadPerson.Replace("{0}", "")}{LivingPerson.Replace("{0}", "")}
+        <people>{DeadPerson.Replace("{0}", person)}{LivingPerson.Replace("{0}", "")}
         <person handle="_cat" id="I5" priv="1"><gender>F</gender><name type="Birth Name"><first>Cat</first><surname>Secret</surname></name></person></people>
-        <citations><citation handle="_cite" id="C1"><dateval val="1991"/><page>To Zoe Quick</page><sourceref hlink="_s"/></citation></citations>
+        <citations><citation handle="_cite" id="C1"><dateval val="1991"/><page>To Zoe Quick</page>{citation}<sourceref hlink="_s"/></citation></citations>
         <sources><source handle="_s" id="S1" {privacy}>{source}</source></sources>
+        <objects><object handle="_o1" id="O1"><file src="arthur.jpg" mime="image/jpeg" description="Scan 1"/></object><object handle="_o2" id="O2"><file src="arthur.jpg" mime="image/jpeg" description="Scan 2"/></object></objects>
         """,
         Samples.Media);
 

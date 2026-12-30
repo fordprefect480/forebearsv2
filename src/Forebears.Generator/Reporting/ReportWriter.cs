@@ -142,7 +142,7 @@ public static class ReportWriter
         WriteGroup(
             "### Sources shown although their titles name someone living or private",
             WithheldKind.ShownSourceTitle,
-            "Every source is listed, with a short warning below these ones. Their notes, scans and other text are still checked. To leave one out, mark the source as private in Gramps.");
+            "Every source is listed, with a short warning below these ones. Their scans are left out, and their notes and other text are still checked. To leave one out, mark the source as private in Gramps.");
 
         void WriteGroup(string heading, WithheldKind kind, string? introduction = null) => WriteList(
             report,
