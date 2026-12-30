@@ -36,14 +36,15 @@
     return document.querySelector<HTMLElement>(".opening-photo img");
   }
 
-  /** Finds a small photo on screen that leads to the page. */
+  /** Finds a small photo on screen that leads to the page. If there are several, the one the reader chose comes first. */
   function findSmallPhoto(url: string | null): HTMLElement | null {
     const page = url?.split(/[?#]/)[0];
-    const photos = [...document.querySelectorAll<HTMLElement>(".nearest a img, .life a img")];
-    return photos.find(photo => {
+    const photos = [...document.querySelectorAll<HTMLElement>(".nearest a img, .life a img, a.next-person img")];
+    const shown = photos.filter(photo => {
       const { top, bottom } = photo.getBoundingClientRect();
       return photo.closest("a")!.href === page && bottom > 0 && top < innerHeight;
-    }) ?? null;
+    });
+    return shown.find(photo => photo.closest("a") === document.activeElement) ?? shown[0] ?? null;
   }
 
   /** The site's name and menu, if they are at the top of the screen. Naming them keeps them still. */
