@@ -92,7 +92,7 @@ public sealed class WebsiteTests : IDisposable
 
         Assert.All(data.Site.People, person => Assert.Equal(
             livingPeople.Contains(person.Link.GrampsId),
-            ReadPage(person.Link.GrampsId).Contains("class=\"privacy-label\"")));
+            ReadPage(person.Link.GrampsId).Contains("class=\"privacy-strip\"")));
     }
 
     [Fact]

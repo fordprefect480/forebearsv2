@@ -5,7 +5,7 @@ namespace Forebears.Generator.Site;
 public static class PersonPage
 {
     /// <summary>States the general rule, not that this person is living, because anyone whose status is unsure is treated as living.</summary>
-    private static readonly Html PrivacyLabel = Html.Of($"""<p class="privacy-label">Details of living people are kept private</p>""");
+    private static readonly Html PrivacyStrip = Html.Of($"""<p class="privacy-strip"><span>Details of living people are kept private</span></p>""");
 
     public static Html Render(PublishedPerson person, PublishedSite site) => PageParts.RenderPage(
         site,
@@ -20,14 +20,12 @@ public static class PersonPage
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Page)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(person.Documents)),
         ],
-        person.Link.Branches);
+        person.Link.Branches,
+        person.IsTreatedAsLiving ? PrivacyStrip : null);
 
     private static Html RenderIntroduction(PublishedPerson person) => Html.Of($"""
         <div class="introduction">
-        <div class="page-line">
-        {Html.IfAny(person.Link.Line, line => Html.Of($"<p>{PageLayout.LineLabel(line)}</p>"))}
-        {(person.IsTreatedAsLiving ? PrivacyLabel : Html.Empty)}
-        </div>
+        {Html.IfAny(person.Link.Line, line => Html.Of($"""<p class="page-line">{PageLayout.LineLabel(line)}</p>"""))}
         <h1>{person.Link.Name}</h1>
         <div class="introduction-details">
         {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}

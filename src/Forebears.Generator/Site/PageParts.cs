@@ -19,12 +19,14 @@ public static class PageParts
     /// before the tabs, so that phones show it without a tap.
     /// </summary>
     /// <param name="branches">Null if the page belongs to no branch, so it never says it is outside the reader's side.</param>
-    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null)
+    /// <param name="strip">Something about the page itself, set along its top edge, apart from the content.</param>
+    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null)
     {
         var filledSections = sections.Where(section => !section.Content.IsEmpty).ToList();
         var content = Html.Of($"""
             <main class="book" id="content">
             <div class="page page-start">
+            {strip ?? Html.Empty}
             {RenderOutsideNotes(site, branches)}
             {introduction}
             {Html.Each(filledSections.Take(1), RenderSection)}
