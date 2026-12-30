@@ -24,16 +24,13 @@ public static class HomePage
         <p>The site will show that side first. You can still open everyone’s pages, and you can change this at any time.</p>
         <ul class="side-choices">
         {Html.Each(site.Lines, line => Html.Of($"""
-        <li><a class="side-choice {PageLayout.LineClass(line)}" href="{PageLayout.HomePath}?side={line.Number}"><span><b>{line.Name}</b>{RenderCurrentChoice(line.Number.ToString())}</span></a></li>
+        <li><a class="side-choice {PageLayout.LineClass(line)}" href="{PageLayout.HomePath}?side={line.Number}"><span><b>{line.Name}</b></span></a></li>
 
         """))}
-        <li class="everyone"><a class="side-choice line-none" href="{PageLayout.HomePath}?side=everyone"><span><b>Show everyone</b>{RenderCurrentChoice("everyone")}</span></a></li>
+        <li class="everyone"><a class="side-choice line-none" href="{PageLayout.HomePath}?side=everyone"><span><b>Show everyone</b></span></a></li>
         </ul>
         </div>
         """);
-
-    /// <summary>For readers who have come back to the question, so that they can keep the side they have.</summary>
-    private static Html RenderCurrentChoice(string side) => Html.Of($""" <span class="current-choice for-side" data-for="{side}">Your side now</span>""");
 
     /// <param name="line">Null for everyone.</param>
     private static Html RenderSide(PublishedSite site, FamilyLine? line, string audience)
@@ -53,7 +50,7 @@ public static class HomePage
             <button class="button">Search</button>
             </form>
             </section>
-            {Html.IfAny(highlights, LineHighlightsParts.RenderPeople)}
+            {Html.IfAny(highlights, found => LineHighlightsParts.RenderPeople(found, site.CurrentYear))}
             {Html.IfAny(highlights, LineHighlightsParts.RenderNumbers)}
             {RenderPhotos(site, line)}
             {RenderSurnames(site, line)}
@@ -116,7 +113,7 @@ public static class HomePage
             """);
     }
 
-    /// <summary>On larger screens, index tabs switch between sides. Phones use "Change" in the header.</summary>
+    /// <summary>On larger screens, index tabs switch between sides. Phones use the list in the header.</summary>
     private static Html RenderSideTabs(PublishedSite site, FamilyLine? current) => Html.Of($"""
         <nav class="side-tabs needs-script" aria-label="Sides of the family">
         <ul>

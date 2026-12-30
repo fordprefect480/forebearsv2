@@ -11,7 +11,7 @@ public static class FamilyPage
         family.Line,
         Html.Of($"""
             <div class="introduction introduction-plain">
-            {Html.IfAny(family.Line, line => Html.Of($"""<p class="page-line">{PageLayout.LineLabel(line)}</p>"""))}
+            {Html.IfAny(family.Line, PageParts.RenderPageLine)}
             <h1>{family.Page.Title}</h1>
             </div>
             """),

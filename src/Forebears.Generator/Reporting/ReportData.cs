@@ -28,7 +28,7 @@ public sealed record ReportData(
             memberships,
             livingStatuses,
             TaggingGapFinder.Find(tree, settings, memberships),
-            PublishedSiteBuilder.Build(tree, settings, memberships, livingStatuses, mediaFolder),
+            PublishedSiteBuilder.Build(tree, settings, memberships, livingStatuses, today.Year, mediaFolder),
             FindWarnings(tree, settings));
     }
 

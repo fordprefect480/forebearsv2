@@ -25,7 +25,7 @@ public static class PersonPage
 
     private static Html RenderIntroduction(PublishedPerson person) => Html.Of($"""
         <div class="introduction">
-        {Html.IfAny(person.Link.Line, line => Html.Of($"""<p class="page-line">{PageLayout.LineLabel(line)}</p>"""))}
+        {Html.IfAny(person.Link.Line, PageParts.RenderPageLine)}
         <h1>{person.Link.Name}</h1>
         <div class="introduction-details">
         {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}

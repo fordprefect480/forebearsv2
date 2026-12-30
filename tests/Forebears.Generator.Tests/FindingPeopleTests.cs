@@ -156,6 +156,24 @@ public sealed class FindingPeopleTests
     }
 
     [Fact]
+    public void The_note_names_the_side_of_the_page_and_then_the_reader_s()
+    {
+        var birch = Site.People.First(person => person.Link.Line?.Number == 2 && !person.Link.Branches.Contains(1));
+        var noLine = Site.People.First(person => person.Link.Line is null && !person.Link.Branches.Contains(1));
+
+        Assert.Contains("This page is from the Birch Line. You’re browsing as the Ashford Line.", PersonPage.Render(birch, Site).ToString());
+        Assert.Contains("This page is from another part of the family. You’re browsing as the Ashford Line.", PersonPage.Render(noLine, Site).ToString());
+    }
+
+    [Fact]
+    public void The_line_above_a_name_links_to_its_home_page()
+    {
+        var birch = Site.People.First(person => person.Link.Line?.Number == 2);
+
+        Assert.Contains("href=\"../index.html?side=2\">Birch Line</a>", PersonPage.Render(birch, Site).ToString());
+    }
+
+    [Fact]
     public void The_pages_for_finding_people_offer_a_correction_link()
     {
         Html[] pages = [HomePage.Render(Site), SurnameListPage.Render(Site), SurnamePage.Render(Site.Surnames[0], Site), SearchPage.Render(Site)];
@@ -170,7 +188,7 @@ public sealed class FindingPeopleTests
 
         Assert.Contains("There are 5 in other parts of the family.", calder);
         Assert.Contains("href=\"calder.html?others\"", calder);
-        Assert.DoesNotContain("?side=", calder);
+        Assert.DoesNotContain("?side=", calder[calder.IndexOf("<main", StringComparison.Ordinal)..]); // The header's list of sides has such links.
     }
 
     [Fact]

@@ -79,6 +79,7 @@ public sealed class PublishedSiteBuilder
         SiteSettings settings,
         IReadOnlyDictionary<Person, BranchMembership> memberships,
         IReadOnlyDictionary<Person, LivingStatus> livingStatuses,
+        int currentYear,
         MediaFolder? mediaFolder)
     {
         var builder = new PublishedSiteBuilder(tree, settings, memberships, livingStatuses, mediaFolder);
@@ -92,6 +93,7 @@ public sealed class PublishedSiteBuilder
         return new PublishedSite(
             settings.SiteName,
             settings.CorrectionsEmailAddress,
+            currentYear,
             settings.Branches.Select(branch => builder.lines[branch]).ToList(),
             people,
             families,

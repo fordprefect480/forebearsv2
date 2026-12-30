@@ -49,15 +49,30 @@ public static class PageLayout
             Html.Of($"""<a href="{pathToRoot}{path}"{((title ?? "Home") == name ? Html.Of($" aria-current=\"page\"") : Html.Empty)}>{name}</a>""");
     }
 
-    /// <summary>Has a name for every possible choice. The styles show only the reader's own.</summary>
-    private static Html RenderChosenSide(PublishedSite site, string pathToRoot) => Html.Of($"""
-        <p class="chosen-side">
-        {Html.Each(site.Lines, line => Html.Of($"""<span class="line-label for-side {LineClass(line)}" data-for="{line.Number}">{line.Name}</span>"""))}
-        <span class="line-label for-side line-none" data-for="everyone">Everyone</span>
-        <a class="for-side" data-for="1 2 3 4 everyone" href="{pathToRoot}{HomePath}?choose">Change<span class="for-screen-readers"> your side of the family</span></a>
-        <a class="for-side" data-for="none" href="{pathToRoot}{HomePath}?choose">Choose your side of the family</a>
-        </p>
-        """);
+    /// <summary>
+    /// The reader's side, which opens a list of all of them. It has a name for every possible choice, and the styles
+    /// show only the reader's own. The list holds links, so that moving through it with a keyboard changes nothing.
+    /// </summary>
+    private static Html RenderChosenSide(PublishedSite site, string pathToRoot)
+    {
+        return Html.Of($"""
+            <details class="chosen-side">
+            <summary><span class="for-side for-screen-readers" data-for="1 2 3 4 everyone">Your side of the family: </span>{Html.Each(site.Lines, line => RenderName(line.Name, line, line.Number.ToString(CultureInfo.InvariantCulture)))}{RenderName("Everyone", null, "everyone")}<span class="for-side" data-for="none">Choose your side of the family</span></summary>
+            <ul>
+            {Html.Each(site.Lines, line => RenderChoice(line.Name, line, line.Number.ToString(CultureInfo.InvariantCulture)))}
+            {RenderChoice("Everyone", null, "everyone")}
+            </ul>
+            </details>
+            """);
+
+        Html RenderName(string name, FamilyLine? line, string side) =>
+            Html.Of($"""<span class="line-label for-side {LineClass(line)}" data-for="{side}">{name}</span>""");
+
+        Html RenderChoice(string name, FamilyLine? line, string side) => Html.Of($"""
+            <li><a class="{LineClass(line)}" href="{pathToRoot}{HomePath}?side={side}"><span class="line-label">{name}</span> <span class="current-choice for-side" data-for="{side}">Your side</span></a></li>
+
+            """);
+    }
 
     /// <summary>Repeats a template for each side, then for everyone. The styles show only the reader's own.</summary>
     public static Html ForEachSide(PublishedSite site, Func<FamilyLine?, string, Html> template) => Html.Join(site.Lines

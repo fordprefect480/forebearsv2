@@ -49,7 +49,7 @@
     const side = isSide(requestedSide) ? requestedSide : isSide(storedSide) ? storedSide : "none";
     document.documentElement.dataset.side = side;
     document.documentElement.toggleAttribute("data-shows-others", address.has("others"));
-    document.documentElement.toggleAttribute("data-choosing", pageAsksForSide && (side === "none" || address.has("choose")));
+    document.documentElement.toggleAttribute("data-choosing", pageAsksForSide && side === "none");
 
     // If nothing could be stored, the address is the only record of the answer.
     if (address.has("side") && storedSide === side) {
@@ -59,10 +59,32 @@
 
   markPage();
 
+  /** The list of sides stays open by itself until its button is pressed again, so this closes it sooner. */
+  function closeSideList(): void {
+    document.querySelector(".chosen-side")?.removeAttribute("open");
+  }
+
+  function closeSideListIfOutside(event: Event): void {
+    if (!(event.target instanceof Element && event.target.closest(".chosen-side"))) {
+      closeSideList();
+    }
+  }
+
   // Going back can bring up a page as it was before the side was changed.
   addEventListener("pageshow", event => {
     if (event.persisted) {
       markPage();
+      closeSideList();
+    }
+  });
+
+  addEventListener("click", closeSideListIfOutside);
+  addEventListener("focusin", closeSideListIfOutside);
+  addEventListener("keydown", event => {
+    const button = document.querySelector<HTMLElement>(".chosen-side[open] summary");
+    if (event.key === "Escape" && button !== null) {
+      closeSideList();
+      button.focus();
     }
   });
 })();

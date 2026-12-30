@@ -7,10 +7,12 @@ namespace Forebears.Generator.Publishing;
 /// Everything the website may show. Page templates receive only these types, never the family tree itself,
 /// so they have no way to show a private record or a living person's details.
 /// </summary>
+/// <param name="CurrentYear">The year the site was built.</param>
 /// <param name="Withheld">What was left out and why. For the owner's report only.</param>
 public sealed record PublishedSite(
     string SiteName,
     string CorrectionsEmailAddress,
+    int CurrentYear,
     IReadOnlyList<FamilyLine> Lines,
     IReadOnlyList<PublishedPerson> People,
     IReadOnlyList<PublishedFamily> Families,

@@ -153,7 +153,7 @@ components:
 
 **Creative North Star: "The Address Book"**
 
-Each person has a white page in the family's address book, lying on a pale desk tinted with the line's colour. Their name is large at the top, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.
+Each person has a white page in the family's address book, lying on a pale desk tinted with the colour of the reader's side. Their name is large at the top, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.
 
 The design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.
 
@@ -161,11 +161,11 @@ The person page came first. Family, place, source, photo and scan pages use the 
 
 **Key Characteristics:**
 
-- White page on a pale desk tinted with the line's colour, with no shadows
+- White page on a pale desk tinted with the colour of the reader's side, with no shadows
 - One line colour for each page
 - Index tabs with a square left side and a rounded right side
 - Ruled rows with a heading column on larger screens
-- One typeface, never smaller than 20px on screen, except for captions and the sources under an event (18px)
+- One typeface, never smaller than 20px on screen, except for captions, the sources under an event and the years in "People to read about" (18px)
 - Static HTML and CSS, with no animation. A little JavaScript remembers the reader's side of the family, runs the search and helps readers step through photos
 
 ## Colors
@@ -204,13 +204,13 @@ Each line has three tints, set with `--line`. `--tab-tint` fills the side tabs t
 | 3 | #b7cfc4 | #c6e8d3 | #dbe4e3 |
 | 4 | #d0c0d8 | #e8d6f4 | #e2e0e9 |
 
-The desk takes the line of the page: the side on a home page, and the person's own line on their page, even for a reader from another side. Pages with no line, such as search and surnames, take the reader's side. Text on every tint is Ink, with a contrast of at least 8.8:1.
+The desk takes the reader's side on every page, matching the button in the header, so it does not change as they read about other sides. It is Desk Grey for "Everyone". Until a side is chosen, it takes the line of the page. Text on every tint is Ink, with a contrast of at least 8.8:1.
 
 ### Named Rules
 
 **The Named Line Rule.** The line is named in text at the top of a person's page, in search results and in surname lists. The soft tab behind a link to a person is only a hint, and opening the link names the line. Grey means the person has no line.
 
-**The One Line Rule.** A page takes one line colour, except where the reader is choosing between lines: the first question and the side tabs. Apart from that, another line's colour appears only in the small marker beside that line's name, and in the soft tab behind a link to a person.
+**The One Line Rule.** A page takes one line colour, except where the reader is choosing between lines: the first question and the side tabs. The desk is tinted for the reader's side instead. Apart from that, another line's colour appears only in the small marker beside that line's name, and in the soft tab behind a link to a person.
 
 ## Typography
 
@@ -228,12 +228,12 @@ Gabarito is rounded and friendly but clear at large sizes. It is self-hosted in 
 - **Life dates** (400, 1.5rem, line height 1.3): the dates beneath the name.
 - **Title** (600, 1.4375rem, line height 1.25): relatives' names and the titles of timeline events. Document titles use the same size with a line height of 1.3.
 - **Body** (400, 1.25rem, line height 1.5): everything else, including family row headings. Notes, document details and text in rows are at most 65ch wide.
-- **Source details** (400, 1.125rem, line height 1.5): the sources that open under an event, and the captions below photos and scans, in grey (#565e6c). Nothing else is this small.
+- **Source details** (400, 1.125rem, line height 1.5): the sources that open under an event, the captions below photos and scans, and the years in "People to read about", in grey (#565e6c). Nothing else is this small.
 - **Body strong** (600, 1.25rem, line height 1.5): names and dates on place pages, the people at a shared event, tabs and the correction button. Event titles on place pages are in regular Body text.
 
 ### Named Rules
 
-**The 20px Rule.** No text on screen is smaller than 1.25rem (20px at the browser's default size). The two exceptions, chosen by the owner, are an event's opened sources and the captions below photos and scans. Both are 1.125rem (18px) and grey, so that they do not compete with the event or the photo. Print sets body text at 12pt.
+**The 20px Rule.** No text on screen is smaller than 1.25rem (20px at the browser's default size). The three exceptions, chosen by the owner, are an event's opened sources, the captions below photos and scans, and the years in "People to read about". All are 1.125rem (18px) and grey, so that they do not compete with the event, photo or name. The years also need to fit on one line. Print sets body text at 12pt.
 
 ## Layout
 
@@ -300,7 +300,7 @@ In lists, the tab reaches 0.6rem to the left so that the name lines up with the 
 
 ### Line label
 
-A small tab-shaped marker in the line's colour, followed by the line's name in ink. It appears above the name of a person or family at the top of their page, and in the header. Search results and surname lists show only its text, because the tab behind the name already has the colour.
+A small tab-shaped marker in the line's colour, followed by the line's name in ink. It appears above the name of a person or family at the top of their page, where it links to that line's home page, and in the header. Like the side tabs, the link makes that line the reader's side. Search results and surname lists show only its text, because the tab behind the name already has the colour.
 
 ### Privacy strip
 
@@ -360,23 +360,23 @@ Each document has a bold title, then its author, publication details, citations,
 
 ### Site header
 
-On the desk above every page: the site name (a link home), "Home", "Surnames", "Search", then the reader's side with its line label and "Change". The current page's link is bold. Before a side is chosen, the last link is "Choose your side of the family". On phones the header takes three short rows and is not sticky.
+On the desk above every page: the site name (a link home), "Home", "Surnames", "Search", then a white button with the reader's side and its line label. The current page's link is bold. The button opens a list of all the sides and "Everyone", with "Your side" beside the current one, and choosing one opens its home page. The list closes when the reader presses Escape or goes elsewhere on the page. Before a side is chosen, the button says "Choose your side of the family". On phones the header takes three short rows and is not sticky.
 
 ### The question
 
-"Which side of the family are you from?" appears on the home page until it is answered, and again after "Change". Each answer is a large index tab filled with its line colour, with the line's name. "Show everyone" is a shorter grey tab below. Someone changing sides sees "Your side now" on the current one, which they can choose to keep it.
+"Which side of the family are you from?" appears on the home page until it is answered. After that, the header changes the side. Each answer is a large index tab filled with its line colour, with the line's name. "Show everyone" is a shorter grey tab below.
 
 ### Home page
 
 One for each side, in its line colour: the family's name, such as "Ashford Family", the search box, people to read about, the family in numbers, up to six photos, then the most common surnames, with the most people first. It features no single person. The family's name comes from the line's name in the settings: a final "Line" or "family" becomes "Family", and any other name is used as it is. "Everyone" has the search box, photos and surnames. From 64rem, side tabs on the page's right edge switch between sides. The current one has the full line colour and is wider. The others have their line's tint and Ink text.
 
-**People to read about** lists up to six people of the line who have died and have the most events, photos, notes and sources, in order of birth. Births of their children do not count. Each has a ruled row with their name, dates and a small photo, if there is one, and a bar from birth to death in the line colour. All the bars share one scale of round years, with Rule Grey lines, so that readers can see whose lives overlapped. A bar has the shape of an index tab, and a dot means that only one of the two dates is known. From 48rem, the names, scale and photos form three columns. Below that, each bar sits under its name. The bars only repeat the dates, so screen readers skip them. With fewer than two people, the section is left out.
+**People to read about** lists up to six people of the line who have died and have the most events, photos, notes and sources, in order of birth. Births of their children do not count. Each has a ruled row with their name, years and a small photo, if there is one, and a bar from birth to death in the line colour. All the bars share one scale of round years, with Rule Grey lines, that stops at the current year, which has no line or label of its own, so that readers can see whose lives overlapped. From 48rem a bar has the shape of an index tab. A dot means that only one of the two dates is known. From 48rem, the names, scale and photos form three columns. Below that there is no grid: each life is a slim Rule Grey track (0.5rem) under the name and years, with the years lived in the line colour, and the track also separates one person from the next. Days and months are left out, so that the years fit on one line and the rows stay short. The bars only repeat the years, so screen readers skip them. With fewer than two people, the section is left out.
 
 **The family in numbers** gives the number of people on the side, the earliest birth, the longest life, the largest family, the place with the most events and the most common first names. Each sits under a rule, with its value at 1.9rem in Ink and a link below. The number of people and the first names include living people, as the surname list does. Nobody treated as living is named in the others. A fact is left out if there is too little to compare. Everything comes from what the site already shows.
 
 ### Showing one side
 
-The chosen side filters lists, counts, search and home page photos. It never blocks a page. A person, family, place or photo page outside it has a bordered note above the title: "You’re viewing the Ashford Line. This page is from another side." It says where the reader is, not that the person does not belong. Source pages have no note.
+The chosen side filters lists, counts, search and home page photos. It never blocks a page. A person, family, place or photo page outside it has a bordered note above the title: "This page is from the Birch Line. You’re browsing as the Ashford Line." A page with no line of its own says "another part of the family" instead. It names the page's side first, because that is what the reader is looking at. Source pages have no note.
 
 Search and surname pages say how many people they leave out, and offer to show them on that page. Doing so never changes the reader's saved side. Lists leave out the reader's own line label, because it would be on nearly every row.
 
@@ -394,7 +394,7 @@ Results appear while typing, people before places, in the same style as a list o
 
 - **Do** take line colours from `--line`, and let the settings order decide which one a page uses.
 - **Do** put the line's name beside its colour in ink.
-- **Do** keep all screen text at 1.25rem or larger, except captions and an event's opened sources.
+- **Do** keep all screen text at 1.25rem or larger, except captions, an event's opened sources and the years in "People to read about".
 - **Do** underline links in text, lists and the correction button. Tabs rely on their shape and gain an underline on hover.
 - **Do** keep the visible focus outline (0.2rem, in the line colour).
 - **Do** leave out empty sections and their tabs.

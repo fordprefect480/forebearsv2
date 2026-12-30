@@ -27,7 +27,7 @@ public static class PageParts
             <main class="book" id="content">
             <div class="page page-start">
             {strip ?? Html.Empty}
-            {RenderOutsideNotes(site, branches)}
+            {RenderOutsideNotes(site, line, branches)}
             {introduction}
             {Html.Each(filledSections.Take(1), RenderSection)}
             </div>
@@ -51,12 +51,17 @@ public static class PageParts
         """);
 
     /// <summary>One note for each side the page is not part of. The styles show only the one for the reader's side.</summary>
-    private static Html RenderOutsideNotes(PublishedSite site, BranchNumbers? branches) => Html.Each(
+    private static Html RenderOutsideNotes(PublishedSite site, FamilyLine? pageLine, BranchNumbers? branches) => Html.Each(
         site.Lines.Where(line => branches?.Contains(line.Number) == false),
         line => Html.Of($"""
-            <p class="outside-note for-side" data-for="{line.Number}">You’re viewing the {line.Name}. This page is from another side.</p>
+            <p class="outside-note for-side" data-for="{line.Number}">This page is from {(pageLine is null ? "another part of the family" : $"the {pageLine.Name}")}. You’re browsing as the {line.Name}.</p>
 
             """));
+
+    /// <summary>The line of the person or family, above their name. It opens the line's home page, which becomes the reader's side.</summary>
+    public static Html RenderPageLine(FamilyLine line) => Html.Of($"""
+        <p class="page-line"><a class="line-label {PageLayout.LineClass(line)}" href="{PathToRoot}{PageLayout.HomePath}?side={line.Number}">{line.Name}</a></p>
+        """);
 
     public static Html RenderLink(PageLink page) => RenderLink(page, PathToRoot);
 
