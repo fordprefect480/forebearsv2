@@ -32,8 +32,8 @@
     }
   }
 
-  function findPortrait(): HTMLElement | null {
-    return document.querySelector<HTMLElement>(".page-start .opening-photo img");
+  function findPortrait(): HTMLImageElement | null {
+    return document.querySelector<HTMLImageElement>(".page-start .opening-photo img");
   }
 
   /** The link that a photo belongs to. On the card of someone to meet, it is on the name and covers the photo. */
@@ -42,9 +42,9 @@
   }
 
   /** Finds a small photo on screen that leads to the page. If there are several, the one the reader chose comes first. */
-  function findSmallPhoto(url: string | null): HTMLElement | null {
+  function findSmallPhoto(url: string | null): HTMLImageElement | null {
     const page = url?.split(/[?#]/)[0];
-    const photos = [...document.querySelectorAll<HTMLElement>(".nearest a img, .life a img, a.next-person img, .meet .opening-photo img")];
+    const photos = [...document.querySelectorAll<HTMLImageElement>("a img, .meet .opening-photo img")];
     const shown = photos.filter(photo => {
       const { top, bottom } = photo.getBoundingClientRect();
       return findLink(photo).href === page && bottom > 0 && top < innerHeight;
@@ -59,21 +59,27 @@
   }
 
   /** Moves the photo from one page to the other. Without one at both ends, the page changes at once. */
-  function move(transition: ViewTransition, photo: HTMLElement | null, isShrinking: boolean): void {
+  function move(transition: ViewTransition, photo: HTMLImageElement | null, isShrinking: boolean): void {
     if (photo === null) {
       transition.skipTransition();
       return;
     }
 
-    const names = new Map([[photo, isShrinking ? "shrinking-portrait" : "growing-portrait"]]);
+    const names = new Map<HTMLElement, string>([[photo, isShrinking ? "shrinking-portrait" : "growing-portrait"]]);
     const header = findHeader();
     if (header !== null) {
       names.set(header, "site-header");
     }
 
     names.forEach((name, element) => element.style.setProperty("view-transition-name", name));
+    // The styles draw this photo in the moving frame.
+    const root = document.documentElement;
+    root.style.setProperty("--moving-photo", `url("${photo.src}")`);
     // The browser may keep this page to go back to, so the names must not stay behind.
-    const clear = () => names.forEach((_, element) => element.style.removeProperty("view-transition-name"));
+    const clear = () => {
+      names.forEach((_, element) => element.style.removeProperty("view-transition-name"));
+      root.style.removeProperty("--moving-photo");
+    };
     transition.finished.then(clear, clear);
   }
 
