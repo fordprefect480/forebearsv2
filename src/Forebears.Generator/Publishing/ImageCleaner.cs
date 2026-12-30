@@ -7,20 +7,21 @@ public sealed record CleanImage(byte[] Content, int Width, int Height, string Ex
 
 /// <summary>
 /// Removes the details that cameras and photo programs hide inside images, such as names, dates and GPS
-/// positions. The picture itself is not changed. Only JPEG and PNG are supported.
+/// positions. A JPEG or PNG keeps its picture exactly. A TIFF, BMP or GIF becomes a JPEG.
 /// </summary>
 public static class ImageCleaner
 {
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
     private static readonly string[] PngChunksToKeep = ["IHDR", "PLTE", "tRNS", "gAMA", "cHRM", "sRGB", "iCCP", "pHYs", "IDAT", "IEND"];
 
-    /// <summary>Returns null if the content is not a JPEG or PNG that can be cleaned safely.</summary>
+    /// <summary>Returns null if the content is not an image that can be cleaned safely.</summary>
     public static CleanImage? Clean(byte[] content)
     {
         try
         {
             return content.AsSpan().StartsWith(PngSignature) ? CleanPng(content)
                 : content is [0xff, 0xd8, ..] ? CleanJpeg(content)
+                : ImageConverter.CanRead(content) ? ImageConverter.Convert(content)
                 : null;
         }
         catch (Exception exception) when (exception is ArgumentOutOfRangeException or IndexOutOfRangeException)

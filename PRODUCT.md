@@ -40,7 +40,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 
 - Input is a `.gramps` XML export (gzipped or plain), a local media folder and a settings file.
 - The owner edits in Gramps, then regenerates and publishes. Nothing is edited on the site.
-- Relatives send corrections through a "Suggest a correction" email link on each page.
+- Relatives send corrections through a "Suggest a correction" email link on each page. Pages of people who have died and have no photo also have a "Send a photo" email link.
 - Relatives may share links with each other, including links to a particular tree view.
 - Work proceeds through the brief's five milestones, stopping after each for the owner to check. Publishing (milestone 3) comes last, after search and the tree, so that relatives first see a finished site.
 
@@ -66,9 +66,9 @@ A private archive generated from the owner's own Gramps research. It is organise
 - Births, baptisms, marriages and similar events shared with someone living or private are left out completely, because their dates belong to that person too. So are events recorded on a family with a living or private partner.
 - Group photos that include a living person are left out and listed in the report.
 - Document scans linked to a living person or a private record are left out and listed in the report. The generator cannot read scans, so the owner marks any other scan that names a living person as private in Gramps.
-- Every source is listed, even if its title names someone living or private. Its scans are left out, because the generator cannot read them. A short message below it says that some details may be left out, and the report lists it. Sources and citations marked private in Gramps are still left out.
+- Every source is listed, even if its title names someone living or private. Its scans are left out, because the generator cannot read them. A short message on its own page says that some details may be left out, and the report lists it. Sources and citations marked private in Gramps are still left out.
 - Citation titles are shown in the same way, with the same message and a place in the report. This was the owner's choice, so that a date such as "9 April 1927" never stands without saying what it was.
-- Notes and other text, apart from source and citation titles, that contain a living or private person's full name are left out and listed in the report. First names alone cannot be recognised.
+- Notes and other text, apart from source and citation titles, that contain a living or private person's full name are left out and listed in the report. First names alone cannot be recognised. A name that is only part of the longer name of someone who has died, such as "Owen Moss" in "Owen James Moss", is taken to be theirs. The same rule applies to photos, scans and source titles. If it could be either person, it is left out.
 - The rules apply to every output file, including search and tree data. Hiding data in the browser is not enough.
 - The branch choice is a convenience, not a security barrier. Cloudflare Access is the barrier.
 

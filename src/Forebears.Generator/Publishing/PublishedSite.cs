@@ -22,6 +22,9 @@ public sealed record PublishedSite(
     IReadOnlyList<ImageToCopy> Images,
     IReadOnlyList<WithheldItem> Withheld)
 {
+    /// <summary>Shown in place of the name of someone private.</summary>
+    public const string NameWithheld = "Name withheld";
+
     public IReadOnlyList<PublishedSurname> Surnames { get; } = PublishedSurname.GroupPeople(People);
 }
 

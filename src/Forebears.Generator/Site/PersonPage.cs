@@ -18,7 +18,7 @@ public static class PersonPage
         person.Link.Page,
         person.Link.GrampsId,
         person.Link.Line,
-        RenderIntroduction(person),
+        RenderIntroduction(person, site),
         [
             new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(person.Events, person.Link.Page)),
             new PageSection("notes", "Notes", "Notes", RenderNotes(person)),
@@ -28,10 +28,11 @@ public static class PersonPage
         ],
         person.Link.Branches,
         person.IsTreatedAsLiving ? PrivacyStrip : null,
-        startsWithTabs: true);
+        startsWithTabs: true,
+        asksForPhoto: person is { IsTreatedAsLiving: false, Portrait: null });
 
     /// <summary>The person before anything else: their name, their life in a sentence or two, and their photo.</summary>
-    private static Html RenderIntroduction(PublishedPerson person) => Html.Of($"""
+    private static Html RenderIntroduction(PublishedPerson person, PublishedSite site) => Html.Of($"""
         <div class="opening">
         <div class="opening-words">
         {Html.IfAny(person.Link.Line, PageParts.RenderPageLine)}
@@ -41,7 +42,7 @@ public static class PersonPage
         </div>
         {Html.IfAny(person.Portrait, portrait => RenderPortrait(portrait, person.Link.Name))}
         </div>
-        {(person.IsTreatedAsLiving ? Html.Empty : RenderNearestFamily(person))}
+        {(person.IsTreatedAsLiving ? Html.Empty : RenderNearestFamily(person, site))}
         """);
 
     /// <summary>A photo with too few pixels to fill the space is shown at about its own size.</summary>
@@ -56,7 +57,7 @@ public static class PersonPage
         $"--shape: {Math.Clamp((double)portrait.Width / portrait.Height, NarrowestShape, WidestShape):0.###}; --photo-width: {portrait.Width}px");
 
     /// <summary>The closest family in brief. Living people have only their family lists, so they do not need it.</summary>
-    private static Html RenderNearestFamily(PublishedPerson person)
+    private static Html RenderNearestFamily(PublishedPerson person, PublishedSite site)
     {
         var children = person.Couples.SelectMany(couple => couple.Children).Where(IsOwnFamily).DistinctBy(child => child.GrampsId).ToList();
         var partners = person.Couples.Select(couple => couple.Partner).OfType<PersonLink>().DistinctBy(partner => partner.GrampsId).ToList();
@@ -80,8 +81,14 @@ public static class PersonPage
             <dt>{heading}</dt>
             <dd>{(people.Count > MostNearestNames
                 ? Html.Of($"""<a href="#family">{people.Count}<span class="for-screen-readers"> {heading.ToLowerInvariant()}</span></a>""")
-                : Html.Join(people.Select(relative => Html.Of($"""<a href="{PageParts.PathToRoot}{relative.Page.Path}">{relative.Name}</a>""")), ", "))}</dd>
+                : Html.Join(people.Select(RenderNearestName)))}</dd>
             </div>
+
+            """);
+
+        // The name follows, so the face needs no description of its own.
+        Html RenderNearestName(PersonLink relative) => Html.Of($"""
+            <a href="{PageParts.PathToRoot}{relative.Page.Path}">{Html.IfAny(site.People.FirstOrDefault(other => other.Link.GrampsId == relative.GrampsId)?.Portrait, portrait => Html.Of($"""<img src="{PageParts.PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" loading="lazy" alt="">"""))}<span>{relative.Name}</span></a>
 
             """);
     }

@@ -108,8 +108,33 @@ public sealed class WebsiteTests : IDisposable
     {
         var page = ReadPage("I0001");
 
-        Assert.Contains("<a href=\"../people/I0008.html\">William Ashford</a>", page);
+        // William has a photo, and Edith does not.
+        Assert.Matches("<a href=\"../people/I0008.html\"><img src=\"[^\"]+\" width=\"\\d+\" height=\"\\d+\" loading=\"lazy\" alt=\"\"><span>William Ashford</span></a>", page);
+        Assert.Contains("><span>Edith Moss</span></a>", page);
         Assert.Contains("<a href=\"#family\">15<span", page);
+    }
+
+    [Fact]
+    public void Only_people_who_have_died_and_have_no_photo_ask_for_one()
+    {
+        Assert.All(data.Site.People, person => Assert.Equal(
+            !person.IsTreatedAsLiving && person.Portrait is null,
+            ReadPage(person.Link.GrampsId).Contains("Send a photo")));
+    }
+
+    [Fact]
+    public void Everyone_who_has_died_and_has_family_has_a_summary() =>
+        Assert.All(data.Site.People.Where(person => !person.IsTreatedAsLiving && person.Parents.Count + person.Couples.Count > 0), person => Assert.NotNull(person.Summary));
+
+    [Fact]
+    public void Sources_show_one_scan_and_lead_to_the_rest()
+    {
+        var documents = data.Site.People.SelectMany(person => person.Documents.Select(document => (Page: ReadPage(person.Link.GrampsId), document))).Where(entry => entry.document.Scans.Count > 0).ToList();
+
+        Assert.NotEmpty(documents);
+        Assert.All(documents, entry => Assert.Contains(
+            entry.document.Scans.Count == 1 ? $"scan-preview\"><a href=\"../{entry.document.Scans[0].PagePath}\"" : $"scan-preview\"><a href=\"../{entry.document.Source.Path}#scans\"",
+            entry.Page));
     }
 
     [Fact]
@@ -291,7 +316,7 @@ public sealed class WebsiteTests : IDisposable
         var birth = Assert.Single(ReadPage("I0001").Split("<li class="), item => item.Contains(">Born</h3>"));
         Assert.Contains("""<summary>1 source<span class="for-screen-readers"> for Birth</span></summary>""", birth);
         Assert.Contains("Entry 114, 20 March 1901", birth);
-        Assert.Contains("See larger scan: Birth register entry", birth);
+        Assert.Contains("See the citation<", birth);
 
         var undated = ReadPage("I0003").Split("<ul class=\"undated\">")[1];
         Assert.Contains("""1 source<span class="for-screen-readers"> for Membership</span>""", undated);

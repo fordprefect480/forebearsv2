@@ -10,7 +10,6 @@ namespace Forebears.Generator.Publishing;
 /// </summary>
 public sealed class PublishedSiteBuilder
 {
-    private const string NameWithheld = "Name withheld";
 
     private readonly IReadOnlyDictionary<Person, BranchMembership> memberships;
     private readonly Dictionary<BranchSettings, FamilyLine> lines;
@@ -154,18 +153,18 @@ public sealed class PublishedSiteBuilder
                 .Concat(events.SelectMany(entry => entry.Event.Attachments.Citations))
                 .Concat(openFamilies.SelectMany(family => family.Attachments.Citations)), links[person].Page),
         };
-        return published with { Summary = Summarise(published, events) };
+        return published with { Summary = Summarise(published, person.Gender, events) };
     }
 
     /// <param name="events">In the same order as the published events.</param>
-    private string? Summarise(PublishedPerson person, List<PersonalEvent> events)
+    private string? Summarise(PublishedPerson person, Gender gender, List<PersonalEvent> events)
     {
         var birthplace = events.FirstOrDefault(entry => entry.IsOwn("Birth"))?.Event.Place;
         var birthCountry = places.FindCountry(birthplace);
         var arrival = events
             .Zip(person.Events, (entry, published) => (Country: places.FindCountry(entry.Event.Place), Event: published, IsArrival: entry.IsOwn("Immigration")))
             .FirstOrDefault(entry => entry.IsArrival && entry.Country is not null && birthCountry is not null && entry.Country != birthCountry);
-        return LifeSummary.Describe(person, places.DescribeTown(birthplace), arrival.Country is null ? null : (arrival.Country, arrival.Event));
+        return LifeSummary.Describe(person, gender, places.DescribeTown(birthplace), arrival.Country is null ? null : (arrival.Country, arrival.Event));
     }
 
     /// <summary>A family needs a visible partner, and someone else to connect them to.</summary>
@@ -251,7 +250,7 @@ public sealed class PublishedSiteBuilder
         var mainLine = memberships[person].MainLine;
         return new PersonLink(
             person.GrampsId,
-            person.PublicName ?? NameWithheld,
+            person.PublicName ?? PublishedSite.NameWithheld,
             livingPeople.Contains(person) ? null : DescribeLifeDates(person),
             mainLine is null ? null : lines[mainLine])
         {

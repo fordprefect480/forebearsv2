@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Forebears.Generator.Model;
 
 namespace Forebears.Generator.Publishing;
 
@@ -20,15 +21,20 @@ public static partial class LifeSummary
 
     /// <summary>Returns null if there is nothing to say.</summary>
     /// <param name="person">Someone treated as having died, with their events.</param>
+    /// <param name="gender">As recorded in Gramps, for "son" or "daughter".</param>
     /// <param name="birthplace">The town or larger place, such as "Wattle Creek, New South Wales".</param>
     /// <param name="arrival">The country they moved to, if it was not the one they were born in, and the event.</param>
-    public static string? Describe(PublishedPerson person, string? birthplace, (string Country, PublishedEvent Event)? arrival)
+    public static string? Describe(PublishedPerson person, Gender gender, string? birthplace, (string Country, PublishedEvent Event)? arrival)
     {
+        // "Married Edith in 1911, had 19 children" would say that all of them were hers.
+        var spouses = FindMarriages(person.Events).Select(marriage => marriage.Partner!.GrampsId).ToHashSet();
+        var isWithMarriages = spouses.Count == 0 || person.Couples.Where(couple => couple.Children.Count > 0).All(couple => couple.Partner is { } partner && spouses.Contains(partner.GrampsId));
         var sentences = new[]
         {
             FindOccupation(person.Events),
-            DescribeBirth(person, birthplace),
-            DescribeLife(person, arrival),
+            DescribeBirth(person, gender, birthplace),
+            isWithMarriages ? null : DescribeChildren(person),
+            DescribeLife(person, isWithMarriages, arrival),
         }.OfType<string>().Select(sentence => $"{TextFormat.CapitaliseFirst(sentence).TrimEnd('.')}.").ToList();
         return sentences.Count == 0 ? null : string.Join(" ", sentences);
     }
@@ -43,10 +49,10 @@ public static partial class LifeSummary
         .ThenByDescending(group => group.Sum(entry => entry.Days))
         .FirstOrDefault()?.Key;
 
-    private static string? DescribeBirth(PublishedPerson person, string? birthplace)
+    private static string? DescribeBirth(PublishedPerson person, Gender gender, string? birthplace)
     {
         var childCount = person.Siblings.Count(sibling => sibling.Relationship is null) + 1;
-        var family = person.Parents.Count > 0 && childCount >= FewestChildrenToMention ? $"one of {childCount} children" : null;
+        var family = person.Parents.Count > 0 && childCount >= FewestChildrenToMention ? $"one of {childCount} children" : DescribeParents(person, gender);
 
         // Some births have a place such as "At Sea".
         var birth = birthplace is null ? null
@@ -55,12 +61,39 @@ public static partial class LifeSummary
         return birth is null ? family : family is null ? birth : $"{birth}, {family}";
     }
 
-    private static string? DescribeLife(PublishedPerson person, (string Country, PublishedEvent Event)? arrival)
+    /// <summary>Returns, for example, "daughter of William Ashford and Edith Moss". Null unless every parent shown is a birth parent with a name.</summary>
+    private static string? DescribeParents(PublishedPerson person, Gender gender)
+    {
+        if (person.Parents.Count is 0 or > 2 || person.Parents.Any(parent => parent.Relationship is not null || parent.Name == PublishedSite.NameWithheld))
+        {
+            return null;
+        }
+
+        var child = gender switch
+        {
+            Gender.Male => "son",
+            Gender.Female => "daughter",
+            _ => "child",
+        };
+        return $"{child} of {string.Join(" and ", person.Parents.Select(parent => parent.Name))}";
+    }
+
+    /// <summary>Counts the children on the page, apart from stepchildren and others with a different relationship.</summary>
+    private static string? DescribeChildren(PublishedPerson person) =>
+        person.Couples.SelectMany(couple => couple.Children).Where(child => child.Relationship is null).DistinctBy(child => child.GrampsId).Count() switch
+        {
+            0 => null,
+            1 => "had a child",
+            var count => $"had {count} children",
+        };
+
+    private static string? DescribeLife(PublishedPerson person, bool includesChildren, (string Country, PublishedEvent Event)? arrival)
     {
         var clauses = new[]
         {
             arrival is { } move ? $"came to {AddWhen(move.Country, move.Event)}" : null,
             DescribeMarriages(person.Events),
+            includesChildren ? DescribeChildren(person) : null,
             DescribeDeath(person.Events),
         }.OfType<string>().ToList();
         return clauses.Count == 0 ? null
@@ -68,12 +101,14 @@ public static partial class LifeSummary
             : $"{string.Join(", ", clauses.SkipLast(1))}{(clauses.Count > 2 || clauses[0].Contains(',') ? "," : "")} and {clauses[^1]}";
     }
 
+    private static List<PublishedEvent> FindMarriages(IEnumerable<PublishedEvent> events) => events
+        .Where(lifeEvent => lifeEvent is { Title: "Marriage", Partner: not null, Child: null })
+        .DistinctBy(lifeEvent => lifeEvent.Partner!.GrampsId)
+        .ToList();
+
     private static string? DescribeMarriages(IEnumerable<PublishedEvent> events)
     {
-        var marriages = events
-            .Where(lifeEvent => lifeEvent is { Title: "Marriage", Partner: not null, Child: null })
-            .DistinctBy(lifeEvent => lifeEvent.Partner!.GrampsId)
-            .ToList();
+        var marriages = FindMarriages(events);
         return marriages.Count switch
         {
             0 => null,

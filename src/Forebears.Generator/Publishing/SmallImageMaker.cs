@@ -87,7 +87,7 @@ public static class SmallImageMaker
     }
 
     /// <summary>Turns and mirrors the picture in the way its camera recorded.</summary>
-    private static SKMatrix TurnUpright(SKEncodedOrigin origin, float width, float height) => origin switch
+    internal static SKMatrix TurnUpright(SKEncodedOrigin origin, float width, float height) => origin switch
     {
         SKEncodedOrigin.TopRight => new SKMatrix(-1, 0, width, 0, 1, 0, 0, 0, 1),
         SKEncodedOrigin.BottomRight => new SKMatrix(-1, 0, width, 0, -1, height, 0, 0, 1),

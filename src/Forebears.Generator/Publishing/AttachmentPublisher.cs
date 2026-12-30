@@ -13,7 +13,7 @@ internal sealed class AttachmentPublisher(
     MediaFolder? mediaFolder)
 {
     private readonly IReadOnlyDictionary<string, string> hiddenAttachments = FindHiddenAttachments(tree, livingPeople, hiddenPeople);
-    private readonly HiddenNameDetector hiddenNames = new(hiddenPeople);
+    private readonly HiddenNameDetector hiddenNames = new(hiddenPeople, tree.People.Except(hiddenPeople));
     private readonly Dictionary<string, PublishedImage?> imagesByHandle = [];
     private readonly List<(Source Source, PublishedDocument Document, string? CitationId, PublishedCitation? Citation, PageLink Page)> sourceUses = [];
 
@@ -30,7 +30,7 @@ internal sealed class AttachmentPublisher(
     private static Dictionary<string, string> FindHiddenAttachments(FamilyTree tree, IReadOnlySet<Person> livingPeople, IReadOnlyCollection<Person> hiddenPeople)
     {
         var reasonsByHandle = new Dictionary<string, string>(HiddenAttachmentFinder.Find(tree, livingPeople));
-        var names = new HiddenNameDetector(hiddenPeople);
+        var names = new HiddenNameDetector(hiddenPeople, tree.People.Except(hiddenPeople));
         var mediaBySource = tree.Sources.Select(source => (Source: source, source.Attachments.Media))
             .Concat(tree.Citations.Select(citation => (citation.Source, citation.Attachments.Media)));
         foreach (var (source, media) in mediaBySource)
@@ -244,7 +244,7 @@ internal sealed class AttachmentPublisher(
 
         if (ImageCleaner.Clean(File.ReadAllBytes(path)) is not { } cleanImage)
         {
-            Withhold(WithheldKind.PhotoOrScan, DescribeMedia(media), "it is not a JPEG or PNG that could be cleaned of hidden details");
+            Withhold(WithheldKind.PhotoOrScan, DescribeMedia(media), "it is not a JPEG, PNG, TIFF, BMP or GIF that could be cleaned of hidden details");
             return null;
         }
 

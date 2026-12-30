@@ -5,18 +5,25 @@ namespace Forebears.Generator.Publishing;
 /// <summary>
 /// Spots text that names a living or private person. It ignores capitals, accents and punctuation, but it
 /// cannot recognise a first name on its own, or a spelling that is not in Gramps.
+/// Families reuse names, so a match does not count if it is only part of the longer name of someone who can be shown:
+/// "Owen Moss" within "Owen James Moss". If the names are equally long, it could be either person, so it counts.
 /// </summary>
 public sealed class HiddenNameDetector
 {
     private readonly ILookup<string, (string[] Words, Person Person)> namesByFirstWord;
 
-    public HiddenNameDetector(IEnumerable<Person> hiddenPeople)
+    private readonly ILookup<string, string[]> shownNamesByFirstWord;
+
+    /// <param name="shownPeople">People who have died and are not private.</param>
+    public HiddenNameDetector(IEnumerable<Person> hiddenPeople, IEnumerable<Person> shownPeople)
     {
-        namesByFirstWord = hiddenPeople
-            .SelectMany(person => person.NamesInText.Append(person.DisplayName).Select(name => (Words: SplitIntoWords(name), Person: person)))
-            .Where(name => name.Words.Length > 1)
-            .ToLookup(name => name.Words[0]);
+        namesByFirstWord = FindNames(hiddenPeople).ToLookup(name => name.Words[0]);
+        shownNamesByFirstWord = FindNames(shownPeople).ToLookup(name => name.Words[0], name => name.Words);
     }
+
+    private static IEnumerable<(string[] Words, Person Person)> FindNames(IEnumerable<Person> people) => people
+        .SelectMany(person => person.NamesInText.Append(person.DisplayName).Select(name => (Words: SplitIntoWords(name), Person: person)))
+        .Where(name => name.Words.Length > 1);
 
     public Person? FindIn(string text)
     {
@@ -26,7 +33,7 @@ public sealed class HiddenNameDetector
             var remainingWords = words.AsSpan(index);
             foreach (var (nameWords, person) in namesByFirstWord[words[index]])
             {
-                if (remainingWords.StartsWith(nameWords))
+                if (remainingWords.StartsWith(nameWords) && !IsPartOfShownName(words, index, nameWords.Length))
                 {
                     return person;
                 }
@@ -35,6 +42,12 @@ public sealed class HiddenNameDetector
 
         return null;
     }
+
+    private bool IsPartOfShownName(string[] words, int start, int length) =>
+        Enumerable.Range(0, start + 1).Any(shownStart => shownNamesByFirstWord[words[shownStart]].Any(shownName =>
+            shownName.Length > length
+            && shownStart + shownName.Length >= start + length
+            && words.AsSpan(shownStart).StartsWith(shownName)));
 
     private static string[] SplitIntoWords(string text)
     {

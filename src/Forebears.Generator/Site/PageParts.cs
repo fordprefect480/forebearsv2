@@ -21,7 +21,8 @@ public static class PageParts
     /// <param name="branches">Null if the page belongs to no branch, so it never says it is outside the reader's side.</param>
     /// <param name="strip">Something about the page itself, set along its top edge, apart from the content.</param>
     /// <param name="startsWithTabs">Puts the tabs straight after an introduction that says enough by itself.</param>
-    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false)
+    /// <param name="asksForPhoto">Invites readers to send a photo of the person the page is about.</param>
+    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false, bool asksForPhoto = false)
     {
         var filledSections = sections.Where(section => !section.Content.IsEmpty).ToList();
         var leadingCount = startsWithTabs ? 0 : 1;
@@ -37,7 +38,7 @@ public static class PageParts
             <div class="page page-end">
             {Html.Each(filledSections.Skip(leadingCount), RenderSection)}
             {(filledSections.Count < 2 ? Html.Empty : Html.Of($"""<p class="back-to-top"><a href="#content">Back to top</a></p>"""))}
-            {RenderCorrection(site, $"{page.Title} ({grampsId})")}
+            {RenderCorrection(site, $"{page.Title} ({grampsId})", asksForPhoto)}
             </div>
             </main>
             """);
@@ -45,9 +46,9 @@ public static class PageParts
     }
 
     /// <param name="subject">What the page is about, for the subject of the email.</param>
-    public static Html RenderCorrection(PublishedSite site, string subject) => Html.Of($"""
+    public static Html RenderCorrection(PublishedSite site, string subject, bool asksForPhoto = false) => Html.Of($"""
         <div class="correction">
-        <p><a class="button" href="{CreateCorrectionLink(subject, site)}">Suggest a correction</a></p>
+        <p class="buttons"><a class="button" href="{CreateEmailLink($"Correction for {subject}", site)}">Suggest a correction</a>{(asksForPhoto ? Html.Of($"""<a class="button" href="{CreateEmailLink($"Photo of {subject}", site)}">Send a photo</a>""") : Html.Empty)}</p>
         <p>Or write to {site.CorrectionsEmailAddress}</p>
         </div>
         """);
@@ -316,9 +317,8 @@ public static class PageParts
             {Html.Each(lifeEvent.Sources, source => Html.Of($"""
             <li>
             <p class="source-name">{RenderLink(source.Source)}</p>
-            {RenderSourceWarning(source.NamesHiddenPerson)}
-            {Html.Each(source.Citations, citation => RenderCitation(citation, source.NamesHiddenPerson))}
-            {RenderScans(source.Scans, source.Source.Title)}
+            {Html.Each(source.Citations, RenderCitation)}
+            {RenderScanPreview(source)}
             </li>
 
             """))}
@@ -367,32 +367,36 @@ public static class PageParts
         </div>
         """);
 
-    /// <summary>Scans at a size to recognise them by, beside the text of their source.</summary>
-    public static Html RenderScans(IReadOnlyList<PublishedImage> scans, string sourceTitle) => RenderScans(scans, sourceTitle, "scans", scan => ThumbnailPath(scan));
+    /// <summary>
+    /// The first scan, small, to show that there is something to look at. A single scan opens by itself, and more are
+    /// all on the source's page.
+    /// </summary>
+    private static Html RenderScanPreview(PublishedDocument document) => document.Scans.Count == 0
+        ? Html.Empty
+        : Html.Of($"""
+            <p class="scan-preview"><a href="{PathToRoot}{(document.Scans.Count == 1 ? document.Scans[0].PagePath : $"{document.Source.Path}#scans")}"><img src="{ThumbnailPath(document.Scans[0])}" width="{document.Scans[0].Width}" height="{document.Scans[0].Height}" style="--shape: {((double)document.Scans[0].Width / document.Scans[0].Height).ToString("0.####", CultureInfo.InvariantCulture)}" loading="lazy" alt=""><span>{(document.Scans.Count == 1 ? "See the citation" : "See the citations")}<span class="for-screen-readers"> of {document.Source.Title}</span></span></a></p>
+            """);
 
     /// <summary>For the source's own page, where the scans come first.</summary>
-    public static Html RenderLargerScans(IReadOnlyList<PublishedImage> scans, string sourceTitle) => RenderScans(scans, sourceTitle, "scans larger-scans", scan => SmallImagePath(scan));
-
-    private static Html RenderScans(IReadOnlyList<PublishedImage> scans, string sourceTitle, string className, Func<PublishedImage, string> getPath) => scans.Count == 0
+    public static Html RenderLargerScans(IReadOnlyList<PublishedImage> scans, string sourceTitle) => scans.Count == 0
         ? Html.Empty
-        : Html.Of($"""<div class="{className}">{Html.Each(scans, scan => RenderFigure(scan, getPath(scan), $"See larger scan: {scan.Caption ?? $"Scan from {sourceTitle}"}", scan.Caption))}</div>""");
+        : Html.Of($"""<div class="scans">{Html.Each(scans, scan => RenderFigure(scan, SmallImagePath(scan), $"See larger scan: {scan.Caption ?? $"Scan from {sourceTitle}"}", scan.Caption))}</div>""");
 
     public static Html RenderNotes(IReadOnlyList<string> notes) => Html.Each(notes, text => Html.Of($"""<div class="note">{ExternalLinks.Render(text)}</div>"""));
 
     public static Html RenderDocuments(IReadOnlyList<PublishedDocument> documents) => Html.Each(documents, document => Html.Of($"""
         <article class="document">
         <h3>{RenderLink(document.Source)}</h3>
-        {RenderSourceWarning(document.NamesHiddenPerson)}
         {Html.IfAny(document.Author, author => Html.Of($"<p>By {ExternalLinks.Render(author)}</p>"))}
         {Html.IfAny(document.PublicationDetails, details => Html.Of($"<p>{ExternalLinks.Render(details)}</p>"))}
-        {Html.Each(document.Citations, citation => RenderCitation(citation, document.NamesHiddenPerson))}
-        {RenderScans(document.Scans, document.Source.Title)}
+        {Html.Each(document.Citations, RenderCitation)}
+        {RenderScanPreview(document)}
         </article>
 
         """));
 
     /// <summary>
-    /// Only for a source or citation whose title already names the person. Elsewhere it would hint that someone hidden was involved.
+    /// Only on the source's own page, and only if its title or a citation's title already names the person. Elsewhere it would hint that someone hidden was involved.
     /// </summary>
     public static Html RenderSourceWarning(bool namesHiddenPerson) => namesHiddenPerson
         ? Html.Of($"""<p class="source-warning">Names someone living or private, so some details may be left out.</p>""")
@@ -401,11 +405,10 @@ public static class PageParts
     public static string DescribeCitation(PublishedCitation citation) =>
         string.Join(", ", new[] { citation.Page, citation.Date }.Where(detail => detail is not null));
 
-    /// <param name="hasWarning">Whether the source above already has the warning, so that it is not repeated.</param>
-    private static Html RenderCitation(PublishedCitation citation, bool hasWarning)
+    private static Html RenderCitation(PublishedCitation citation)
     {
         var details = DescribeCitation(citation);
-        return Html.Of($"""{(details.Length == 0 ? Html.Empty : Html.Of($"<p>{ExternalLinks.Render(details)}</p>"))}{RenderSourceWarning(citation.NamesHiddenPerson && !hasWarning)}{RenderNotes(citation.Notes)}""");
+        return Html.Of($"""{(details.Length == 0 ? Html.Empty : Html.Of($"<p>{ExternalLinks.Render(details)}</p>"))}{RenderNotes(citation.Notes)}""");
     }
 
     public static string FullImagePath(PublishedImage image) => $"{PathToRoot}media/{image.FileName}";
@@ -463,9 +466,9 @@ public static class PageParts
     public static string DescribeShape(PublishedImage image) =>
         string.Create(CultureInfo.InvariantCulture, $"--shape: {(double)image.Width / image.Height:0.####}; --full-width: {image.Width}px");
 
-    private static string CreateCorrectionLink(string pageSubject, PublishedSite site)
+    private static string CreateEmailLink(string emailSubject, PublishedSite site)
     {
-        var subject = Uri.EscapeDataString($"Correction for {pageSubject}");
+        var subject = Uri.EscapeDataString(emailSubject);
         return $"mailto:{Uri.EscapeDataString(site.CorrectionsEmailAddress).Replace("%40", "@")}?subject={subject}";
     }
 }

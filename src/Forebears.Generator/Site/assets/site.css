@@ -445,10 +445,13 @@ h1 {
 .opening-photo.small-photo { width: calc(var(--photo-width) * 1.25); height: auto; margin: 1.5rem var(--page-padding) 0; aspect-ratio: var(--shape); }
 .small-photo img { border-radius: 0.6rem; }
 
-.nearest { display: flex; flex-wrap: wrap; gap: 0.6rem 2.75rem; margin: 0; padding: 1rem var(--page-padding) 1.1rem; background: var(--person-tint); }
-.nearest dd { margin: 0; }
-.nearest a { display: inline-block; padding-block: 0.3rem; font-weight: var(--bold-weight); line-height: 1.3; }
+.nearest { display: flex; flex-wrap: wrap; gap: 0.6rem 2.25rem; margin: 0; padding: 1rem var(--page-padding) 1.1rem; background: var(--person-tint); }
+.nearest dd { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 1.4rem; margin: 0; }
+/* Names sit level with the top of a face, so that those with and without one line up. */
+.nearest a { display: inline-flex; align-items: flex-start; gap: 0.6rem; min-height: 2.25rem; padding-block: 0.3rem; font-weight: var(--bold-weight); line-height: 1.3; }
 .nearest a:hover { color: var(--ink); }
+/* Faces make a page warmer, above all for someone who has no photo of their own. */
+.nearest img { flex: none; margin-top: 0.15rem; width: 3.25rem; height: 3.25rem; border-radius: 0.6rem; object-fit: cover; object-position: 50% 20%; }
 
 .line-label {
   display: inline-flex;
@@ -717,8 +720,6 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   padding: 0.45rem 0.5rem 0.45rem 1.3rem;
   color: #565e6c;
   cursor: pointer;
-  font-size: 1.125rem;
-  font-weight: var(--large-weight);
   line-height: 1.5;
   list-style: none;
 }
@@ -932,9 +933,14 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 
 .scans { margin-top: 1rem; }
 .photos { --largest-height: 24rem; }
-.scans { --largest-height: 9rem; }
-.larger-scans { --largest-height: 17rem; }
-.event-sources .scans { gap: 1rem 1.25rem; margin-top: 0.7rem; }
+.scans { --largest-height: 17rem; }
+
+/* One small scan and a count. The rest are on the source's page. */
+.scan-preview { margin-top: 0.6rem; }
+.scan-preview a { display: inline-flex; align-items: center; gap: 0.8rem; }
+/* The size is set before the scan loads, so that the page does not jump. */
+.scan-preview img { flex: none; box-sizing: content-box; width: min(7rem, 4.5rem * var(--shape)); height: auto; aspect-ratio: var(--shape); border: 2px solid var(--rule); }
+.scan-preview a:hover img { border-color: var(--line); }
 
 /* The width is worked out from the image's shape, so the space is right before the image loads. */
 figure {
@@ -992,6 +998,7 @@ figcaption { margin-top: 0.5rem; color: #565e6c; font-size: 1.125rem; line-heigh
 .correction { margin-top: 3.25rem; overflow-wrap: anywhere; }
 
 .correction p + p { margin-top: 0.75rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
 
 .button {
   display: inline-block;

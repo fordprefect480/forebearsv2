@@ -42,6 +42,43 @@ public class PrivacyRuleTests
         Assert.Equal([text], Dead(site).Notes);
     }
 
+    /// <summary>Zoë Quick is living. Zoë Mary Quick and Anna Zoë Quick have died.</summary>
+    [Theory]
+    [InlineData("Quick, Zoë Mary", true)]
+    [InlineData("The will of Zoe Mary Quick", true)]
+    [InlineData("Anna Zoë Quick's ring", true)]
+    [InlineData("Zoë Quick", false)]
+    [InlineData("Zoë Quick and Beth Moss", false)]
+    [InlineData("Zoë Anne Quick", false)]
+    [InlineData("Zoë Mary Quick with Zoë Quick", false)]
+    [InlineData("Zoë Quick, daughter of Zoë Mary Quick", false)]
+    public void A_name_within_the_longer_name_of_someone_who_has_died_is_not_a_living_persons(string text, bool isShown)
+    {
+        var site = BuildWithNamesakes(text);
+
+        Assert.Equal(isShown ? [text] : [], Dead(site).Notes);
+        Assert.Equal(isShown ? 1 : 0, site.Images.Count);
+    }
+
+    [Theory]
+    [InlineData("priv=\"1\"", "<eventref hlink=\"_death\" role=\"Primary\"/>")]
+    [InlineData("", "")]
+    public void The_longer_name_of_someone_private_or_living_does_not_make_text_safe(string privacy, string death)
+    {
+        var site = BuildWithNamesakes("Quick, Zoë Mary", privacy, death);
+
+        Assert.Empty(Dead(site).Notes);
+        Assert.Empty(site.Images);
+    }
+
+    private static PublishedSite BuildWithNamesakes(string text, string privacy = "", string death = "<eventref hlink=\"_death\" role=\"Primary\"/>") => Build(
+        person: """<objref hlink="_o"/><noteref hlink="_n"/>""",
+        people: $"""
+            <person handle="_mary" id="I8" {privacy}><gender>F</gender><name type="Birth Name"><first>Zoë Mary</first><surname>Quick</surname></name>{death}</person>
+            <person handle="_anna" id="I9"><gender>F</gender><name type="Birth Name"><first>Anna Zoë</first><surname>Quick</surname></name><eventref hlink="_death" role="Primary"/></person>
+            """,
+        other: $"""<objects><object handle="_o" id="O1"><file src="arthur.jpg" mime="image/jpeg" description="{text}"/></object></objects>{Note(text)}""");
+
     [Fact]
     public void A_marriage_to_a_living_person_is_left_out_and_reported()
     {
@@ -128,7 +165,7 @@ public class PrivacyRuleTests
         static string RenderCensus(PublishedSite site)
         {
             var html = PageParts.RenderTimeline(Dead(site).Events.Where(lifeEvent => lifeEvent.Title == "Census").ToList()).ToString();
-            return Regex.Replace(Regex.Replace(html, """<div class="scans">.*?</div>""", "", RegexOptions.Singleline), @"\s*\n\s*", "");
+            return Regex.Replace(Regex.Replace(html, """<p class="scan-preview">.*?</p>""", "", RegexOptions.Singleline), @"\s*\n\s*", "");
         }
     }
 
@@ -236,8 +273,7 @@ public class PrivacyRuleTests
         var source = Assert.Single(Dead(site).Events.Single().Sources);
         Assert.Equal((title, null, true), (source.Source.Title, source.Author, source.NamesHiddenPerson));
         Assert.Equal("To Zoe Quick", Assert.Single(source.Citations).Page);
-        // Once beside the event and once under Evidence. The citation's own title does not repeat it.
-        Assert.Equal(2, Regex.Count(PersonPage.Render(Dead(site), site).ToString(), "source-warning"));
+        Assert.DoesNotContain("source-warning", PersonPage.Render(Dead(site), site).ToString());
         Assert.Contains("source-warning", SourcePage.Render(Assert.Single(site.Sources), site).ToString());
         Assert.Contains(site.Withheld, item => item.Kind == WithheldKind.ShownSourceTitle && item.Item.Contains(title));
     }
@@ -264,7 +300,7 @@ public class PrivacyRuleTests
         var citation = Assert.Single(Assert.Single(Dead(site).Events.Single().Sources).Citations);
         Assert.Equal(("To Zoe Quick", true), (citation.Page, citation.NamesHiddenPerson));
         Assert.Empty(citation.Notes);
-        Assert.Equal(2, Regex.Count(PersonPage.Render(Dead(site), site).ToString(), "source-warning"));
+        Assert.DoesNotContain("source-warning", PersonPage.Render(Dead(site), site).ToString());
         Assert.Single(Regex.Matches(SourcePage.Render(Assert.Single(site.Sources), site).ToString(), "source-warning"));
         Assert.Contains(site.Withheld, item => item is { Kind: WithheldKind.ShownCitationTitle, Item: "Citation C1 \"To Zoe Quick\"" });
     }
