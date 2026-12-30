@@ -17,8 +17,11 @@ public static partial class YearText
     }
 
     /// <summary>Returns, for example, "in 1927" or "in about 1927". Null if the date is anything less simple.</summary>
-    public static string? DescribeWhen(string? date) =>
-        date is not null && Shorten(date) is var year && SingleYear().IsMatch(year) ? $"in {year.ToLowerInvariant()}" : null;
+    public static string? DescribeWhen(string? date) => FindSingleYear(date) is { } year ? $"in {year}" : null;
+
+    /// <summary>Returns, for example, "1927" or "about 1927". Null if the date is anything less simple.</summary>
+    public static string? FindSingleYear(string? date) =>
+        date is not null && Shorten(date) is var year && SingleYear().IsMatch(year) ? year.ToLowerInvariant() : null;
 
     /// <summary>Makes a date suit the middle of a sentence: "from 1907 to 1914", but still "April 1927".</summary>
     public static string ContinueSentence(string date) =>

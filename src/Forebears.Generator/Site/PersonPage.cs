@@ -6,12 +6,12 @@ namespace Forebears.Generator.Site;
 public static class PersonPage
 {
     private const int MostNearestNames = 3;
-    private const int FewestPixelsToFill = 240;
+    public const int FewestPixelsToFill = 240;
     private const double NarrowestShape = 0.7;
     private const double WidestShape = 1.3;
 
     /// <summary>States the general rule, not that this person is living, because anyone whose status is unsure is treated as living.</summary>
-    private static readonly Html PrivacyStrip = Html.Of($"""<p class="privacy-strip"><span>Details of living people are kept private</span></p>""");
+    public static readonly Html PrivacyStrip = Html.Of($"""<p class="privacy-strip"><span>Details of living people are kept private</span></p>""");
 
     public static Html Render(PublishedPerson person, PublishedSite site) => PageParts.RenderPage(
         site,

@@ -155,7 +155,7 @@ Each person has a white page in the family's address book, lying on a pale desk 
 
 The design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.
 
-The person page came first. Family, place, source, photo and scan pages use the same parts, with a smaller title. The home page, surname lists and search are the ways in.
+The person page came first. Family pages open the same way, with the couple. Place, source, photo and scan pages use the same parts, with a smaller title. The home page, surname lists and search are the ways in.
 
 **Key Characteristics:**
 
@@ -220,7 +220,7 @@ Gabarito is rounded and friendly but clear at large sizes. It is self-hosted in 
 ### Hierarchy
 
 - **Display** (500, `min(1rem + 5vw, 5.25rem)` from 48rem, `clamp(2rem, 10vw, 3.5rem)` below, line height 1): the person's name, in white on the line colour. Long names wrap evenly and may break anywhere if they must.
-- **Page title** (500, `clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem)`, line height 1.05): the heading of family, place and source pages. Photo and scan pages use the headline size, because captions can be long.
+- **Page title** (500, `clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem)`, line height 1.05): the heading of place and source pages. Photo and scan pages use the headline size, because captions can be long.
 - **Headline** (500, `clamp(1.75rem, 1.6rem + 0.7vw, 2.125rem)`, line height 1.15): section headings.
 - **Site name** (500, 1.5rem, line height 1.5): the name from settings, on the desk above the page.
 - **Life dates** (500, 1.875rem from 48rem, 1.5625rem below, line height 1.25): the dates close beneath the name, which they belong with.
@@ -242,7 +242,7 @@ A person's page reads in one order: the opening, with their photo, line, name, d
 - **From 48rem:** rows gain a 14rem heading column. Relatives flow into columns at least 16rem wide. The photo fills the right of the opening, beside the name.
 - **From 64rem:** the page and a 10.5rem tab column sit within a maximum width of 83rem, including 2rem side padding. The tabs stay in view as the page scrolls.
 
-Page padding scales with the screen (`clamp(1.25rem, 4vw, 3.5rem)`). Sections start 3.25rem below the last, except the first on a family, place or source page, which follows the introduction after 1.75rem. Rows have 0.8rem above and below their content, and documents have 1.1rem. Photos and scans wrap with gaps of 1.75rem down and 1.5rem across.
+Page padding scales with the screen (`clamp(1.25rem, 4vw, 3.5rem)`). Sections start 3.25rem below the last, except the first on a place or source page, which follows the introduction after 1.75rem. Rows have 0.8rem above and below their content, and documents have 1.1rem. Photos and scans wrap with gaps of 1.75rem down and 1.5rem across.
 
 When printed, the desk, tabs, site links, search, skip link and correction button are removed, and rows and figures avoid splitting across sheets.
 
@@ -270,8 +270,8 @@ There are no shadows. Depth comes only from white paper against the tinted desk.
 
 Address-book tabs that jump to the sections of the page. They are plain links in a navigation landmark, not controls that show and hide panels.
 
-- **Below 64rem:** a wrapping row beneath a visible "Jump to" heading. Every tab has the line colour and white bold text, and is at least 3.25rem high. On family, place and source pages the first tab is left out, because that section has just been read.
-- **From 64rem:** a sticky column on the page's right edge, starting with Family. Tabs are 9.5rem wide and at least 4.75rem high. The heading remains for screen readers.
+- **Below 64rem:** a wrapping row beneath a visible "Jump to" heading. Every tab has the line colour and white bold text, and is at least 3.25rem high. On place and source pages the first tab is left out, because that section has just been read.
+- **From 64rem:** a sticky column on the page's right edge, starting with the first section. Tabs are 9.5rem wide and at least 4.75rem high. The heading remains for screen readers.
 - **Current tab:** with three or more tabs, browsers that support `:target-current` give the line colour only to the current tab, which is also wider. The others are white with ink text.
 - **Fallback:** all tabs have the line colour in other browsers, and on pages with two tabs, which are too short to scroll each section to the top.
 - **One or two tabs on phones:** the "Jump to" list is hidden when it would hold a single link to the section right below it.
@@ -304,7 +304,7 @@ A small tab-shaped marker in the line's colour, followed by the line's name in i
 
 ### Privacy strip
 
-"Details of living people are kept private", in No-line Grey with a solid padlock, on a pale grey strip (#f1f2f4) along the top edge of the page, above everything else. It is about the page, not part of what the page says, so it never sits among the content. It appears for everyone treated as living.
+"Details of living people are kept private", in No-line Grey with a solid padlock, on a pale grey strip (#f1f2f4) along the top edge of the page, above everything else. It is about the page, not part of what the page says, so it never sits among the content. It appears for everyone treated as living, and on the page of a family with a living partner.
 
 ### Rows
 
@@ -326,7 +326,7 @@ The Timeline section on person and family pages is a vertical line in the page's
 
 - **Years:** 1.9rem, or 2.5rem from 48rem. Events in a row that share a year show it once, beside the first. Screen readers still hear it for each event. The full date, with its year, goes beneath the event's title, so that nobody has to scroll back up to find the year. It is left out only when it would just repeat the year beside it. The wording keeps any doubt, such as "About 1870".
 - **One look for every event:** all titles are bold, 1.75rem from 48rem and 1.5625rem below, with the same dot and year colour. The facts beneath are clearly quieter: 1.25rem in grey (#565e6c), including the link to the place, which has a thin pale underline until it is pointed at. Larger or coloured titles for births, marriages and deaths were tried, and were confusing. They also meant deciding which parts of a life mattered. Only an event's own photo makes it stand out.
-- **Event titles:** what happened, in plain words: "Born", "Married Beatrice Birch", "Died". Most other events are named by their description if it has 60 characters or fewer, with the type from Gramps and the date in grey (#565e6c) beneath, as in "Furniture maker" above "Occupation, from 1919 to 1964". Longer descriptions stay below the type. Records that make little sense without their type, such as a census, baptism, burial or will, always keep it as their title. A child's birth recorded on the parents' family names the child, as in "Birth of Clara Ashford", with the parent's own age beneath the year.
+- **Event titles:** what happened, in plain words: "Born", "Married Beatrice Birch", "Died". On the couple's own page it is just "Married". Most other events are named by their description if it has 60 characters or fewer, with the type from Gramps and the date in grey (#565e6c) beneath, as in "Furniture maker" above "Occupation, from 1919 to 1964". Longer descriptions stay below the type. Records that make little sense without their type, such as a census, baptism, burial or will, always keep it as their title. A child's birth recorded on the parents' family names the child, as in "Birth of Clara Ashford", with the parent's own age beneath the year.
 - **Event photos:** the first photo attached to an event in Gramps, up to 17rem wide, beside its words from 48rem and below them on phones. It links to the photo's page. Any others are only in the Photos section, which has the first one too.
 - **Places:** a solid grey pin comes before each event's place, and long places wrap beside it. The other icons are the sheet of paper beside an event's sources, the arrow after anything that opens in place, the padlock on the privacy strip, and the box and arrow after a link to another site. Events have none, because their titles already say what happened.
 - **People at a shared event:** below the place, "With" and up to five people as soft tabs, oldest first, with anyone whose birth date is not published last. From 48rem, "With" has a column of its own; below that it stands above the names. For six or more, only four show, then a plain "+ 7 more" link. Five all show, because "+ 1 more" would take as much room as the name. It opens the rest at the end of the same list, using `<details>`, and then disappears, but stays while a keyboard is on it. The new names ignore clicks for half a second, so that a double-click does not open whoever lands under the pointer. The number counts only people who can be named. Print shows everyone. Family pages and events with a partner in their title have no such list. Place pages use the same list, without "With", for three or more people. One or two stay in a sentence, as in "Arthur Ashford and Beatrice Birch".
@@ -352,6 +352,19 @@ A person's page opens with the person. A block of their line's colour fills the 
 - **Closest family:** a strip in the line's person tint, with parents, partners, children, and brothers and sisters. Up to three are named. More are counted, with a link to the full lists. Anyone named who has a photo has it beside their name (3.25rem square, 0.6rem corners, no alternative text, because the name follows). The links are bold Ink without tabs, because the strip is already tinted. Step and foster relatives are only in the full lists, which explain them.
 - **Living people:** only the line and name, with the full family lists straight after. They have no summary or strip.
 - **Print:** the block becomes white, with the name in the line colour.
+
+A family's page opens with the couple, or the single parent, on the same block.
+
+- **Above the block:** the line label sits on the desk, lined up with the page's left edge, because it leads away from the couple. On a person's page it is still inside the block.
+- **Layout:** side by side from 48rem, with the marriage between them. On phones, one is above the other with the marriage between, because side by side would leave each a third of the width.
+- **Names:** given names at 1.375rem in bold, with the surname beneath at 2.125rem, or up to 3rem from 48rem. Every name then has the same shape, so a long one does not unbalance the couple. The two share rows, so that their surnames and dates are level even if one person's given names wrap. A surname with a word over 11 letters is smaller, so that it does not break. Letters after a name, such as "PhD", are small beside the surname. Only the surname is underlined, but the photo, name and dates are one link.
+- **Dates:** 1.25rem, regular, in the line's person tint (at least 4.9:1), so that they are clearly not part of the name. If either person's dates are long, both take two lines, breaking before "to" or "died".
+- **Marriage:** "Married", then the year in large figures and the town. It has the year only if the date is simple enough, and "about" if it is uncertain. With no marriage to show, it says "and".
+- **Photos:** always the same size, up to 17rem wide, or 6.5rem on phones. If either is under 240 pixels wide, both are at most 11rem. Someone without a photo has their name level with the marriage.
+- **Children:** a strip in the line's person tint, like the closest family on a person's page. It takes the place of a Family section, so that nobody is listed twice. Each child has a face, name and dates. If any child has a photo, the others have a faint tile with their initial, so that the names line up. If none has, there are only names. The heading is "Their 8 children", or "Children in this family" if any has another relationship, which is written below their dates.
+- **Heading:** screen readers hear "Arthur Ashford and Beatrice Birch" as the page's title, before the links to each person.
+- **Living partner:** only the names, joined by "and", and the children, with the privacy strip above. There are no photos of the couple and no marriage.
+- **Print:** the block and strip become white, with surnames in the line colour. Children are in two columns, without the initials.
 
 ### Photos and scans
 

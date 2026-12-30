@@ -22,12 +22,14 @@ public static class PageParts
     /// <param name="strip">Something about the page itself, set along its top edge, apart from the content.</param>
     /// <param name="startsWithTabs">Puts the tabs straight after an introduction that says enough by itself.</param>
     /// <param name="asksForPhoto">Invites readers to send a photo of the person the page is about.</param>
-    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false, bool asksForPhoto = false)
+    /// <param name="abovePage">A way back, set on the desk above the page itself.</param>
+    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false, bool asksForPhoto = false, Html? abovePage = null)
     {
         var filledSections = sections.Where(section => !section.Content.IsEmpty).ToList();
         var leadingCount = startsWithTabs ? 0 : 1;
         var content = Html.Of($"""
             <main class="book" id="content">
+            {(abovePage is null ? Html.Empty : Html.Of($"""<div class="above-page">{abovePage}</div>"""))}
             <div class="page page-start">
             {strip ?? Html.Empty}
             {RenderOutsideNotes(site, line, branches)}
@@ -91,7 +93,7 @@ public static class PageParts
         ? Html.Empty
         : RenderRow(heading, people.Select(person => Html.Of($"{RenderPersonLink(person)}{RenderHiddenLineName(person, pageLine)}{RenderPersonDetails(person, namesLine: false)}")), explanation);
 
-    private static Html RenderHiddenLineName(PersonLink person, FamilyLine? pageLine) =>
+    public static Html RenderHiddenLineName(PersonLink person, FamilyLine? pageLine) =>
         Html.IfAny(person.Line == pageLine ? null : person.Line, line => Html.Of($"""<span class="for-screen-readers">, {line.Name}</span>"""));
 
     private static Html RenderRow(string heading, IEnumerable<Html> items, string? explanation = null) => Html.Of($"""
@@ -195,6 +197,7 @@ public static class PageParts
     private static Html RenderEventTitle(PublishedEvent lifeEvent) => lifeEvent switch
     {
         { Child: { } child } => Html.Of($"{lifeEvent.Title} {(lifeEvent.Title == "Adopted" ? "" : "of ")}{RenderPersonLink(child)}"),
+        { Title: "Marriage", Partner: null } => Html.Of($"Married"),
         { Title: "Marriage", Partner: { } spouse } => Html.Of($"Married {RenderPersonLink(spouse)}"),
         { Partner: { } partner } => Html.Of($"{lifeEvent.Title} {FindJoiningWord(lifeEvent.Title)} {RenderPersonLink(partner)}"),
         { Title: "Birth" } => Html.Of($"Born"),

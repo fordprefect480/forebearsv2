@@ -445,6 +445,48 @@ h1 {
 .opening-photo.small-photo { width: calc(var(--photo-width) * 1.25); height: auto; margin: 1.5rem var(--page-padding) 0; aspect-ratio: var(--shape); }
 .small-photo img { border-radius: 0.6rem; }
 
+/* The way back to the family's home page, on the desk above the page. */
+.above-page { padding: 0.7rem var(--page-padding); }
+.above-page .page-line { margin: 0; }
+
+/*
+ * A couple, with their marriage between them. On phones one is above the other. On larger screens they are side by
+ * side, and share rows, so that their photos, surnames and dates line up however long the names are.
+ */
+.opening.family-opening { display: block; }
+.couple { display: grid; gap: 1rem; padding: 1.4rem var(--page-padding) 1.9rem; }
+.partner { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); align-items: center; column-gap: 1.1rem; text-decoration: none; }
+.partner-photo { height: 7.8rem; border-radius: 0.6rem; overflow: clip; }
+.partner-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.partner-words { grid-column: 2; }
+.no-photos .partner { display: block; }
+.partner-words > span { display: block; }
+.given-names { font-size: 1.375rem; font-weight: var(--bold-weight); line-height: 1.2; text-wrap: balance; }
+.surname { font-size: 2.125rem; font-weight: var(--large-weight); line-height: 1.1; letter-spacing: -0.015em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; }
+.long-surname { font-size: 1.5rem; }
+/* Letters after a name, such as "PhD". */
+.letters { font-size: max(0.5em, 1.25rem); letter-spacing: 0; }
+.partner:hover .surname { text-decoration-thickness: 0.1em; }
+.partner-dates { margin-top: 0.7rem; color: var(--person-tint); line-height: 1.35; }
+.unbroken { display: inline-block; }
+.marriage { line-height: 1.3; }
+.marriage-when { display: flex; align-items: center; gap: 0.3em; font-weight: var(--bold-weight); }
+.marriage-when::after { content: ""; flex: 1; height: 2px; margin-left: 0.5rem; background: currentcolor; opacity: 0.45; }
+.marriage-place { display: block; margin-top: 0.1rem; }
+
+.children { padding: 1.4rem var(--page-padding) 1.6rem; background: var(--person-tint); }
+.children h2 { margin: 0 0 0.9rem; font-size: 1.5rem; line-height: 1.2; }
+.children ul { display: grid; gap: 0.9rem 1.5rem; }
+.children a { display: flex; align-items: center; gap: 0.8rem; min-height: 2.75rem; line-height: 1.35; text-decoration: none; }
+.children a:not(:has(.face)) { align-items: start; }
+.children a:hover { color: inherit; }
+.child-name { font-weight: var(--bold-weight); overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; }
+.children a:hover .child-name { text-decoration-thickness: 0.16em; }
+.child-detail { display: block; }
+.face { flex: none; width: 5rem; height: 5.75rem; border-radius: 0.6rem; object-fit: cover; object-position: 50% 20%; }
+/* Faint, so that real faces stand out. */
+.initial { display: grid; place-items: center; background: rgb(255 255 255 / 0.38); color: color-mix(in srgb, var(--line) 60%, var(--person-tint)); font-size: 1.75rem; line-height: 1; }
+
 .nearest { display: flex; flex-wrap: wrap; gap: 0.6rem 2.25rem; margin: 0; padding: 1rem var(--page-padding) 1.1rem; background: var(--person-tint); }
 .nearest dd { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 1.4rem; margin: 0; }
 /* Names sit level with the top of a face, so that those with and without one line up. */
@@ -1085,6 +1127,44 @@ button.button { border: 0; cursor: pointer; }
   /* The shape sets the least height, and the photo then fills whatever height the words need. */
   .opening-photo { grid-area: 1 / 2; width: min(30vw, 23rem); height: auto; aspect-ratio: var(--shape); min-height: 100%; }
   .opening-photo.small-photo { align-self: end; min-height: 0; margin: 2.75rem var(--page-padding) 3rem 0; }
+
+  .couple { grid-template-columns: minmax(0, 1fr) minmax(12.5rem, auto) minmax(0, 1fr); grid-template-rows: repeat(4, auto); gap: 0; padding-block: 3rem 2.75rem; text-align: center; }
+  .couple .partner { display: grid; grid-row: 1 / 5; grid-template-columns: minmax(0, 17rem); grid-template-rows: subgrid; justify-content: end; align-items: start; }
+  .partner:last-child { grid-column: 3; justify-content: start; }
+  .partner-photo { height: auto; aspect-ratio: 5 / 6; margin-bottom: 1.1rem; }
+  .partner-words { display: grid; grid-row: 2 / 5; grid-column: 1; grid-template-rows: subgrid; }
+  .given-names { align-self: end; font-size: clamp(1.25rem, 2.6vw, 1.5rem); }
+  .surname { font-size: clamp(2.125rem, 5vw, 3rem); }
+  .long-surname { font-size: clamp(1.375rem, 3vw, 2rem); }
+  .long-dates .unbroken { display: block; }
+  /* Beside a photo, someone without one has their name level with the marriage. */
+  .partner:not(:has(.partner-photo)) .partner-words { display: block; grid-row: 1; align-self: center; }
+  .small-photos .partner { grid-template-columns: minmax(0, 11rem); }
+
+  .couple .marriage { grid-area: 1 / 2; align-self: center; }
+  .marriage-when { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0 0.75rem; padding-inline: 0.75rem; font-size: 1.5rem; font-weight: 400; line-height: 1.2; }
+  .marriage-when > span { grid-column: 2; }
+  .marriage-when::before, .marriage-when::after { content: ""; grid-row: 1; width: 100%; height: 2px; margin: 0; background: currentcolor; opacity: 0.45; }
+  .marriage-when::before { grid-column: 1; }
+  .marriage-when::after { grid-column: 3; }
+  .marriage-when:has(.marriage-year)::before, .marriage-when:has(.marriage-year)::after { grid-row: 2; }
+  .marriage-when > span:first-child { grid-row: 1; }
+  .marriage-in { display: none; }
+  .marriage-year { font-size: 3.25rem; font-weight: var(--bold-weight); line-height: 1.1; }
+  .marriage-place { max-width: 13rem; margin: 0.7rem auto 0; font-size: 1.375rem; text-wrap: balance; }
+
+  /* With no photos, the names are centred beside the marriage. */
+  .couple.no-photos { grid-template-rows: 1fr auto auto auto 1fr; }
+  .no-photos .partner { grid-row: 2 / 5; }
+  .no-photos .partner:not(:has(.partner-photo)) .partner-words { display: grid; grid-row: 1 / 4; }
+  .no-photos .marriage { grid-row: 1 / 6; }
+
+  .couple.one-partner { grid-template-columns: minmax(0, 1fr); }
+  .one-partner .partner { grid-column: 1; justify-content: center; }
+
+  .children { padding-block: 1.75rem 2rem; }
+  .children ul { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1.25rem 1.5rem; }
+  .face { width: 6rem; height: 7rem; }
 }
 
 @media (min-width: 64rem) {
@@ -1100,6 +1180,9 @@ button.button { border: 0; cursor: pointer; }
   }
 
   .page { grid-column: 1; }
+  .above-page { grid-column: 1; padding: 0 0 0.7rem; }
+  .book:has(.above-page) { grid-template-rows: auto auto 1fr; }
+  .book:has(.above-page) .tabs { grid-row: 2 / 4; }
   .plain-page { width: calc(100% - 4rem); margin-bottom: 3rem; border-radius: 0.8rem; }
   .home .page { grid-row: 1 / 3; border-radius: 0.8rem 0 0.8rem 0.8rem; }
 
@@ -1157,7 +1240,7 @@ button.button { border: 0; cursor: pointer; }
   }
 
   .tabs ul { display: grid; gap: 0.6rem; }
-  .tabs li:first-child { display: list-item; }
+  .tabs:not(.all-tabs) li:first-child { display: list-item; }
   .tabs a { width: 9.5rem; min-height: 4.75rem; padding-inline: 1.25rem; }
 
   /*
@@ -1173,7 +1256,7 @@ button.button { border: 0; cursor: pointer; }
 
 @media print {
   body { background: none; font-size: 12pt; }
-  .tabs, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .outside-note, .skip-link, .correction, .all-photos summary, .photo-steps:not([hidden]) { display: none; }
+  .tabs, .above-page, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .outside-note, .skip-link, .correction, .all-photos summary, .photo-steps:not([hidden]) { display: none; }
   /* The Evidence section prints every source, so only lists that the reader opened are printed here. */
   .event-sources:not([open]) { display: none; }
   .event-sources ul, figcaption { font-size: 11pt; }
@@ -1189,6 +1272,14 @@ button.button { border: 0; cursor: pointer; }
   .book { display: block; }
   .opening, .nearest { background: none; color: var(--ink); }
   .opening-words h1 { color: var(--line); }
+  .children { background: none; }
+  .children ul { grid-template-columns: 1fr 1fr; }
+  .children li { break-inside: avoid; }
+  .children a { min-height: 0; }
+  .face { width: 3.5rem; height: 4rem; }
+  .initial { display: none; }
+  .partner-dates { color: inherit; }
+  .surname { color: var(--line); }
   .opening .line-label::before { background: var(--line); }
   .side-choice { background: none; color: var(--ink); }
   h2 { break-after: avoid; }

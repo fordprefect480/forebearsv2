@@ -26,6 +26,10 @@ public sealed record PublishedSite(
     public const string NameWithheld = "Name withheld";
 
     public IReadOnlyList<PublishedSurname> Surnames { get; } = PublishedSurname.GroupPeople(People);
+
+    /// <summary>Always null for a living person, because their own page has no portrait.</summary>
+    public PublishedPortrait? FindPortrait(PersonLink person) =>
+        People.FirstOrDefault(other => other.Link.GrampsId == person.GrampsId)?.Portrait;
 }
 
 /// <param name="Path">The page's path from the top of the site, such as "places/P0001.html".</param>
@@ -119,6 +123,12 @@ public sealed record PublishedFamily
 
     public required IReadOnlyList<PersonLink> Children { get; init; }
 
+    /// <summary>True if a partner is or may be living, so the page must say why it shows so little.</summary>
+    public bool HasLivingPartner { get; init; }
+
+    /// <summary>Null if no marriage is recorded, or if it may not be shown.</summary>
+    public PublishedMarriage? Marriage { get; init; }
+
     public BranchNumbers Branches => BranchNumbers.Combine(Partners.Concat(Children).Select(person => person.Branches));
 
     public IReadOnlyList<PublishedEvent> Events { get; init; } = [];
@@ -129,6 +139,11 @@ public sealed record PublishedFamily
 
     public IReadOnlyList<PublishedDocument> Documents { get; init; } = [];
 }
+
+/// <summary>A marriage in brief, for the top of the couple's page. Their timeline has it in full.</summary>
+/// <param name="Year">Such as "1927" or "about 1927". Null if the date is anything less simple.</param>
+/// <param name="Town">The town or larger place, such as "Wattle Creek, New South Wales".</param>
+public sealed record PublishedMarriage(string? Year, string? Town);
 
 /// <param name="EnclosedBy">The larger places it is in, nearest first.</param>
 /// <param name="PlacesWithin">Smaller places directly inside it that also have pages.</param>

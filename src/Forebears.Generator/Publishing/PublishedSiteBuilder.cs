@@ -202,6 +202,7 @@ public sealed class PublishedSiteBuilder
             Line = FindOnlyLine(children) ?? FindOnlyLine(partners),
             Partners = partners.Select(partner => links[partner]).ToList(),
             Children = children.Select(child => links[child] with { Relationship = DescribeChildOfCouple(family, child) }).ToList(),
+            HasLivingPartner = partners.Any(livingPeople.Contains),
         };
         if (HiddenPartner(family) is not null)
         {
@@ -212,7 +213,7 @@ public sealed class PublishedSiteBuilder
             .Where(lifeEvent => !lifeEvent.IsPrivate && !hiddenPeopleByEventId[lifeEvent.GrampsId].Any() && !IsForPrivateChild(family, lifeEvent))
             .OrderBy(lifeEvent => lifeEvent.Date?.RecordedOrder)
             .ToList();
-        return namesOnly with
+        var published = namesOnly with
         {
             Events = events.Select(lifeEvent => PublishEvent(new PersonalEvent(lifeEvent, null, FindChildOf(family, lifeEvent), IsFromFamily: true), partners[0])).ToList(),
             Photos = attachments.PublishImages(family.Attachments.Media.Concat(events.SelectMany(lifeEvent => lifeEvent.Attachments.Media))),
@@ -221,7 +222,15 @@ public sealed class PublishedSiteBuilder
                 family.Attachments.Citations.Concat(events.SelectMany(lifeEvent => lifeEvent.Attachments.Citations)),
                 namesOnly.Page),
         };
+        return published with { Marriage = FindMarriage(events, published.Events) };
     }
+
+    /// <param name="events">In the same order as the published events.</param>
+    private PublishedMarriage? FindMarriage(List<LifeEvent> events, IReadOnlyList<PublishedEvent> publishedEvents) => events
+        .Zip(publishedEvents, (lifeEvent, published) => (lifeEvent.Place, Event: published))
+        .Where(entry => entry.Event is { Title: "Marriage", Child: null })
+        .Select(entry => new PublishedMarriage(YearText.FindSingleYear(entry.Event.Date), places.DescribeTown(entry.Place)))
+        .FirstOrDefault();
 
     private FamilyLine? FindOnlyLine(IEnumerable<Person> people) =>
         people.Select(person => links[person].Line).OfType<FamilyLine>().Distinct().ToList() is [var onlyLine] ? onlyLine : null;

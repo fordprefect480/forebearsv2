@@ -218,6 +218,83 @@ public sealed class WebsiteTests : IDisposable
     }
 
     [Fact]
+    public void A_family_page_opens_with_the_couple_and_their_marriage_between_them()
+    {
+        var page = ReadFamilyPage("F0006");
+        var opening = page[page.IndexOf("family-opening", StringComparison.Ordinal)..page.IndexOf("class=\"children\"", StringComparison.Ordinal)];
+
+        Assert.Contains("<h1 class=\"for-screen-readers\">Arthur Ashford and Beatrice Birch</h1>", opening);
+        Assert.Contains("<span class=\"given-names\">Arthur</span> <span class=\"surname\">Ashford</span>", opening);
+        Assert.Contains("<span class=\"unbroken\">2 March 1901</span> <span class=\"unbroken\">to 1970</span>", opening);
+        Assert.Matches("(?s)Arthur.*Married.*1927.*Wattle Creek,.*Beatrice", opening);
+        Assert.Contains("<h3 class=\"event-title\">Married</h3>", page);
+        Assert.DoesNotContain("privacy-strip", page);
+    }
+
+    [Fact]
+    public void A_marriage_has_only_a_clear_year()
+    {
+        Assert.Equal(new PublishedMarriage("1927", "Wattle Creek, New South Wales, Australia"), data.Site.Families.Single(family => family.GrampsId == "F0006").Marriage);
+        Assert.Null(data.Site.Families.Single(family => family.GrampsId == "F0001").Marriage);
+        Assert.Equal("about 1927", YearText.FindSingleYear("About 1927"));
+        Assert.Null(YearText.FindSingleYear("Between 1925 and 1927"));
+    }
+
+    [Theory]
+    [InlineData("Arthur James Ashford", "Ashford", "Arthur James", "Ashford", "")]
+    [InlineData("Clara Ashford MD, PhD", "Ashford", "Clara", "Ashford", "MD, PhD")]
+    [InlineData("Ivy van der Stone", "van der Stone", "Ivy", "van der Stone", "")]
+    [InlineData("Ashford Ashford", "Ashford", "Ashford", "Ashford", "")]
+    [InlineData("Ashfordson", "Ashford", "", "Ashfordson", "")]
+    [InlineData("Beatrice", null, "", "Beatrice", "")]
+    public void Names_are_split_around_the_surname(string name, string? recorded, string givenNames, string surname, string letters) =>
+        Assert.Equal((givenNames, surname, letters), FamilyPage.SplitName(name, recorded));
+
+    [Fact]
+    public void A_long_surname_is_smaller_so_that_it_does_not_break() =>
+        Assert.Contains("<span class=\"surname long-surname\">Featherstonehaugh-Cholmondeley</span>", ReadFamilyPage("F0013"));
+
+    [Fact]
+    public void Children_have_faces_or_initials_only_if_one_of_them_has_a_portrait()
+    {
+        var page = ReadFamilyPage("F0001");
+
+        Assert.Contains("<h2>Their 16 children</h2>", page);
+        Assert.Contains("<img class=\"face\" src=\"../media/O0501-portrait-I0001.jpg\"", page);
+        Assert.Equal(15, page.Split("class=\"face initial\"").Length - 1);
+        Assert.DoesNotContain("class=\"face", ReadFamilyPage("F0013"));
+    }
+
+    [Fact]
+    public void Stepchildren_are_not_called_the_couples_own()
+    {
+        var page = ReadFamilyPage("F0009");
+
+        Assert.Contains("<h2>Children in this family</h2>", page);
+        Assert.Contains("stepchild of Frank Ashford", page);
+    }
+
+    [Fact]
+    public void A_family_with_a_living_partner_says_why_it_shows_so_little()
+    {
+        var livingPeople = data.LivingStatuses.Where(entry => entry.Value.IsLiving).Select(entry => entry.Key.GrampsId).ToHashSet();
+        Assert.All(data.Site.Families, family =>
+        {
+            var hasLivingPartner = family.Partners.Any(partner => livingPeople.Contains(partner.GrampsId));
+            var page = ReadFamilyPage(family.GrampsId);
+            Assert.Equal(hasLivingPartner, page.Contains("class=\"privacy-strip\""));
+            if (hasLivingPartner)
+            {
+                Assert.Null(family.Marriage);
+                Assert.DoesNotContain("partner-photo", page);
+                Assert.DoesNotContain("Married", page);
+            }
+        });
+    }
+
+    private string ReadFamilyPage(string grampsId) => File.ReadAllText(Path.Combine(outputPath, "families", $"{grampsId}.html"));
+
+    [Fact]
     public void A_family_with_a_living_partner_shows_only_names()
     {
         var family = data.Site.Families.Single(family => family.GrampsId == "F0009");
