@@ -1039,6 +1039,15 @@ figcaption { margin-top: 0.5rem; color: #565e6c; font-size: 1.125rem; line-heigh
 .large-scan { overflow-x: auto; border: 2px solid var(--rule); }
 .large-scan img { width: auto; min-width: min(50rem, 250%); max-width: none; }
 
+/* The relative to read about next, in the colours of their own line */
+
+.next-person { display: flex; align-items: center; gap: 1.1rem; margin-top: 3.25rem; padding: 1.1rem; border-radius: 0.6rem; background: var(--person-tint); line-height: 1.35; text-decoration: none; }
+.next-person:hover { color: var(--ink); }
+.next-person img { flex: none; width: 6.5rem; height: 7.8rem; border-radius: 0.6rem; object-fit: cover; object-position: 50% 20%; }
+.next-label, .next-name, .next-connection { display: block; }
+.next-name { margin-block: 0.1rem 0.4rem; color: var(--line); font-size: 1.75rem; font-weight: var(--large-weight); line-height: 1.15; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; }
+.next-person:hover .next-name { text-decoration-thickness: 0.1em; }
+
 /* Corrections */
 
 .correction { margin-top: 3.25rem; overflow-wrap: anywhere; }
@@ -1260,7 +1269,7 @@ button.button { border: 0; cursor: pointer; }
 
 @media print {
   body { background: none; font-size: 12pt; }
-  .tabs, .above-page, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .outside-note, .skip-link, .correction, .all-photos summary, .photo-steps:not([hidden]) { display: none; }
+  .tabs, .above-page, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .outside-note, .skip-link, .next-person, .correction, .all-photos summary, .photo-steps:not([hidden]) { display: none; }
   /* The Evidence section prints every source, so only lists that the reader opened are printed here. */
   .event-sources:not([open]) { display: none; }
   .event-sources ul, figcaption { font-size: 11pt; }

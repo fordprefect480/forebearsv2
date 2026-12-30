@@ -23,7 +23,8 @@ public static class PageParts
     /// <param name="startsWithTabs">Puts the tabs straight after an introduction that says enough by itself.</param>
     /// <param name="asksForPhoto">Invites readers to send a photo of the person the page is about.</param>
     /// <param name="abovePage">A way back, set on the desk above the page itself.</param>
-    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false, bool asksForPhoto = false, Html? abovePage = null)
+    /// <param name="ending">What to read next, after the last section.</param>
+    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false, bool asksForPhoto = false, Html? abovePage = null, Html? ending = null)
     {
         var filledSections = sections.Where(section => !section.Content.IsEmpty).ToList();
         var leadingCount = startsWithTabs ? 0 : 1;
@@ -39,6 +40,7 @@ public static class PageParts
             {RenderTabs(filledSections, startsWithTabs)}
             <div class="page page-end">
             {Html.Each(filledSections.Skip(leadingCount), RenderSection)}
+            {ending ?? Html.Empty}
             {(filledSections.Count < 2 ? Html.Empty : Html.Of($"""<p class="back-to-top"><a href="#content">Back to top</a></p>"""))}
             {RenderCorrection(site, $"{page.Title} ({grampsId})", asksForPhoto)}
             </div>
@@ -46,6 +48,18 @@ public static class PageParts
             """);
         return PageLayout.Render(site, page.Title, line, PathToRoot, content);
     }
+
+    /// <summary>
+    /// Leads on to a relative, in the colour of their own line. The page of a living person or
+    /// partner has no photo of them, so there it is in words only.
+    /// </summary>
+    public static Html RenderNextPerson(NextPerson next, PublishedSite site, bool showsPhoto) => Html.Of($"""
+        <a class="next-person {PageLayout.LineClass(next.Person.Line)}" href="{PathToRoot}{next.Person.Page.Path}">
+        {Html.IfAny(showsPhoto ? site.FindPortrait(next.Person) : null, portrait => Html.Of($"""<img src="{PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" loading="lazy" alt="">"""))}
+        <span><span class="next-label">Next, meet</span> <span class="next-name">{next.Person.Name}</span><span class="for-screen-readers">, </span> <span class="next-connection">{next.Connection}</span></span>
+        </a>
+
+        """);
 
     /// <param name="subject">What the page is about, for the subject of the email.</param>
     public static Html RenderCorrection(PublishedSite site, string subject, bool asksForPhoto = false) => Html.Of($"""

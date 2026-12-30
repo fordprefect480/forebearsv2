@@ -82,8 +82,9 @@ public sealed class PublishedSiteBuilder
         MediaFolder? mediaFolder)
     {
         var builder = new PublishedSiteBuilder(tree, settings, memberships, livingStatuses, mediaFolder);
-        var people = builder.links.Keys.Select(builder.PublishPerson).ToList();
-        var families = builder.familyPages.Values.ToList();
+        var genders = builder.links.Keys.ToDictionary(person => person.GrampsId, person => person.Gender);
+        var people = NextPersonChooser.AddTo(builder.links.Keys.Select(builder.PublishPerson).ToList(), id => genders[id]);
+        var families = NextPersonChooser.AddTo(builder.familyPages.Values.ToList(), people, id => genders[id]);
 
         // Places can use sources, so source pages come last.
         var placePages = builder.places.CreatePages(builder.SortByBirth(builder.links.Keys).Select(person => person.GrampsId).ToList());

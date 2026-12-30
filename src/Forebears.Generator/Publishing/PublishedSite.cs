@@ -78,7 +78,13 @@ public sealed record PublishedPerson
     public IReadOnlyList<FamilyNotes> NotesAboutFamilies { get; init; } = [];
 
     public IReadOnlyList<PublishedDocument> Documents { get; init; } = [];
+
+    /// <summary>The relative their page leads on to. Null if no close relative who has died has more to show than a name.</summary>
+    public NextPerson? Next { get; init; }
 }
+
+/// <param name="Connection">How they are related to the person or couple whose page it is, such as "who married Arthur in 1927" or "William and Edith’s son".</param>
+public sealed record NextPerson(PersonLink Person, string Connection);
 
 /// <param name="Parents">The couple's names, one of whom is a parent of the person whose page this is.</param>
 public sealed record HalfSiblingGroup(string Parents, IReadOnlyList<PersonLink> People);
@@ -138,6 +144,9 @@ public sealed record PublishedFamily
     public IReadOnlyList<string> Notes { get; init; } = [];
 
     public IReadOnlyList<PublishedDocument> Documents { get; init; } = [];
+
+    /// <summary>The child or partner the page leads on to. Null if none who has died has more to show than a name.</summary>
+    public NextPerson? Next { get; init; }
 }
 
 /// <summary>A marriage in brief, for the top of the couple's page. Their timeline has it in full.</summary>
