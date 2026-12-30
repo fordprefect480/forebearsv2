@@ -53,7 +53,7 @@ public sealed record LineHighlights(
     }
 
     /// <summary>Births of children do not count, or parents of large families would always come first.</summary>
-    private static int MeasureResearch(PublishedPerson person) =>
+    public static int MeasureResearch(PublishedPerson person) =>
         person.Events.Count(lifeEvent => lifeEvent.Child is null) + person.Notes.Count + person.Photos.Count + person.Documents.Count;
 
     private static PublishedEvent? FindBirth(PublishedPerson person) => person.Events.FirstOrDefault(lifeEvent => lifeEvent.IsBirth);

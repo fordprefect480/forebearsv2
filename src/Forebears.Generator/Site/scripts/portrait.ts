@@ -33,18 +33,23 @@
   }
 
   function findPortrait(): HTMLElement | null {
-    return document.querySelector<HTMLElement>(".opening-photo img");
+    return document.querySelector<HTMLElement>(".page-start .opening-photo img");
+  }
+
+  /** The link that a photo belongs to. On the card of someone to meet, it is on the name and covers the photo. */
+  function findLink(photo: HTMLElement): HTMLAnchorElement {
+    return photo.closest("a") ?? photo.closest(".meet")!.querySelector("a")!;
   }
 
   /** Finds a small photo on screen that leads to the page. If there are several, the one the reader chose comes first. */
   function findSmallPhoto(url: string | null): HTMLElement | null {
     const page = url?.split(/[?#]/)[0];
-    const photos = [...document.querySelectorAll<HTMLElement>(".nearest a img, .life a img, a.next-person img")];
+    const photos = [...document.querySelectorAll<HTMLElement>(".nearest a img, .life a img, a.next-person img, .meet .opening-photo img")];
     const shown = photos.filter(photo => {
       const { top, bottom } = photo.getBoundingClientRect();
-      return photo.closest("a")!.href === page && bottom > 0 && top < innerHeight;
+      return findLink(photo).href === page && bottom > 0 && top < innerHeight;
     });
-    return shown.find(photo => photo.closest("a") === document.activeElement) ?? shown[0] ?? null;
+    return shown.find(photo => findLink(photo) === document.activeElement) ?? shown[0] ?? null;
   }
 
   /** The site's name and menu, if they are at the top of the screen. Naming them keeps them still. */

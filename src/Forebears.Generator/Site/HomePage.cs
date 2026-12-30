@@ -13,9 +13,12 @@ public static class HomePage
 
     public static Html Render(PublishedSite site) => PageLayout.Render(site, title: null, line: null, pathToRoot: "", Html.Of($"""
         <main id="content">
+        {DailyPersonParts.RenderTemplates(site)}
         {RenderQuestion(site)}
         {PageLayout.ForEachSide(site, (line, audience) => RenderSide(site, line, audience))}
         </main>
+        <script src="assets/scripts/daily-choice.js"></script>
+        <script src="assets/scripts/daily-person.js"></script>
         """));
 
     private static Html RenderQuestion(PublishedSite site) => Html.Of($"""
@@ -41,6 +44,7 @@ public static class HomePage
             <div class="book home for-side {PageLayout.LineClass(line)}" data-for="{audience}">
             <div class="page">
             {(line is null ? Html.Of($"<noscript><p class=\"notice\">Search and choosing your side of the family need JavaScript, which is turned off in this browser.</p></noscript>") : Html.Empty)}
+            <div class="home-start">
             <h1>{line?.FamilyName ?? "Everyone"}</h1>
             <section class="find-someone needs-script">
             <h2>Find someone</h2>
@@ -50,6 +54,8 @@ public static class HomePage
             <button class="button">Search</button>
             </form>
             </section>
+            {DailyPersonParts.RenderPlace(site, line)}
+            </div>
             {Html.IfAny(highlights, found => LineHighlightsParts.RenderPeople(found, site.CurrentYear))}
             {Html.IfAny(highlights, LineHighlightsParts.RenderNumbers)}
             {RenderPhotos(site, line)}

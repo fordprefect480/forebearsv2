@@ -41,15 +41,15 @@ public static class PersonPage
         {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}
         {Html.IfAny(person.Summary, summary => Html.Of($"""<p class="summary">{summary}</p>"""))}
         </div>
-        {Html.IfAny(person.Portrait, portrait => RenderPortrait(portrait, person.Link.Name))}
+        {Html.IfAny(person.Portrait, portrait => RenderPortrait(portrait, person.Link.Name, PageParts.PathToRoot))}
         </div>
         {(person.IsTreatedAsLiving ? Html.Empty : RenderNearestFamily(person, site))}
         """);
 
     /// <summary>A photo with too few pixels to fill the space is shown at about its own size.</summary>
-    private static Html RenderPortrait(PublishedPortrait portrait, string name) => Html.Of($"""
+    public static Html RenderPortrait(PublishedPortrait portrait, string name, string pathToRoot) => Html.Of($"""
         <div class="opening-photo{(portrait.Width < FewestPixelsToFill ? " small-photo" : "")}" style="{DescribeShape(portrait)}">
-        <img src="{PageParts.PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" alt="{name}">
+        <img src="{PageParts.PortraitPath(portrait, pathToRoot)}" width="{portrait.Width}" height="{portrait.Height}" alt="{name}">
         </div>
         """);
 

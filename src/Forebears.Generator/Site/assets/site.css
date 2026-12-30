@@ -303,6 +303,22 @@ html:not([data-choosing]) .question { display: none; }
 .home .page { padding-block: var(--page-padding); }
 
 .home .photos { --largest-height: 15rem; }
+
+/* Someone different each day, on a card in the same colours as the top of their own page. The whole card leads there. */
+.meet { margin-top: 2.25rem; }
+.meet .opening { position: relative; display: flex; flex-direction: column-reverse; border-radius: 0.8rem; overflow: clip; }
+.meet .opening-words { align-self: stretch; padding: 1.25rem 1.4rem 1.5rem; }
+.meet h2 { margin: 0 0 0.4rem; font-size: 2.125rem; line-height: 1.05; letter-spacing: -0.015em; overflow-wrap: anywhere; text-wrap: balance; }
+.meet-word { display: block; margin-bottom: 0.2rem; font-size: 1.25rem; font-weight: 400; line-height: 1.3; letter-spacing: 0; }
+.meet h2 a { text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
+.meet h2 a:hover { text-decoration-thickness: 0.1em; }
+.meet h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.meet .life-dates { font-size: 1.25rem; font-weight: 400; }
+.meet .summary { margin-top: 0.8rem; font-size: 1.25rem; line-height: 1.4; }
+.meet .opening-photo { width: 100%; height: auto; min-height: 0; aspect-ratio: max(var(--shape), 0.9); }
+.meet .opening-photo.small-photo { align-self: start; width: min(100% - 2.8rem, var(--photo-width) * 1.25); margin: 1.4rem 1.4rem 0; aspect-ratio: var(--shape); }
+/* An index tab, so that the reason for today's choice stands apart from their life. */
+.on-this-day { width: fit-content; margin-bottom: 0.9rem; padding: 0.3rem 0.8rem; border-radius: 0 0.6rem 0.6rem 0; background: var(--paper); color: var(--line); font-weight: var(--bold-weight); line-height: 1.35; }
 .side-tabs { display: none; }
 
 /*
@@ -1106,6 +1122,18 @@ button.button { border: 0; cursor: pointer; }
   .site-links, .chosen-side { flex: none; }
   .chosen-side ul { left: auto; right: 0; }
   .home h1 { font-size: min(1.1rem + 4.5vw, 4.75rem); }
+  /* The card stands beside the search box. Its photo is beside the words, so that the two are about equally high. */
+  .home-start:has(.meet:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(23rem, 42vw, 26rem); gap: 1.5rem clamp(2rem, 4vw, 3.5rem); }
+  .home-start h1 { grid-column: 1 / -1; }
+  .home-start:has(.meet:not([hidden])) .find-someone h2 { margin-top: 0; }
+  .home-start .meet { margin-top: 0; }
+  .meet .opening { flex-direction: row-reverse; }
+  .meet .opening-words { flex: 1; min-width: 0; align-self: center; padding: 1.1rem clamp(1rem, 2vw, 1.4rem) 1.25rem; }
+  .meet h2 { font-size: 1.75rem; }
+  .meet .opening-photo, .meet .opening-photo.small-photo { flex: none; align-self: stretch; width: clamp(7.25rem, 12vw, 8.5rem); min-height: 10.5rem; margin: 0; aspect-ratio: auto; }
+  .meet .small-photo img { border-radius: 0; }
+  /* A face is invitation enough, and a tall card would leave a gap below the search box. */
+  .meet .opening:has(.opening-photo) .summary { display: none; }
   .letter { display: grid; grid-template-columns: 6rem minmax(0, 1fr); }
   .surnames { columns: 17rem; }
   .side-choices { grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -1284,7 +1312,9 @@ button.button { border: 0; cursor: pointer; }
   .shortened::after { content: " (" attr(href) ")"; background: none; mask: none; }
   .book { display: block; }
   .opening, .nearest { background: none; color: var(--ink); }
-  .opening-words h1 { color: var(--line); }
+  .opening-words :is(h1, h2) { color: var(--line); }
+  .on-this-day { padding: 0; }
+  .meet { max-width: 21rem; }
   .children { background: none; }
   .children ul { grid-template-columns: 1fr 1fr; }
   .children li { break-inside: avoid; }
