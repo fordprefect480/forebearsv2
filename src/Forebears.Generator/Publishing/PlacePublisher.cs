@@ -8,6 +8,10 @@ namespace Forebears.Generator.Publishing;
 /// </summary>
 internal sealed class PlacePublisher(AttachmentPublisher attachments)
 {
+    private static readonly HashSet<string?> TownTypes = ["City", "Town", "Village", "Hamlet", "Locality", "Municipality", "Borough", "Parish"];
+
+    private static readonly HashSet<string?> SmallPlaceTypes = ["Building", "Farm", "Street", "Number", "Neighborhood", "Military Camp"];
+
     private readonly Dictionary<string, Place> publishedPlaces = [];
     private readonly Dictionary<string, List<(LifeEvent Event, PublishedEvent Published, List<PersonLink> People)>> eventsByPlace = [];
 
@@ -23,6 +27,30 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
         path.ForEach(visiblePlace => publishedPlaces.TryAdd(visiblePlace.GrampsId, visiblePlace));
         return new PageLink(PageName.ForPlace(path[0].GrampsId), string.Join(", ", path.Select(visiblePlace => visiblePlace.Name)));
     }
+
+    /// <summary>
+    /// Returns the town, or the nearest thing to one, and the state or country around it, such as "Wattle Creek, New
+    /// South Wales". It leaves out houses, streets and suburbs. Null if only those are known.
+    /// </summary>
+    public string? DescribeTown(Place? place)
+    {
+        var path = FindVisiblePath(place);
+        var town = path.FirstOrDefault(candidate => TownTypes.Contains(candidate.Type)) ?? path.FirstOrDefault(candidate => !SmallPlaceTypes.Contains(candidate.Type));
+        if (town is null)
+        {
+            return null;
+        }
+
+        var around = path.SkipWhile(candidate => candidate != town).Skip(1).ToList();
+        var region = around.FirstOrDefault(candidate => candidate.Type == "State")
+            ?? around.FirstOrDefault(IsCountry)
+            ?? around.FirstOrDefault(candidate => candidate.Type == "Province");
+        return region is null ? town.Name : $"{town.Name}, {region.Name}";
+    }
+
+    public string? FindCountry(Place? place) => FindVisiblePath(place).FirstOrDefault(IsCountry)?.Name;
+
+    private static bool IsCountry(Place place) => place.Type == "Country";
 
     /// <summary>Lists an event on its place's page. A marriage arrives once for each partner, and is listed once.</summary>
     public void AddEvent(LifeEvent lifeEvent, PublishedEvent published, PersonLink person)

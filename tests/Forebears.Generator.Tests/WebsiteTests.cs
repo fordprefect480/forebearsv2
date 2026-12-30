@@ -95,6 +95,25 @@ public sealed class WebsiteTests : IDisposable
     }
 
     [Fact]
+    public void A_living_person_has_no_summary_or_family_strip()
+    {
+        Assert.All(data.Site.People.Where(person => person.IsTreatedAsLiving), person =>
+        {
+            Assert.Null(person.Summary);
+            Assert.DoesNotContain("class=\"nearest\"", ReadPage(person.Link.GrampsId));
+        });
+    }
+
+    [Fact]
+    public void The_strip_names_a_few_relatives_and_counts_more()
+    {
+        var page = ReadPage("I0001");
+
+        Assert.Contains("<a href=\"../people/I0008.html\">William Ashford</a>", page);
+        Assert.Contains("<a href=\"#family\">15<span", page);
+    }
+
+    [Fact]
     public void Only_allowed_photos_are_copied()
     {
         var files = Directory.EnumerateFiles(Path.Combine(outputPath, "media")).Select(path => Path.GetFileName(path)).ToList();

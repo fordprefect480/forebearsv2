@@ -15,25 +15,27 @@ public static class PageParts
     private const int MostLargePhotos = 12;
 
     /// <summary>
-    /// Puts sections on the page, leaving out any that are empty. The first comes straight after the introduction,
-    /// before the tabs, so that phones show it without a tap.
+    /// Puts sections on the page, leaving out any that are empty. The first usually comes straight after the
+    /// introduction, before the tabs, so that phones show it without a tap.
     /// </summary>
     /// <param name="branches">Null if the page belongs to no branch, so it never says it is outside the reader's side.</param>
     /// <param name="strip">Something about the page itself, set along its top edge, apart from the content.</param>
-    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null)
+    /// <param name="startsWithTabs">Puts the tabs straight after an introduction that says enough by itself.</param>
+    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false)
     {
         var filledSections = sections.Where(section => !section.Content.IsEmpty).ToList();
+        var leadingCount = startsWithTabs ? 0 : 1;
         var content = Html.Of($"""
             <main class="book" id="content">
             <div class="page page-start">
             {strip ?? Html.Empty}
             {RenderOutsideNotes(site, line, branches)}
             {introduction}
-            {Html.Each(filledSections.Take(1), RenderSection)}
+            {Html.Each(filledSections.Take(leadingCount), RenderSection)}
             </div>
-            {RenderTabs(filledSections)}
+            {RenderTabs(filledSections, startsWithTabs)}
             <div class="page page-end">
-            {Html.Each(filledSections.Skip(1), RenderSection)}
+            {Html.Each(filledSections.Skip(leadingCount), RenderSection)}
             {(filledSections.Count < 2 ? Html.Empty : Html.Of($"""<p class="back-to-top"><a href="#content">Back to top</a></p>"""))}
             {RenderCorrection(site, $"{page.Title} ({grampsId})")}
             </div>
@@ -360,10 +362,10 @@ public static class PageParts
         """);
 
     /// <summary>With only one section there is nothing to jump to, so there are no tabs.</summary>
-    private static Html RenderTabs(List<PageSection> sections) => sections.Count < 2
+    private static Html RenderTabs(List<PageSection> sections, bool listsFirst) => sections.Count < 2
         ? Html.Empty
         : Html.Of($"""
-            <nav class="tabs" aria-label="Sections of this page">
+            <nav class="tabs{(listsFirst ? " all-tabs" : "")}" aria-label="Sections of this page">
             <p class="tabs-heading">Jump to</p>
             <ul>
             {Html.Each(sections, section => Html.Of($"""<li><a href="#{section.Id}">{section.TabName}</a></li>"""))}

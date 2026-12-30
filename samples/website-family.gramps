@@ -1411,16 +1411,16 @@
     </source>
   </sources>
   <places>
-    <placeobj handle="_pw0001" change="1" id="P0501" type="Place">
+    <placeobj handle="_pw0001" change="1" id="P0501" type="State">
       <ptitle>New South Wales, Australia</ptitle>
       <pname value="New South Wales, Australia" />
     </placeobj>
-    <placeobj handle="_pw0002" change="1" id="P0502" type="Place">
+    <placeobj handle="_pw0002" change="1" id="P0502" type="Town">
       <ptitle>Wattle Creek</ptitle>
       <pname value="Wattle Creek" />
       <placeref hlink="_pw0001" />
     </placeobj>
-    <placeobj handle="_pw0003" change="1" id="P0503" type="Place">
+    <placeobj handle="_pw0003" change="1" id="P0503" type="Building">
       <ptitle>St Aidan's Church</ptitle>
       <pname value="St Aidan's Church" />
       <placeref hlink="_pw0002" />
@@ -1428,12 +1428,12 @@
       <noteref hlink="_nw0008" />
       <citationref hlink="_cw0007" />
     </placeobj>
-    <placeobj handle="_pw0004" change="1" id="P0504" type="Place">
+    <placeobj handle="_pw0004" change="1" id="P0504" type="Town">
       <ptitle>Port Larkin</ptitle>
       <pname value="Port Larkin" />
       <placeref hlink="_pw0001" />
     </placeobj>
-    <placeobj handle="_pw0005" change="1" id="P0505" type="Place">
+    <placeobj handle="_pw0005" change="1" id="P0505" type="Farm">
       <ptitle>Long Paddock</ptitle>
       <pname value="Long Paddock" />
       <placeref hlink="_pw0002" />
@@ -1442,11 +1442,11 @@
       <ptitle>Secret Hideaway</ptitle>
       <pname value="Secret Hideaway" />
     </placeobj>
-    <placeobj handle="_pw0007" change="1" id="P0507" type="Place">
+    <placeobj handle="_pw0007" change="1" id="P0507" type="Village">
       <ptitle>Little Marlow, England</ptitle>
       <pname value="Little Marlow, England" />
     </placeobj>
-    <placeobj handle="_pw0008" change="1" id="P0508" type="Place">
+    <placeobj handle="_pw0008" change="1" id="P0508" type="Town">
       <ptitle>Living Only Town</ptitle>
       <pname value="Living Only Town" />
       <placeref hlink="_pw0001" />

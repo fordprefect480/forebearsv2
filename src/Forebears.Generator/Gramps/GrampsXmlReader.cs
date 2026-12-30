@@ -184,6 +184,7 @@ public sealed class GrampsXmlReader
                 IsPrivate(element),
                 enclosingHandle is null ? null : ReadPlace(enclosingHandle, placesInside))
             {
+                Type = (string?)element.Attribute("type"),
                 Attachments = ReadAttachments(element, $"Place {GrampsId(element)}"),
             };
             placesByHandle[handle] = place;

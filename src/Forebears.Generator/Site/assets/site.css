@@ -401,16 +401,9 @@ html:not([data-choosing]) .question { display: none; }
 .more a { display: inline-block; padding-block: 0.5rem; }
 .more .button { padding-block: 0.85rem; }
 
-/* Name, dates, line and photo */
-
-.introduction {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 1.25rem;
-}
+/* Names, dates, lines and photos */
 
 h1 {
-  grid-column: 1 / -1;
   margin-bottom: 0.75rem;
   color: var(--line);
   font-size: clamp(2rem, 9.6vw, 2.75rem);
@@ -420,24 +413,42 @@ h1 {
   text-wrap: balance;
 }
 
-.page-line { grid-column: 1 / -1; margin-bottom: 0.6rem; }
+.page-line { margin-bottom: 0.6rem; }
 /* A taller area to tap, without moving anything. */
 .page-line a { padding-block: 0.5rem; margin-block: -0.5rem; }
-.life-dates { margin-bottom: 0.4rem; font-size: 1.5rem; line-height: 1.3; }
 
 /* Family, place and source names are often longer than a person's. */
-.introduction-plain { display: block; }
 .introduction-plain h1 { font-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem); line-height: 1.05; }
 
-.portrait {
-  width: 7.5rem;
-  height: 8.5rem;
-  border-radius: 0.6rem;
-  object-fit: cover;
-}
+/*
+ * A person's page opens with them, on a block of their line's colour that fills the top of the page. Phones show
+ * the photo above the name.
+ */
+.page-start:has(.opening) { padding: 0; overflow: clip; }
+.page-start:has(.opening) :is(.privacy-strip, .outside-note) { margin: 0; padding: 0.6rem var(--page-padding); border-width: 0 0 2px; border-radius: 0; background: var(--note); }
 
-/* The owner chose this part of the photo, so it keeps its own shape unless that is very narrow or wide. */
-.portrait.chosen-crop { width: auto; min-width: 5rem; max-width: 7.5rem; justify-self: end; }
+.opening { display: flex; flex-direction: column-reverse; background: var(--line); color: var(--paper); }
+.opening ::selection { background: var(--paper); color: var(--line); }
+.opening a:hover { color: var(--paper); }
+.opening :focus-visible { outline-color: var(--paper); }
+.opening .line-label::before { background: var(--paper); }
+.opening-words { padding: 1.5rem var(--page-padding) 2rem; }
+.opening-words h1 { color: var(--paper); font-size: clamp(2rem, 10vw, 3.5rem); }
+/* The dates belong with the name. The summary is a step down in size and weight, and set apart, so that it reads as text. */
+.opening-words h1 { margin-bottom: 0.5rem; }
+.life-dates { font-size: 1.5625rem; font-weight: var(--large-weight); line-height: 1.25; }
+.summary { max-width: 34rem; margin-top: 1.25rem; line-height: 1.5; text-wrap: pretty; }
+
+/* Faces are usually near the top of a photo, so that is the part to keep. */
+.opening-photo { position: relative; height: min(110vw, 34rem); }
+.opening-photo img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.opening-photo.small-photo { width: calc(var(--photo-width) * 1.25); height: auto; margin: 1.5rem var(--page-padding) 0; aspect-ratio: var(--shape); }
+.small-photo img { border-radius: 0.6rem; }
+
+.nearest { display: flex; flex-wrap: wrap; gap: 0.6rem 2.75rem; margin: 0; padding: 1rem var(--page-padding) 1.1rem; background: var(--person-tint); }
+.nearest dd { margin: 0; }
+.nearest a { display: inline-block; padding-block: 0.3rem; font-weight: var(--bold-weight); line-height: 1.3; }
+.nearest a:hover { color: var(--ink); }
 
 .line-label {
   display: inline-flex;
@@ -529,7 +540,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .tabs { padding: 1.5rem var(--page-padding) 0; background: var(--paper); }
 .tabs-heading { margin-bottom: 0.5rem; }
 .tabs ul { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.tabs li:first-child { display: none; }
+.tabs:not(.all-tabs) li:first-child { display: none; }
 
 .tabs a {
   display: flex;
@@ -979,11 +990,16 @@ button.button { border: 0; cursor: pointer; }
   .life-bar { border-radius: 0 0.45rem 0.45rem 0; }
   .life img { grid-area: 1 / 3; margin: 0.6rem 0 0.6rem 1.5rem; }
 
-  .introduction { grid-template-rows: auto auto 1fr; column-gap: 2.5rem; }
-  h1 { grid-column: 1; font-size: min(1.1rem + 5.5vw, 5.5rem); }
-  .page-line, .introduction-details { grid-column: 1; }
-  .portrait { grid-column: 2; grid-row: 1 / 4; width: 12.5rem; height: 14rem; }
-  .portrait.chosen-crop { min-width: 8rem; max-width: 12.5rem; }
+  h1 { font-size: min(1.1rem + 5.5vw, 5.5rem); }
+
+  .opening { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .opening-words { align-self: end; padding-block: 2.75rem 3rem; }
+  .opening-words h1 { margin-bottom: 0.75rem; font-size: min(1rem + 5vw, 5.25rem); }
+  .life-dates { font-size: 1.875rem; }
+  .summary { margin-top: 1.75rem; font-size: 1.375rem; }
+  /* The shape sets the least height, and the photo then fills whatever height the words need. */
+  .opening-photo { grid-area: 1 / 2; width: min(30vw, 23rem); height: auto; aspect-ratio: var(--shape); min-height: 100%; }
+  .opening-photo.small-photo { align-self: end; min-height: 0; margin: 2.75rem var(--page-padding) 3rem 0; }
 }
 
 @media (min-width: 64rem) {
@@ -1081,6 +1097,9 @@ button.button { border: 0; cursor: pointer; }
     .more-people summary { display: none; }
   }
   .book { display: block; }
+  .opening, .nearest { background: none; color: var(--ink); }
+  .opening-words h1 { color: var(--line); }
+  .opening .line-label::before { background: var(--line); }
   .side-choice { background: none; color: var(--ink); }
   h2 { break-after: avoid; }
   .row, .timeline > li, .life, figure { break-inside: avoid; }

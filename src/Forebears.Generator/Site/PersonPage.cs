@@ -1,9 +1,15 @@
+using System.Globalization;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
 
 public static class PersonPage
 {
+    private const int MostNearestNames = 3;
+    private const int FewestPixelsToFill = 240;
+    private const double NarrowestShape = 0.7;
+    private const double WidestShape = 1.3;
+
     /// <summary>States the general rule, not that this person is living, because anyone whose status is unsure is treated as living.</summary>
     private static readonly Html PrivacyStrip = Html.Of($"""<p class="privacy-strip"><span>Details of living people are kept private</span></p>""");
 
@@ -14,25 +20,74 @@ public static class PersonPage
         person.Link.Line,
         RenderIntroduction(person),
         [
-            new PageSection("family", "Close family", "Family", RenderFamily(person, person.Link.Line)),
             new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(person.Events)),
             new PageSection("notes", "Notes", "Notes", RenderNotes(person)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Page)),
+            new PageSection("family", "Close family", "Family", RenderFamily(person, person.Link.Line)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(person.Documents)),
         ],
         person.Link.Branches,
-        person.IsTreatedAsLiving ? PrivacyStrip : null);
+        person.IsTreatedAsLiving ? PrivacyStrip : null,
+        startsWithTabs: true);
 
+    /// <summary>The person before anything else: their name, their life in a sentence or two, and their photo.</summary>
     private static Html RenderIntroduction(PublishedPerson person) => Html.Of($"""
-        <div class="introduction">
+        <div class="opening">
+        <div class="opening-words">
         {Html.IfAny(person.Link.Line, PageParts.RenderPageLine)}
         <h1>{person.Link.Name}</h1>
-        <div class="introduction-details">
         {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}
+        {Html.IfAny(person.Summary, summary => Html.Of($"""<p class="summary">{summary}</p>"""))}
         </div>
-        {Html.IfAny(person.Portrait, portrait => Html.Of($"""<img class="portrait{(portrait.IsCropped ? " chosen-crop" : "")}" src="{PageParts.PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" alt="{person.Link.Name}">"""))}
+        {Html.IfAny(person.Portrait, portrait => RenderPortrait(portrait, person.Link.Name))}
+        </div>
+        {(person.IsTreatedAsLiving ? Html.Empty : RenderNearestFamily(person))}
+        """);
+
+    /// <summary>A photo with too few pixels to fill the space is shown at about its own size.</summary>
+    private static Html RenderPortrait(PublishedPortrait portrait, string name) => Html.Of($"""
+        <div class="opening-photo{(portrait.Width < FewestPixelsToFill ? " small-photo" : "")}" style="{DescribeShape(portrait)}">
+        <img src="{PageParts.PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" alt="{name}">
         </div>
         """);
+
+    private static string DescribeShape(PublishedPortrait portrait) => string.Create(
+        CultureInfo.InvariantCulture,
+        $"--shape: {Math.Clamp((double)portrait.Width / portrait.Height, NarrowestShape, WidestShape):0.###}; --photo-width: {portrait.Width}px");
+
+    /// <summary>The closest family in brief. Living people have only their family lists, so they do not need it.</summary>
+    private static Html RenderNearestFamily(PublishedPerson person)
+    {
+        var children = person.Couples.SelectMany(couple => couple.Children).Where(IsOwnFamily).DistinctBy(child => child.GrampsId).ToList();
+        var partners = person.Couples.Select(couple => couple.Partner).OfType<PersonLink>().DistinctBy(partner => partner.GrampsId).ToList();
+        var parents = person.Parents.Where(IsOwnFamily).ToList();
+        var siblings = person.Siblings.Where(IsOwnFamily).ToList();
+        var groups = Html.Join(
+        [
+            RenderNearest(parents.Count == 1 ? "Parent" : "Parents", parents),
+            RenderNearest(partners.Count == 1 ? "Partner" : "Partners", partners),
+            RenderNearest(children.Count == 1 ? "Child" : "Children", children),
+            RenderNearest("Brothers and sisters", siblings),
+        ]);
+        return groups.IsEmpty ? Html.Empty : Html.Of($"""
+            <dl class="nearest">
+            {groups}
+            </dl>
+            """);
+
+        Html RenderNearest(string heading, List<PersonLink> people) => people.Count == 0 ? Html.Empty : Html.Of($"""
+            <div>
+            <dt>{heading}</dt>
+            <dd>{(people.Count > MostNearestNames
+                ? Html.Of($"""<a href="#family">{people.Count}<span class="for-screen-readers"> {heading.ToLowerInvariant()}</span></a>""")
+                : Html.Join(people.Select(relative => Html.Of($"""<a href="{PageParts.PathToRoot}{relative.Page.Path}">{relative.Name}</a>""")), ", "))}</dd>
+            </div>
+
+            """);
+    }
+
+    /// <summary>Leaves out step and foster relatives, whose place in the family takes more explaining than there is room for.</summary>
+    private static bool IsOwnFamily(PersonLink relative) => relative.Relationship is null or "adopted" or "adoptive parent";
 
     private static Html RenderFamily(PublishedPerson person, FamilyLine? pageLine)
     {

@@ -131,7 +131,7 @@ public sealed class PublishedSiteBuilder
         var eventPhotos = attachments.PublishImages(events.SelectMany(entry => entry.Event.Attachments.Media));
         var familyPhotos = attachments.PublishImages(familiesAsPartner[person].SelectMany(family => family.Attachments.Media));
         var openFamilies = familiesAsPartner[person].Where(family => HiddenPartner(family) is null).ToList();
-        return familyOnly with
+        var published = familyOnly with
         {
             OtherNames = person.OtherPublicNames
                 .Select(name => attachments.PublishText(name, $"Another name of person {person.GrampsId}"))
@@ -154,6 +154,18 @@ public sealed class PublishedSiteBuilder
                 .Concat(events.SelectMany(entry => entry.Event.Attachments.Citations))
                 .Concat(openFamilies.SelectMany(family => family.Attachments.Citations)), links[person].Page),
         };
+        return published with { Summary = Summarise(published, events) };
+    }
+
+    /// <param name="events">In the same order as the published events.</param>
+    private string? Summarise(PublishedPerson person, List<PersonalEvent> events)
+    {
+        var birthplace = events.FirstOrDefault(entry => entry.IsOwn("Birth"))?.Event.Place;
+        var birthCountry = places.FindCountry(birthplace);
+        var arrival = events
+            .Zip(person.Events, (entry, published) => (Country: places.FindCountry(entry.Event.Place), Event: published, IsArrival: entry.IsOwn("Immigration")))
+            .FirstOrDefault(entry => entry.IsArrival && entry.Country is not null && birthCountry is not null && entry.Country != birthCountry);
+        return LifeSummary.Describe(person, places.DescribeTown(birthplace), arrival.Country is null ? null : (arrival.Country, arrival.Event));
     }
 
     /// <summary>A family needs a visible partner, and someone else to connect them to.</summary>

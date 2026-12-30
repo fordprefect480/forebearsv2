@@ -18,7 +18,7 @@ public sealed class LineHighlightsTests
     [InlineData("Born 3 May to 5 May 1900", "Born 3 May to 5 May 1900")]
     [InlineData("Dates not known", "Dates not known")]
     public void Dates_are_shortened_to_years_but_keep_any_doubt(string dates, string expected) =>
-        Assert.Equal(expected, LineHighlightsParts.ShortenToYears(dates));
+        Assert.Equal(expected, YearText.Shorten(dates));
 
     [Fact]
     public void Featured_people_have_died_and_carry_the_line()

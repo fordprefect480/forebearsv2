@@ -53,9 +53,9 @@ typography:
     lineHeight: 1.5
   life-dates:
     fontFamily: "Gabarito, system-ui, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 400
-    lineHeight: 1.3
+    fontSize: "1.875rem"
+    fontWeight: 500
+    lineHeight: 1.25
   title:
     fontFamily: "Gabarito, system-ui, sans-serif"
     fontSize: "1.4375rem"
@@ -137,14 +137,12 @@ components:
     typography: "{typography.title}"
     rounded: "0 0.5rem 0.5rem 0"
     padding: "0.2rem 0.75rem 0.2rem 0.6rem"
-  portrait:
-    rounded: "{rounded.control}"
-    width: "12.5rem"
-    height: "14rem"
-  portrait-small-screen:
-    rounded: "{rounded.control}"
-    width: "7.5rem"
-    height: "8.5rem"
+  opening:
+    backgroundColor: "{colors.line-1}"
+    textColor: "{colors.paper}"
+  closest-family:
+    backgroundColor: "{colors.person-tint-1}"
+    textColor: "{colors.ink}"
 ---
 
 # Design System: Forebears
@@ -153,7 +151,7 @@ components:
 
 **Creative North Star: "The Address Book"**
 
-Each person has a white page in the family's address book, lying on a pale desk tinted with the colour of the reader's side. Their name is large at the top, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.
+Each person has a white page in the family's address book, lying on a pale desk tinted with the colour of the reader's side. The page opens with them, on a block of their line's colour that holds their name, their photo and a sentence or two about their life. Below it, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.
 
 The design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.
 
@@ -221,11 +219,12 @@ Gabarito is rounded and friendly but clear at large sizes. It is self-hosted in 
 
 ### Hierarchy
 
-- **Display** (500, `min(1.1rem + 5.5vw, 5.5rem)` from 48rem, `clamp(2rem, 9.6vw, 2.75rem)` below, line height 1): the person's name, in the line colour. Long names wrap evenly and may break anywhere if they must.
+- **Display** (500, `min(1rem + 5vw, 5.25rem)` from 48rem, `clamp(2rem, 10vw, 3.5rem)` below, line height 1): the person's name, in white on the line colour. Long names wrap evenly and may break anywhere if they must.
 - **Page title** (500, `clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem)`, line height 1.05): the heading of family, place and source pages. Photo and scan pages use the headline size, because captions can be long.
 - **Headline** (500, `clamp(1.75rem, 1.6rem + 0.7vw, 2.125rem)`, line height 1.15): section headings.
 - **Site name** (500, 1.5rem, line height 1.5): the name from settings, on the desk above the page.
-- **Life dates** (400, 1.5rem, line height 1.3): the dates beneath the name.
+- **Life dates** (500, 1.875rem from 48rem, 1.5625rem below, line height 1.25): the dates close beneath the name, which they belong with.
+- **Summary** (400, 1.375rem from 48rem, 1.25rem below, line height 1.5): the sentence or two that introduces a person. It is a clear step below the dates in size and weight, with more space above it, and at most 34rem wide.
 - **Title** (600, 1.4375rem, line height 1.25): relatives' names and the titles of timeline events. Document titles use the same size with a line height of 1.3.
 - **Body** (400, 1.25rem, line height 1.5): everything else, including family row headings. Notes, document details and text in rows are at most 65ch wide.
 - **Source details** (400, 1.125rem, line height 1.5): the sources that open under an event, the captions below photos and scans, and the years in "People to read about", in grey (#565e6c). Nothing else is this small.
@@ -237,13 +236,13 @@ Gabarito is rounded and friendly but clear at large sizes. It is self-hosted in 
 
 ## Layout
 
-The page is a single column that reads in one order: line, name, dates and photo; close family; life; notes; photos; evidence; then the correction button. Sections with nothing in them are left out, along with their tabs.
+A person's page reads in one order: the opening, with their photo, line, name, dates and summary; their closest family in brief; timeline; notes; photos; close family in full; evidence; then the correction button. Who they were comes before the lists of relatives. Sections with nothing in them are left out, along with their tabs.
 
-- **Below 48rem:** the white page fills the screen's width. Rows stack, with the heading above its content. The portrait sits to the right of the dates and line, below the name. The "Jump to" tabs come after close family.
-- **From 48rem:** rows gain a 14rem heading column. Relatives flow into columns at least 16rem wide. The portrait grows and stands beside the name.
+- **Below 48rem:** the white page fills the screen's width. Rows stack, with the heading above its content. On a person's page the photo comes first, at the full width of the screen, with the name below it. The "Jump to" tabs come after the closest family.
+- **From 48rem:** rows gain a 14rem heading column. Relatives flow into columns at least 16rem wide. The photo fills the right of the opening, beside the name.
 - **From 64rem:** the page and a 10.5rem tab column sit within a maximum width of 83rem, including 2rem side padding. The tabs stay in view as the page scrolls.
 
-Page padding scales with the screen (`clamp(1.25rem, 4vw, 3.5rem)`). Sections start 3.25rem below the last, except close family, which follows the introduction after 1.75rem. Rows have 0.8rem above and below their content, and documents have 1.1rem. Photos and scans wrap with gaps of 1.75rem down and 1.5rem across.
+Page padding scales with the screen (`clamp(1.25rem, 4vw, 3.5rem)`). Sections start 3.25rem below the last, except the first on a family, place or source page, which follows the introduction after 1.75rem. Rows have 0.8rem above and below their content, and documents have 1.1rem. Photos and scans wrap with gaps of 1.75rem down and 1.5rem across.
 
 When printed, the desk, tabs, site links, search, skip link and correction button are removed, and rows and figures avoid splitting across sheets.
 
@@ -271,7 +270,7 @@ There are no shadows. Depth comes only from white paper against the tinted desk.
 
 Address-book tabs that jump to the sections of the page. They are plain links in a navigation landmark, not controls that show and hide panels.
 
-- **Below 64rem:** a wrapping row beneath a visible "Jump to" heading. Every tab has the line colour and white bold text, and is at least 3.25rem high. The Family tab is left out because that section has just been read.
+- **Below 64rem:** a wrapping row beneath a visible "Jump to" heading. Every tab has the line colour and white bold text, and is at least 3.25rem high. On family, place and source pages the first tab is left out, because that section has just been read.
 - **From 64rem:** a sticky column on the page's right edge, starting with Family. Tabs are 9.5rem wide and at least 4.75rem high. The heading remains for screen readers.
 - **Current tab:** with three or more tabs, browsers that support `:target-current` give the line colour only to the current tab, which is also wider. The others are white with ink text.
 - **Fallback:** all tabs have the line colour in other browsers, and on pages with two tabs, which are too short to scroll each section to the top.
@@ -338,9 +337,16 @@ The Timeline section on person and family pages is a vertical line in the page's
 - **Without a clear year:** undated events are listed below the line, after a rule.
 - **Below 22em:** the year and age go side by side above the event, which also suits very large text.
 
-### Portrait
+### Opening
 
-The person's first photo, cropped to 7.5rem by 8.5rem, or 12.5rem by 14rem from 48rem. If the owner chose part of the photo in Gramps, only that part shows. It has the same height and keeps its own shape, from 5rem to 7.5rem wide, or 8rem to 12.5rem from 48rem. With no photo, the space is simply left out. There is no placeholder.
+A person's page opens with the person. A block of their line's colour fills the top of the page, with their line, name, dates and summary in white, and their photo flush with its edge.
+
+- **Photo:** up to 23rem wide from 48rem, and as tall as the words beside it need. On phones it fills the width, above the name, and is up to 1.1 times as tall as it is wide. It keeps the upper part, where faces usually are. The part of a photo chosen in Gramps is used if there is one. A photo under 240 pixels wide is shown at about its own size, with 0.6rem corners, so that it is not blurred.
+- **No photo:** the words have the whole block. Most people have no photo, so the opening must look complete without one.
+- **Summary:** up to three short sentences with no subject: the occupation recorded most often, where they were born and in how large a family, then any move to another country, marriages and age at death. `LifeSummary` builds it only from facts the page already shows. It says "about" when a date is uncertain, and leaves out anything unclear, such as "Clerk (maybe)". Nothing is written if nothing is known.
+- **Closest family:** a strip in the line's person tint, with parents, partners, children, and brothers and sisters. Up to three are named. More are counted, with a link to the full lists. The links are bold Ink without tabs, because the strip is already tinted. Step and foster relatives are only in the full lists, which explain them.
+- **Living people:** only the line and name, with the full family lists straight after. They have no summary or strip.
+- **Print:** the block becomes white, with the name in the line colour.
 
 ### Photos and scans
 
@@ -376,7 +382,7 @@ One for each side, in its line colour: the family's name, such as "Ashford Famil
 
 ### Showing one side
 
-The chosen side filters lists, counts, search and home page photos. It never blocks a page. A person, family, place or photo page outside it has a bordered note above the title: "This page is from the Birch Line. You’re browsing as the Ashford Line." A page with no line of its own says "another part of the family" instead. It names the page's side first, because that is what the reader is looking at. Source pages have no note.
+The chosen side filters lists, counts, search and home page photos. It never blocks a page. A person, family, place or photo page outside it has a note above the title, in a box or, on a person's page, a grey strip along the top: "This page is from the Birch Line. You’re browsing as the Ashford Line." A page with no line of its own says "another part of the family" instead. It names the page's side first, because that is what the reader is looking at. Source pages have no note.
 
 Search and surname pages say how many people they leave out, and offer to show them on that page. Doing so never changes the reader's saved side. Lists leave out the reader's own line label, because it would be on nearly every row.
 

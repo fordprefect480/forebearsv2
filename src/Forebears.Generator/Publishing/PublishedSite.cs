@@ -59,6 +59,9 @@ public sealed record PublishedPerson
 
     public PublishedPortrait? Portrait { get; init; }
 
+    /// <summary>A sentence or two to introduce them. Null if the records say too little.</summary>
+    public string? Summary { get; init; }
+
     public IReadOnlyList<PublishedEvent> Events { get; init; } = [];
 
     public IReadOnlyList<PublishedImage> Photos { get; init; } = [];

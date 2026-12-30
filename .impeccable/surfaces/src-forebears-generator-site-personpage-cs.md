@@ -9,7 +9,7 @@ related_targets: []
 
 Scope: one generated page per published person. Mode: read. Platform: web, phones and larger screens.
 Audience: invited relatives, many older. Job: understand who someone was and how they fit into the family.
-Order: name, dates, line and photo; close family; life; photos; notes; documents; suggest a correction. Empty sections are left out.
+Order: opening (photo, line, name, dates, summary); closest family in brief; timeline; notes; photos; close family; evidence; suggest a correction. The owner wants the page to showcase the person. Empty sections are left out.
 Living people: name, line and family links only.
 Agreed sketch: address book, in the Stationery colours. Body text at least 20px. The line name always accompanies its colour.
 Range: 0 to 16 children, several partners, long names, no photo, almost no information.
@@ -23,7 +23,7 @@ OWN-WORLD: Cool grey desk (#e4e7ec), one white page, thumb-index tabs at its rig
 
 STORY: The visitor sees who this is, who their closest family were, then what happened in their life and the evidence for it. They move to a relative or send a correction.
 
-FIRST VIEWPORT: White page on grey. Name very large at top left in the line colour, dates and line name beneath, photo at top right, close family rows directly below. Index tabs down the right edge jump to sections. On phones, family follows the name and photo, then a jump list.
+FIRST VIEWPORT: A block of the line's colour across the top of the page, with the name very large in white, dates and a one or two sentence summary, and the photo flush to its right edge. A tinted strip names the closest family. Index tabs down the right edge jump to sections. On phones the photo fills the width above the name, then the strip and a jump list.
 
 FORM: Chosen by the user from the safer round of the direction roll; their own steer was "clean, professional look, but give it some personality". seed:d8f7319e9a6660bc
 

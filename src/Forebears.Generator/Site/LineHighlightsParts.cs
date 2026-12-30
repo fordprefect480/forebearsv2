@@ -1,14 +1,11 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
 
 /// <summary>The people and the numbers on the home page of one side of the family.</summary>
-public static partial class LineHighlightsParts
+public static class LineHighlightsParts
 {
-    private const string MonthNames = "January|February|March|April|May|June|July|August|September|October|November|December";
-
     /// <summary>
     /// Each person has a bar from birth to death, on a scale of years that they all share. The bars only repeat the
     /// years beside the names, so screen readers skip them.
@@ -43,31 +40,13 @@ public static partial class LineHighlightsParts
         var to = featured.DeathYear ?? from;
         return Html.Of($"""
             <li class="life">
-            <div class="life-name">{PageParts.RenderPersonLink(person.Link, "")}{Html.IfAny(person.Link.Dates, dates => Html.Of($"<p>{ShortenToYears(dates)}</p>"))}</div>
+            <div class="life-name">{PageParts.RenderPersonLink(person.Link, "")}{Html.IfAny(person.Link.Dates, dates => Html.Of($"<p>{YearText.Shorten(dates)}</p>"))}</div>
             <div class="life-span" aria-hidden="true"><span class="{(to > from ? "life-bar" : "life-dot")}" style="--from: {scale.FindPosition(from)}; --to: {scale.FindPosition(to)}"></span></div>
             {Html.IfAny(person.Portrait, portrait => Html.Of($"""<img src="{PageParts.PortraitPath(portrait, "")}" width="{portrait.Width}" height="{portrait.Height}" loading="lazy" alt="">"""))}
             </li>
 
             """);
     }
-
-    /// <summary>
-    /// Leaves out days and months, so that each person's dates fit on one line. Any doubt stays, as in "about 1841".
-    /// The person's own page has the full dates.
-    /// </summary>
-    public static string ShortenToYears(string dates)
-    {
-        var years = DayAndMonthBeforeYear().Replace(dates, "");
-
-        // Anything left over, as in "3 May to 5 May 1900", would no longer make sense.
-        return MonthName().IsMatch(years) ? dates : years;
-    }
-
-    [GeneratedRegex($@"\b(\d{{1,2}} )?({MonthNames}) (?=\d{{3,4}}\b)")]
-    private static partial Regex DayAndMonthBeforeYear();
-
-    [GeneratedRegex($@"\b({MonthNames})\b")]
-    private static partial Regex MonthName();
 
     public static Html RenderNumbers(LineHighlights highlights)
     {
