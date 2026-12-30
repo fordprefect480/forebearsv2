@@ -36,11 +36,11 @@
 .line-none { --line: #565e6c; --tab-tint: #c9cbd0; --person-tint: #e1e3e8; --desk-tint: var(--desk); }
 
 /* The desk takes the colour of the reader's side on every page. Until they choose one, it takes the colour of the page. */
-html[data-side="1"] body { --desk-tint: #e8dfe0; }
-html[data-side="2"] body { --desk-tint: #dbe2ea; }
-html[data-side="3"] body { --desk-tint: #dbe4e3; }
-html[data-side="4"] body { --desk-tint: #e2e0e9; }
-html[data-side="everyone"] body { --desk-tint: var(--desk); }
+html[data-side="1"], html[data-side="1"] body { --desk-tint: #e8dfe0; }
+html[data-side="2"], html[data-side="2"] body { --desk-tint: #dbe2ea; }
+html[data-side="3"], html[data-side="3"] body { --desk-tint: #dbe4e3; }
+html[data-side="4"], html[data-side="4"] body { --desk-tint: #e2e0e9; }
+html[data-side="everyone"], html[data-side="everyone"] body { --desk-tint: var(--desk); }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -331,7 +331,9 @@ html:not([data-choosing]) .question { display: none; }
 
 .life-name p { color: #565e6c; font-size: 1.125rem; line-height: 1.4; }
 .life + .life { margin-top: 0.5rem; }
-.life img { grid-area: 1 / 2; width: 3.5rem; height: 4rem; border-radius: 0.6rem; object-fit: cover; }
+/* The name beside it is the same link, so keyboards and screen readers skip this one. */
+.life-photo { grid-area: 1 / 2; }
+.life img { display: block; width: 3.5rem; height: 4rem; border-radius: 0.6rem; object-fit: cover; }
 
 .life-span {
   --bar-height: 0.5rem;
@@ -1117,7 +1119,7 @@ button.button { border: 0; cursor: pointer; }
     background: linear-gradient(to right, var(--rule) var(--scale-line), transparent var(--scale-line)) 0 0 / calc((100% - var(--scale-line)) / var(--steps)) 100%;
   }
   .life-bar { border-radius: 0 0.45rem 0.45rem 0; }
-  .life img { grid-area: 1 / 3; margin: 0.6rem 0 0.6rem 1.5rem; }
+  .life-photo { grid-area: 1 / 3; margin: 0.6rem 0 0.6rem 1.5rem; }
 
   h1 { font-size: min(1.1rem + 5.5vw, 5.5rem); }
 
@@ -1296,3 +1298,20 @@ button.button { border: 0; cursor: pointer; }
   .event-sources summary::before { background: CanvasText; forced-color-adjust: none; }
   .event-sources summary::after, .rest-of-note summary::after, .external::after { background: CanvasText; }
 }
+
+/* A small photo grows into the portrait on the person's page. portrait.ts picks the photo, and skips every other page change. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+/* The last page fades out before the new one fades in, so that two pages of text are never seen together. */
+::view-transition { background: var(--desk-tint, var(--desk)); }
+::view-transition-old(root), ::view-transition-old(site-header):only-child { animation: leave 200ms ease-in both; }
+::view-transition-new(root), ::view-transition-new(site-header):only-child { animation: arrive 420ms 180ms ease-out both; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; } }
+
+::view-transition-group(growing-portrait), ::view-transition-group(shrinking-portrait) { animation-duration: 600ms; animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+/* Only the larger of the two photos is shown, because it stays sharp and a fade between them would double the face. */
+::view-transition-old(growing-portrait), ::view-transition-new(shrinking-portrait) { display: none; }
+::view-transition-new(growing-portrait), ::view-transition-old(shrinking-portrait) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; animation: none; }

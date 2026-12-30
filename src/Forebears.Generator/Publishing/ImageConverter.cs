@@ -95,7 +95,7 @@ public static class ImageConverter
         canvas.Clear(SKColors.White);
         canvas.Concat(SmallImageMaker.TurnUpright(origin, width, height));
         using var image = SKImage.FromBitmap(stored);
-        canvas.DrawImage(image, 0, 0);
+        canvas.DrawImage(image, 0, 0, SKSamplingOptions.Default);
         return picture;
     }
 

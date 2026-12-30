@@ -30,6 +30,7 @@ public static class PageLayout
         <meta name="referrer" content="no-referrer">
         <title>{(title is null ? site.SiteName : $"{title} – {site.SiteName}")}</title>
         <script src="{pathToRoot}assets/scripts/side.js" data-side-count="{site.Lines.Count}"{(title is null ? Html.Of($" data-asks-for-side") : Html.Empty)}></script>
+        <script src="{pathToRoot}assets/scripts/portrait.js"></script>
         <link rel="stylesheet" href="{pathToRoot}assets/site.css">
         </head>
         <body class="{LineClass(line)}">

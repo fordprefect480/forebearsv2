@@ -137,6 +137,16 @@ public sealed class WebsiteTests : IDisposable
             entry.Page));
     }
 
+    /// <summary>The name beside the photo is the same link, so the photo's own is only for a mouse or finger.</summary>
+    [Fact]
+    public void Photos_on_the_home_page_open_the_persons_page()
+    {
+        var home = HomePage.Render(data.Site).ToString();
+
+        Assert.Matches("<a class=\"life-photo\" href=\"people/I0008.html\" tabindex=\"-1\" aria-hidden=\"true\"><img ", home);
+        Assert.DoesNotMatch("</div>\\s*<img ", home);
+    }
+
     [Fact]
     public void Only_allowed_photos_are_copied()
     {
