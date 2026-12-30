@@ -88,7 +88,7 @@ internal sealed class AttachmentPublisher(
         {
             var source = group.First().Source;
             var name = $"source {source.GrampsId}";
-            var title = string.IsNullOrWhiteSpace(source.Title) ? "Untitled source" : source.Title;
+            var title = OneDriveLinks.RemoveFrom(source.Title) is { } recorded && !string.IsNullOrWhiteSpace(recorded) ? recorded : "Untitled source";
             var namedPerson = hiddenNames.FindIn(title);
             if (namedPerson is not null)
             {
@@ -126,7 +126,7 @@ internal sealed class AttachmentPublisher(
     /// </summary>
     private PublishedCitation PublishCitation(Citation citation)
     {
-        var title = string.IsNullOrWhiteSpace(citation.Page) ? null : citation.Page;
+        var title = OneDriveLinks.RemoveFrom(citation.Page) is { } recorded && !string.IsNullOrWhiteSpace(recorded) ? recorded : null;
         var namedPerson = title is null ? null : hiddenNames.FindIn(title);
         if (namedPerson is not null)
         {
@@ -166,7 +166,9 @@ internal sealed class AttachmentPublisher(
         .OrderBy(source => source.Page.Title, StringComparer.OrdinalIgnoreCase)
         .ToList();
 
-    /// <summary>Returns the text, or null if it is missing or names a living or private person.</summary>
+    /// <summary>
+    /// Returns the text without any OneDrive links, or null if nothing is left or it names a living or private person.
+    /// </summary>
     public string? PublishText(string? text, string description)
     {
         if (string.IsNullOrWhiteSpace(text))
@@ -180,7 +182,7 @@ internal sealed class AttachmentPublisher(
             return null;
         }
 
-        return text;
+        return OneDriveLinks.RemoveFrom(text);
     }
 
     private static string DescribeMention(Person person) => $"it names {DescribeHiddenPerson(person)}";
@@ -251,7 +253,7 @@ internal sealed class AttachmentPublisher(
         var fileName = $"{PageName.MakeSafe(media.GrampsId)}.{cleanImage.Extension}";
         // Gramps uses the file name when no description is given, which would make a poor caption.
         var isFileName = media.Description == Path.GetFileNameWithoutExtension(path) || media.Description == Path.GetFileName(path);
-        var image = new PublishedImage(fileName, isFileName ? null : media.Description, cleanImage.Width, cleanImage.Height);
+        var image = new PublishedImage(fileName, isFileName ? null : OneDriveLinks.RemoveFrom(media.Description), cleanImage.Width, cleanImage.Height);
         ImagesToCopy.Add(new ImageToCopy(path, image));
         return image;
     }
