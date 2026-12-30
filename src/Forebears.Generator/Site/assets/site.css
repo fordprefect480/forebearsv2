@@ -750,8 +750,10 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
  * An event's sources. The closed line is under nearly every event, so it is grey with a thin underline. Open, they
  * sit in a grey panel. Their text is smaller than anywhere else on the site, so that the event still leads.
  */
-.event-sources { margin-block: 0.15rem -0.45rem; }
+/* As high as the date and place above it. The rest of the area to tap is in the space around the line. */
+.event-sources { margin-block: -0.15rem -0.5rem; }
 .event-sources[open] { margin-bottom: 0; }
+:is(.note, .shared-with) + .event-sources { margin-top: 0.45rem; }
 
 .event-sources summary {
   position: relative;
@@ -759,7 +761,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   align-items: center;
   gap: 0.4rem;
   width: fit-content;
-  padding: 0.45rem 0.5rem 0.45rem 1.3rem;
+  padding: 0.15rem 0.5rem 0.5rem 1.3rem;
   color: #565e6c;
   cursor: pointer;
   line-height: 1.5;
@@ -772,7 +774,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .event-sources summary::before {
   content: "";
   position: absolute;
-  top: 0.45rem;
+  top: 0.15rem;
   left: 0;
   width: 1rem;
   height: 1.5em;
@@ -784,7 +786,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .event-sources summary:hover { color: var(--line); }
 
 .event-sources ul {
-  margin-top: 0.2rem;
+  margin-top: 0;
   padding: 0.2rem 0.75rem 0.9rem;
   border: 1px solid var(--note);
   border-radius: 0.6rem;
