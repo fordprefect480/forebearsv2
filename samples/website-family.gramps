@@ -255,6 +255,7 @@
       <type>Travel</type>
       <dateval val="1929" type="about" />
       <description>Sailed to England to see his uncle</description>
+      <noteref hlink="_nw0099" />
     </event>
     <event handle="_ew0009" change="1" id="E0509">
       <type>Occupation</type>
@@ -1229,7 +1230,7 @@
     </citation>
     <citation handle="_cw0014" change="1" id="C0514">
       <dateval val="1927-04-09" />
-      <page>Shown to Frank Ashford, hidden page text</page>
+      <page>Shown to Frank Ashford</page>
       <confidence>2</confidence>
       <sourceref hlink="_sw0010" />
     </citation>
@@ -1495,7 +1496,7 @@
       <text>The report says the bride wore her mother’s lace and that rain held off until the speeches.</text>
     </note>
     <note handle="_nw0002" change="1" id="N0502" type="Person Note">
-      <text>He made most of the pews still in use at St Aidan’s.</text>
+      <text>He made most of the pews still in use at St Aidan’s (www.example.org/st-aidans).</text>
     </note>
     <note handle="_nw0003" change="1" id="N0503" type="Person Note">
       <text>Arthur was born at Long Paddock, the farm his father had cleared twenty years before. He was never much interested in sheep. At thirteen he left school to learn furniture making in Wattle Creek, walking the seven miles home on Saturdays.
@@ -1536,6 +1537,15 @@ He taught all of his nieces and nephews to use a chisel, and kept a jar of boile
     </note>
     <note handle="_nw0014" change="1" id="N0514" type="Citation">
       <text>Hidden rate book memory.</text>
+    </note>
+    <note handle="_nw0099" change="1" id="N0599" type="Event Note">
+      <text>They sailed from Port Larkin on a cargo ship that took a few passengers. Arthur drew the ship's stairs and cabinets in a small notebook, with measurements beside each one, and later copied two of the hinges for the workshop. A similar ship is described at https://ships.example.org/cargo-ships/1920s/passenger-cabins-and-fittings?from=port-larkin&amp;page=12.
+
+His uncle met them at the station in Little Marlow. They stayed for six weeks, and Beatrice played the piano at the harvest supper.
+
+What they packed:
+Two trunks............................clothes and gifts
+One toolbox.........................Arthur would not leave it</text>
     </note>
   </notes>
 </database>

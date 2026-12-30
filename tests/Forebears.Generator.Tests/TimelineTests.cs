@@ -39,7 +39,7 @@ public class TimelineTests
             Event("Wounded", 1916) with { Date = "24 May 1916" },
         ]).ToString();
 
-        Assert.Equal(["", "<p>1916</p>", "<p>24 May 1916</p>"], html.Split("</h3>").Skip(1).Select(part => part[..part.IndexOf("</div>", StringComparison.Ordinal)].Trim()));
+        Assert.Equal(["", "<p class=\"event-when\">1916</p>", "<p class=\"event-when\">24 May 1916</p>"], html.Split("</h3>").Skip(1).Select(part => part[..part.IndexOf("</div>", StringComparison.Ordinal)].Trim()));
     }
 
     [Theory]
@@ -88,7 +88,8 @@ public class TimelineTests
     }
 
     [Theory]
-    [InlineData("Marriage", "Marriage to")]
+    [InlineData("Marriage", "Married")]
+    [InlineData("Engagement", "Engagement to")]
     [InlineData("Divorce", "Divorce from")]
     [InlineData("Marriage Banns", "Marriage Banns with")]
     public void Shared_events_name_the_partner(string type, string expected)
@@ -98,6 +99,77 @@ public class TimelineTests
         var html = PageParts.RenderTimeline([Event(type, 1927) with { Partner = partner }]).ToString();
 
         Assert.Contains($"{expected} <a class=\"person line-none\" href=\"../people/I0002.html\">Beatrice Birch</a>", html);
+    }
+
+    [Theory]
+    [InlineData("Birth", null, "Born", "")]
+    [InlineData("Death", "After a short illness", "Died", "<p>After a short illness</p>")]
+    [InlineData("Occupation", "Carpenter", "Carpenter", "<p class=\"event-when\">Occupation</p>")]
+    [InlineData("Occupation", null, "Occupation", "")]
+    [InlineData("Burial", "Plot 14", "Burial", "<p>Plot 14</p>")]
+    [InlineData("Travel", "Sailed on a long voyage to visit an uncle, two cousins and a good many old friends", "Travel", "<p>Sailed on a long voyage to visit an uncle, two cousins and a good many old friends</p>")]
+    public void Events_are_named_by_what_happened_if_that_is_clear(string type, string? description, string title, string details)
+    {
+        var html = PageParts.RenderTimeline([new PublishedEvent(type, null, "1927", null, description, []) { Year = 1927 }]).ToString();
+
+        Assert.Contains($"<h3 class=\"event-title\">{title}</h3>", html);
+        Assert.Equal(details, html.Split("</h3>")[1].Split("</div>")[0].Trim());
+    }
+
+    [Theory]
+    [InlineData("From 1907 to 1914", "Education, from 1907 to 1914")]
+    [InlineData("April 1907", "Education, April 1907")]
+    [InlineData("3 May 1907", "Education, 3 May 1907")]
+    public void The_type_and_date_read_as_one_line(string date, string expected) =>
+        Assert.Contains($">{expected}</p>", PageParts.RenderTimeline([new PublishedEvent("Education", null, date, null, "Public School", []) { Year = 1907 }]).ToString());
+
+    [Fact]
+    public void Only_the_first_photo_of_an_event_is_beside_it()
+    {
+        var html = PageParts.RenderTimeline(
+            [Event("Occupation", 1925) with { Photos = [new PublishedImage("O1.jpg", "The workshop", 800, 600), new PublishedImage("O2.jpg", null, 800, 600)] }],
+            new PageLink("people/I1.html", "Arthur Ashford")).ToString();
+
+        Assert.Contains("images/O1.html?from=people/I1.html", html);
+        Assert.DoesNotContain("O2", html);
+    }
+
+    [Fact]
+    public void Only_a_long_note_has_more_to_show()
+    {
+        var html = PageParts.RenderTimeline([Event("Travel", 1929) with { Notes = ["He loved the sea.\n\n", new string('a', 300)] }]).ToString();
+
+        Assert.Contains("<div class=\"note\">He loved the sea.</div>", html);
+        Assert.Contains("<div class=\"note\"><span class=\"note-start\">aaa", html);
+        Assert.Single(html.Split("rest-of-note").Skip(1));
+    }
+
+    [Theory]
+    [InlineData("Short sentence. ", "He slept in no. 12 cabin with the others that spring. ")]
+    [InlineData("word ", "word ")]
+    [InlineData("a", "a")]
+    [InlineData("😀", "😀")]
+    [InlineData("First line\n", "Second line\n")]
+    public void A_long_note_is_split_without_losing_anything(string first, string repeated)
+    {
+        var note = first + string.Concat(Enumerable.Repeat(repeated, 400 / repeated.Length + 1));
+
+        var (start, rest) = NoteStart.Split(note);
+
+        Assert.Equal(note, start + rest);
+        Assert.InRange(start.Length, 80, 160);
+        Assert.False(char.IsHighSurrogate(start[^1]));
+    }
+
+    [Fact]
+    public void A_long_note_pauses_at_the_end_of_a_sentence()
+    {
+        var sentence = "He worked at no. 12 shed on the wharf, and his sister remembered that they painted the doors there together in spring.";
+
+        var (start, rest) = NoteStart.Split($"{sentence} The work was hard, but {new string('x', 300)}");
+
+        Assert.Equal(sentence, start);
+        Assert.StartsWith(" The work", rest);
     }
 
     [Fact]

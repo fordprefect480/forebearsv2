@@ -17,7 +17,7 @@ public static class FamilyPage
             """),
         [
             new PageSection("family", "Family", "Family", RenderMembers(family)),
-            new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(family.Events)),
+            new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(family.Events, family.Page)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(family.Notes)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(family.Photos, family.Page)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(family.Documents)),

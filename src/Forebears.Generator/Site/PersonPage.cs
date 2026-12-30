@@ -20,7 +20,7 @@ public static class PersonPage
         person.Link.Line,
         RenderIntroduction(person),
         [
-            new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(person.Events)),
+            new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(person.Events, person.Link.Page)),
             new PageSection("notes", "Notes", "Notes", RenderNotes(person)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Page)),
             new PageSection("family", "Close family", "Family", RenderFamily(person, person.Link.Line)),

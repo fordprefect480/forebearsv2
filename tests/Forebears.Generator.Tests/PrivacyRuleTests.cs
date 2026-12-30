@@ -96,6 +96,7 @@ public class PrivacyRuleTests
 
         Assert.Equal(["Census", "Death"], Dead(site).Events.Select(lifeEvent => lifeEvent.Title));
         Assert.Empty(Dead(site).Events[0].SharedWith);
+        Assert.Empty(Dead(site).Events[0].Photos);
         Assert.Empty(site.FindPerson("I2").Events);
         Assert.Empty(site.Images);
     }
@@ -234,7 +235,8 @@ public class PrivacyRuleTests
 
         var source = Assert.Single(Dead(site).Events.Single().Sources);
         Assert.Equal((title, null, true), (source.Source.Title, source.Author, source.NamesHiddenPerson));
-        Assert.Null(Assert.Single(source.Citations, citation => citation.Date is not null).Page);
+        Assert.Equal("To Zoe Quick", Assert.Single(source.Citations).Page);
+        // Once beside the event and once under Evidence. The citation's own title does not repeat it.
         Assert.Equal(2, Regex.Count(PersonPage.Render(Dead(site), site).ToString(), "source-warning"));
         Assert.Contains("source-warning", SourcePage.Render(Assert.Single(site.Sources), site).ToString());
         Assert.Contains(site.Withheld, item => item.Kind == WithheldKind.ShownSourceTitle && item.Item.Contains(title));
@@ -255,9 +257,31 @@ public class PrivacyRuleTests
     }
 
     [Fact]
+    public void A_citation_title_naming_someone_hidden_is_shown_with_a_warning_but_without_its_hidden_note()
+    {
+        var site = BuildWithSource("<stitle>Death register</stitle>", citation: """<noteref hlink="_n"/>""", other: Note("Zoe Quick said so."));
+
+        var citation = Assert.Single(Assert.Single(Dead(site).Events.Single().Sources).Citations);
+        Assert.Equal(("To Zoe Quick", true), (citation.Page, citation.NamesHiddenPerson));
+        Assert.Empty(citation.Notes);
+        Assert.Equal(2, Regex.Count(PersonPage.Render(Dead(site), site).ToString(), "source-warning"));
+        Assert.Single(Regex.Matches(SourcePage.Render(Assert.Single(site.Sources), site).ToString(), "source-warning"));
+        Assert.Contains(site.Withheld, item => item is { Kind: WithheldKind.ShownCitationTitle, Item: "Citation C1 \"To Zoe Quick\"" });
+    }
+
+    [Fact]
+    public void A_citation_marked_private_is_never_shown()
+    {
+        var site = BuildWithSource("<stitle>Death register</stitle>", citationPrivacy: "priv=\"1\"");
+
+        Assert.Empty(Dead(site).Events.Single().Sources);
+        Assert.Empty(site.Sources);
+    }
+
+    [Fact]
     public void Other_sources_have_no_warning()
     {
-        var site = BuildWithSource("<stitle>Death register</stitle>");
+        var site = BuildWithSource("<stitle>Death register</stitle>", title: "Entry 5");
 
         Assert.False(Assert.Single(Dead(site).Events.Single().Sources).NamesHiddenPerson);
         Assert.DoesNotContain("source-warning", PersonPage.Render(Dead(site), site).ToString());
@@ -360,14 +384,15 @@ public class PrivacyRuleTests
     }
 
     /// <summary>Dan's burial, with one source. The page of its citation names someone living.</summary>
-    private static PublishedSite BuildWithSource(string source, string privacy = "", string citation = "", string person = "") => Samples.BuildSite(
+    private static PublishedSite BuildWithSource(string source, string privacy = "", string citation = "", string person = "", string title = "To Zoe Quick", string citationPrivacy = "", string other = "") => Samples.BuildSite(
         $"""
         <events><event handle="_death" id="E1"><type>Burial</type><dateval val="1990"/><citationref hlink="_cite"/></event></events>
         <people>{DeadPerson.Replace("{0}", person)}{LivingPerson.Replace("{0}", "")}
         <person handle="_cat" id="I5" priv="1"><gender>F</gender><name type="Birth Name"><first>Cat</first><surname>Secret</surname></name></person></people>
-        <citations><citation handle="_cite" id="C1"><dateval val="1991"/><page>To Zoe Quick</page>{citation}<sourceref hlink="_s"/></citation></citations>
+        <citations><citation handle="_cite" id="C1" {citationPrivacy}><dateval val="1991"/><page>{title}</page>{citation}<sourceref hlink="_s"/></citation></citations>
         <sources><source handle="_s" id="S1" {privacy}>{source}</source></sources>
         <objects><object handle="_o1" id="O1"><file src="arthur.jpg" mime="image/jpeg" description="Scan 1"/></object><object handle="_o2" id="O2"><file src="arthur.jpg" mime="image/jpeg" description="Scan 2"/></object></objects>
+        {other}
         """,
         Samples.Media);
 

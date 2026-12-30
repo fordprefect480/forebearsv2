@@ -48,7 +48,6 @@ public sealed class WebsiteTests : IDisposable
     [InlineData("Hidden citation page")]
     [InlineData("Hidden citation memory")]
     [InlineData("Private citation note")]
-    [InlineData("hidden page text")]
     [InlineData("Source of the hidden event")]
     [InlineData("Hidden event page")]
     [InlineData("Hidden cottage note")]
@@ -145,6 +144,12 @@ public sealed class WebsiteTests : IDisposable
                 if (link.StartsWith('#'))
                 {
                     Assert.Contains($"id=\"{link[1..]}\"", html);
+                }
+                else if (Regex.IsMatch(link, "^https?://"))
+                {
+                    // Pictures, styles and scripts must never come from another site.
+                    Assert.Matches($"<a class=\"external[^\"]*\" href=\"{Regex.Escape(link)}\" target=\"_blank\" rel=\"noopener noreferrer\">", html);
+                    Assert.DoesNotContain($"src=\"{link}\"", html);
                 }
                 else if (!link.StartsWith("mailto:"))
                 {
@@ -250,7 +255,7 @@ public sealed class WebsiteTests : IDisposable
             var register = Assert.Single(marriage.Sources[1].Citations);
             Assert.Equal("Marriages, entry 17", register.Page);
             Assert.Empty(register.Notes);
-            Assert.Null(Assert.Single(marriage.Sources[3].Citations).Page);
+            Assert.Equal(("Shown to Frank Ashford", true), (Assert.Single(marriage.Sources[3].Citations).Page, marriage.Sources[3].Citations[0].NamesHiddenPerson));
             Assert.Equal([false, false, true, false], marriage.Sources.Select(source => source.NamesHiddenPerson));
         });
     }
@@ -283,7 +288,7 @@ public sealed class WebsiteTests : IDisposable
     [Fact]
     public void Sources_open_in_place_below_dated_and_undated_events()
     {
-        var birth = Assert.Single(ReadPage("I0001").Split("<li class="), item => item.Contains(">Birth</h3>"));
+        var birth = Assert.Single(ReadPage("I0001").Split("<li class="), item => item.Contains(">Born</h3>"));
         Assert.Contains("""<summary>1 source<span class="for-screen-readers"> for Birth</span></summary>""", birth);
         Assert.Contains("Entry 114, 20 March 1901", birth);
         Assert.Contains("See larger scan: Birth register entry", birth);
@@ -346,14 +351,14 @@ public sealed class WebsiteTests : IDisposable
     [Fact]
     public void Up_to_four_people_are_all_shown()
     {
-        var residence = ReadTimelineItem("I0001", "Residence");
+        var residence = ReadTimelineItem("I0001", "Rooms above the workshop");
         Assert.Equal(4, Regex.Count(residence, "class=\"person"));
         Assert.DoesNotContain("more-people", residence);
-        Assert.Contains("Beatrice Birch", ReadTimelineItem("I0001", "Travel"));
+        Assert.Contains("Beatrice Birch", ReadTimelineItem("I0001", "Sailed to England to see his uncle"));
 
         var undated = ReadPage("I0003").Split("<ul class=\"undated\">")[1];
         Assert.Contains("Dorothy Dunmore", undated);
-        Assert.DoesNotContain("shared-with", ReadTimelineItem("I0001", "Occupation"));
+        Assert.DoesNotContain("shared-with", ReadTimelineItem("I0001", "Furniture maker, Ashford &amp; Sons"));
     }
 
     [Fact]

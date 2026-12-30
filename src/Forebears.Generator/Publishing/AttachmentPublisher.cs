@@ -96,10 +96,7 @@ internal sealed class AttachmentPublisher(
             }
 
             var citationDetails = group
-                .Select(citation => (citation.GrampsId, Details: new PublishedCitation(
-                    PublishText(TextFormat.CapitaliseFirst(citation.Date?.Text), $"The date of citation {citation.GrampsId}"),
-                    PublishText(citation.Page, $"The page of citation {citation.GrampsId}"),
-                    PublishNotes(citation.Attachments.Notes))))
+                .Select(citation => (citation.GrampsId, Details: PublishCitation(citation)))
                 .Where(citation => citation.Details.Date is not null || citation.Details.Page is not null || citation.Details.Notes.Count > 0)
                 .ToList();
             var scans = PublishImages(group.SelectMany(citation => citation.Attachments.Media).Concat(source.Attachments.Media));
@@ -122,6 +119,28 @@ internal sealed class AttachmentPublisher(
             return document;
         })
         .ToList();
+
+    /// <summary>
+    /// The title, which Gramps calls the page, is shown even if it names someone living or private, as a source's title
+    /// is. The date and notes are still checked.
+    /// </summary>
+    private PublishedCitation PublishCitation(Citation citation)
+    {
+        var title = string.IsNullOrWhiteSpace(citation.Page) ? null : citation.Page;
+        var namedPerson = title is null ? null : hiddenNames.FindIn(title);
+        if (namedPerson is not null)
+        {
+            Withhold(WithheldKind.ShownCitationTitle, $"Citation {citation.GrampsId} \"{title}\"", DescribeMention(namedPerson));
+        }
+
+        return new PublishedCitation(
+            PublishText(TextFormat.CapitaliseFirst(citation.Date?.Text), $"The date of citation {citation.GrampsId}"),
+            title,
+            PublishNotes(citation.Attachments.Notes))
+        {
+            NamesHiddenPerson = namedPerson is not null,
+        };
+    }
 
     /// <summary>Only sources used on a published page get a page. Call this after all other pages are made.</summary>
     public List<PublishedSource> CreateSourcePages() => sourceUses

@@ -529,6 +529,7 @@ public sealed class PublishedSiteBuilder
             attachments.PublishNotes(lifeEvent.Attachments.Notes))
         {
             Child = child is null ? null : links[child],
+            Photos = attachments.PublishImages(lifeEvent.Attachments.Media),
             Sources = attachments.PublishEventSources(lifeEvent),
             SharedWith = entry.IsFromFamily ? [] : FindOthersAt(lifeEvent, person),
         };

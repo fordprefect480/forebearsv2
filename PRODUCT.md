@@ -67,7 +67,8 @@ A private archive generated from the owner's own Gramps research. It is organise
 - Group photos that include a living person are left out and listed in the report.
 - Document scans linked to a living person or a private record are left out and listed in the report. The generator cannot read scans, so the owner marks any other scan that names a living person as private in Gramps.
 - Every source is listed, even if its title names someone living or private. Its scans are left out, because the generator cannot read them. A short message below it says that some details may be left out, and the report lists it. Sources and citations marked private in Gramps are still left out.
-- Notes and other text, apart from source titles, that contain a living or private person's full name are left out and listed in the report. First names alone cannot be recognised.
+- Citation titles are shown in the same way, with the same message and a place in the report. This was the owner's choice, so that a date such as "9 April 1927" never stands without saying what it was.
+- Notes and other text, apart from source and citation titles, that contain a living or private person's full name are left out and listed in the report. First names alone cannot be recognised.
 - The rules apply to every output file, including search and tree data. Hiding data in the browser is not enough.
 - The branch choice is a convenience, not a security barrier. Cloudflare Access is the barrier.
 

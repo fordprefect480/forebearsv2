@@ -12,20 +12,20 @@ public static class SourcePage
         Html.Of($"""
             <div class="introduction introduction-plain">
             <h1>{source.Page.Title}</h1>
-            {Html.IfAny(source.Author, author => Html.Of($"<p>By {author}</p>"))}
-            {Html.IfAny(source.PublicationDetails, details => Html.Of($"<p>{details}</p>"))}
+            {Html.IfAny(source.Author, author => Html.Of($"<p>By {ExternalLinks.Render(author)}</p>"))}
+            {Html.IfAny(source.PublicationDetails, details => Html.Of($"<p>{ExternalLinks.Render(details)}</p>"))}
             {PageParts.RenderSourceWarning(source.NamesHiddenPerson)}
             </div>
             """),
         [
             new PageSection("scans", "Scans", "Scans", PageParts.RenderLargerScans(source.Scans, source.Page.Title)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(source.Notes)),
-            new PageSection("mentions", "Who and what it mentions", "Mentions", Html.Each(source.Mentions, mention => RenderMention(mention, site))),
+            new PageSection("mentions", "Who and what it mentions", "Mentions", Html.Each(source.Mentions, mention => RenderMention(mention, site, source.NamesHiddenPerson))),
         ]);
 
-    private static Html RenderMention(PublishedMention mention, PublishedSite site) => Html.Of($"""
+    private static Html RenderMention(PublishedMention mention, PublishedSite site, bool hasWarning) => Html.Of($"""
         <article class="document">
-        {Html.IfAny(mention.Citation, RenderCitation)}
+        {Html.IfAny(mention.Citation, citation => RenderCitation(citation, hasWarning))}
         <ul class="relatives">
         {Html.Each(mention.Pages, page => Html.Of($"<li>{PageParts.RenderLink(page, site)}</li>"))}
         </ul>
@@ -33,9 +33,9 @@ public static class SourcePage
 
         """);
 
-    private static Html RenderCitation(PublishedCitation citation)
+    private static Html RenderCitation(PublishedCitation citation, bool hasWarning)
     {
         var details = PageParts.DescribeCitation(citation);
-        return Html.Of($"""{(details.Length == 0 ? Html.Empty : Html.Of($"<h3>{details}</h3>"))}{PageParts.RenderNotes(citation.Notes)}""");
+        return Html.Of($"""{(details.Length == 0 ? Html.Empty : Html.Of($"<h3>{ExternalLinks.Render(details)}</h3>"))}{PageParts.RenderSourceWarning(citation.NamesHiddenPerson && !hasWarning)}{PageParts.RenderNotes(citation.Notes)}""");
     }
 }

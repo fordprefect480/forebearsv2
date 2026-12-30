@@ -20,6 +20,10 @@ public static partial class YearText
     public static string? DescribeWhen(string? date) =>
         date is not null && Shorten(date) is var year && SingleYear().IsMatch(year) ? $"in {year.ToLowerInvariant()}" : null;
 
+    /// <summary>Makes a date suit the middle of a sentence: "from 1907 to 1914", but still "April 1927".</summary>
+    public static string ContinueSentence(string date) =>
+        date.Length == 0 || MonthName().Match(date) is { Success: true, Index: 0 } ? date : char.ToLowerInvariant(date[0]) + date[1..];
+
     [GeneratedRegex($@"\b(\d{{1,2}} )?({MonthNames}) (?=\d{{3,4}}\b)")]
     private static partial Regex DayAndMonthBeforeYear();
 

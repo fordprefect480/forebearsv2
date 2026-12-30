@@ -197,6 +197,9 @@ public sealed record PublishedEvent(string Title, PersonLink? Partner, string? D
 
     public bool IsAfterDeath { get; init; }
 
+    /// <summary>Photos attached to the event itself. The page's photos include the same ones.</summary>
+    public IReadOnlyList<PublishedImage> Photos { get; init; } = [];
+
     /// <summary>What backs this event up. The page's documents include the same sources.</summary>
     public IReadOnlyList<PublishedDocument> Sources { get; init; } = [];
 }
@@ -242,7 +245,12 @@ public sealed record PublishedDocument(PageLink Source, string? Author, string? 
     public bool NamesHiddenPerson { get; init; }
 }
 
-public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList<string> Notes);
+/// <param name="Page">The citation's title, such as "Page 3" or "Interview with Beatrice Birch".</param>
+public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList<string> Notes)
+{
+    /// <summary>Whether the title names someone living or private, so that the page can say so.</summary>
+    public bool NamesHiddenPerson { get; init; }
+}
 
 /// <param name="FileName">A file of its own if the owner chose part of a photo, or else the photo's small file.</param>
 public sealed record PublishedPortrait(string FileName, int Width, int Height, bool IsCropped);
@@ -268,6 +276,9 @@ public enum WithheldKind
 
     /// <summary>A source that is on the website, although its title names someone living or private.</summary>
     ShownSourceTitle,
+
+    /// <summary>A citation that is on the website, although its title names someone living or private.</summary>
+    ShownCitationTitle,
 }
 
 public sealed record WithheldItem(WithheldKind Kind, string Item, string Reason);

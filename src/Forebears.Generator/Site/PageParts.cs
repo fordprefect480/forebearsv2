@@ -113,7 +113,8 @@ public static class PageParts
     /// Draws a line from the first event to the last, or to the person's death. Later events, such as a burial,
     /// come after the end of the line. Events without a clear year are listed below it.
     /// </summary>
-    public static Html RenderTimeline(IReadOnlyList<PublishedEvent> events)
+    /// <param name="page">The page it is on, so that an event's photo can lead back to it.</param>
+    public static Html RenderTimeline(IReadOnlyList<PublishedEvent> events, PageLink? page = null)
     {
         var dated = events.Where(lifeEvent => lifeEvent.Year is not null).ToList();
         var undated = events.Where(lifeEvent => lifeEvent.Year is null).ToList();
@@ -131,9 +132,7 @@ public static class PageParts
             <ul class="undated">
             {Html.Each(undated, lifeEvent => Html.Of($"""
             <li>
-            <h4 class="event-title">{RenderEventTitle(lifeEvent)}</h4>
-            {Html.IfAny(lifeEvent.Date, date => Html.Of($"<p>{date}</p>"))}
-            {RenderEventDetails(lifeEvent)}
+            {RenderEvent("h4", lifeEvent, lifeEvent.Date, page)}
             </li>
 
             """))}
@@ -160,9 +159,7 @@ public static class PageParts
                 {Html.IfAny(lifeEvent.Age?.ToString(CultureInfo.InvariantCulture), age => Html.Of($"""<p class="timeline-age{(repeatsAge ? " repeated" : "")}" style="--digits: {age.Length}">Age {age}</p>"""))}
                 </div>
                 <div class="timeline-details">
-                <h3 class="event-title">{RenderEventTitle(lifeEvent)}</h3>
-                {Html.IfAny(isOnlyTheYearShown ? null : lifeEvent.Date, date => Html.Of($"<p>{date}</p>"))}
-                {RenderEventDetails(lifeEvent)}
+                {RenderEvent("h3", lifeEvent, isOnlyTheYearShown ? null : lifeEvent.Date, page)}
                 </div>
                 {Html.Each(pieces, RenderBarPiece)}
                 </li>
@@ -182,24 +179,92 @@ public static class PageParts
             """);
     }
 
-    private static Html RenderEventTitle(PublishedEvent lifeEvent) => lifeEvent.Child is { } child
-        ? Html.Of($"{lifeEvent.Title} {(lifeEvent.Title == "Adopted" ? "" : "of ")}{RenderPersonLink(child)}")
-        : Html.Of($"{lifeEvent.Title}{Html.IfAny(lifeEvent.Partner, partner => Html.Of($" {FindJoiningWord(lifeEvent.Title)} {RenderPersonLink(partner)}"))}");
+    /// <summary>Records whose description makes little sense without their type, such as "Plot 14" for a burial.</summary>
+    private static readonly HashSet<string> TypesThatNeedNaming =
+        ["Birth", "Marriage", "Death", "Baptism", "Christening", "Burial", "Cremation", "Census", "Probate", "Will"];
 
-    /// <summary>Titles are Gramps event types, so this gives, for example, "Marriage to Beatrice Birch".</summary>
+    private const int LongestDescriptionAsTitle = 60;
+
+    /// <summary>
+    /// Whether the event is better named by what happened, such as "Furniture maker", than by its type, "Occupation".
+    /// </summary>
+    private static bool IsNamedByDescription(PublishedEvent lifeEvent) =>
+        lifeEvent is { Partner: null, Child: null, Description.Length: <= LongestDescriptionAsTitle } && !TypesThatNeedNaming.Contains(lifeEvent.Title);
+
+    private static Html RenderEventTitle(PublishedEvent lifeEvent) => lifeEvent switch
+    {
+        { Child: { } child } => Html.Of($"{lifeEvent.Title} {(lifeEvent.Title == "Adopted" ? "" : "of ")}{RenderPersonLink(child)}"),
+        { Title: "Marriage", Partner: { } spouse } => Html.Of($"Married {RenderPersonLink(spouse)}"),
+        { Partner: { } partner } => Html.Of($"{lifeEvent.Title} {FindJoiningWord(lifeEvent.Title)} {RenderPersonLink(partner)}"),
+        { Title: "Birth" } => Html.Of($"Born"),
+        { Title: "Death" } => Html.Of($"Died"),
+        _ => Html.Of($"{(IsNamedByDescription(lifeEvent) ? lifeEvent.Description : lifeEvent.Title)}"),
+    };
+
+    /// <summary>Titles are Gramps event types, so this gives, for example, "Engagement to Beatrice Birch".</summary>
     private static string FindJoiningWord(string eventType) => eventType switch
     {
-        "Marriage" or "Engagement" => "to",
+        "Engagement" => "to",
         "Divorce" or "Annulment" => "from",
         _ => "with",
     };
 
-    private static Html RenderEventDetails(PublishedEvent lifeEvent) => Html.Of($"""
-        {Html.IfAny(lifeEvent.Description, description => Html.Of($"<p>{description}</p>"))}
-        {Html.IfAny(lifeEvent.Place, place => Html.Of($"""<p class="event-place">{RenderLink(place)}</p>"""))}
-        {RenderSharedWith(lifeEvent)}
-        {RenderNotes(lifeEvent.Notes)}
-        {RenderEventSources(lifeEvent)}
+    /// <param name="date">Null if the title already has it beside it.</param>
+    private static Html RenderEvent(string headingTag, PublishedEvent lifeEvent, string? date, PageLink? page)
+    {
+        var words = Html.Of($"""
+            <{headingTag} class="event-title">{RenderEventTitle(lifeEvent)}</{headingTag}>
+            {RenderEventDetails(lifeEvent, date)}
+            """);
+
+        // Only the first photo, to keep the timeline moving. Any others are with the page's photos.
+        return lifeEvent.Photos.Count == 0 ? words : Html.Of($"""
+            <div class="event-with-photo">
+            <div>
+            {words}
+            </div>
+            {RenderEventPhoto(lifeEvent.Photos[0], lifeEvent.Title, page)}
+            </div>
+            """);
+    }
+
+    private static Html RenderEventDetails(PublishedEvent lifeEvent, string? date)
+    {
+        var isNamedByDescription = IsNamedByDescription(lifeEvent);
+        var typeAndDate = !isNamedByDescription ? date ?? ""
+            : date is null ? lifeEvent.Title
+            : $"{lifeEvent.Title}, {YearText.ContinueSentence(date)}";
+        return Html.Of($"""
+            {(typeAndDate.Length == 0 ? Html.Empty : Html.Of($"""<p class="event-when">{typeAndDate}</p>"""))}
+            {Html.IfAny(isNamedByDescription ? null : lifeEvent.Description, description => Html.Of($"<p>{description}</p>"))}
+            {Html.IfAny(lifeEvent.Place, place => Html.Of($"""<p class="event-place">{RenderLink(place)}</p>"""))}
+            {RenderSharedWith(lifeEvent)}
+            {Html.Each(lifeEvent.Notes, RenderEventNote)}
+            {RenderEventSources(lifeEvent)}
+            """);
+    }
+
+    private const int LongestShortNote = 280;
+
+    /// <summary>A long note shows how it starts, and a link opens the rest in place. Line breaks here would show on the page.</summary>
+    private static Html RenderEventNote(string note)
+    {
+        note = note.Trim();
+        var (start, rest) = ExternalLinks.MeasureShown(note) <= LongestShortNote ? (note, "") : NoteStart.Split(note);
+        if (string.IsNullOrWhiteSpace(rest))
+        {
+            return Html.Of($"""<div class="note">{ExternalLinks.Render(note)}</div>""");
+        }
+
+        return Html.Of($"""<div class="note"><span class="note-start">{ExternalLinks.Render(start)}</span><details class="rest-of-note"><summary><span class="when-closed">Show more</span><span class="when-open">Show less</span><span class="for-screen-readers"> of this note</span></summary>{ExternalLinks.Render(rest)}</details></div>""");
+    }
+
+    private static Html RenderEventPhoto(PublishedImage photo, string eventTitle, PageLink? page) => Html.Of($"""
+        <figure class="event-photo" style="{DescribeShape(photo)}">
+        <a href="{(page is null ? $"{PathToRoot}{photo.PagePath}" : ImagePagePath(photo, page))}"><img src="{SmallImagePath(photo)}" width="{photo.Width}" height="{photo.Height}" loading="lazy" alt="See larger photo: {photo.Caption ?? eventTitle}"></a>
+        {Html.IfAny(photo.Caption, caption => Html.Of($"<figcaption>{caption}</figcaption>"))}
+        </figure>
+
         """);
 
     private const int NamesShownAtFirst = 4;
@@ -252,7 +317,7 @@ public static class PageParts
             <li>
             <p class="source-name">{RenderLink(source.Source)}</p>
             {RenderSourceWarning(source.NamesHiddenPerson)}
-            {Html.Each(source.Citations, RenderCitation)}
+            {Html.Each(source.Citations, citation => RenderCitation(citation, source.NamesHiddenPerson))}
             {RenderScans(source.Scans, source.Source.Title)}
             </li>
 
@@ -312,22 +377,22 @@ public static class PageParts
         ? Html.Empty
         : Html.Of($"""<div class="{className}">{Html.Each(scans, scan => RenderFigure(scan, getPath(scan), $"See larger scan: {scan.Caption ?? $"Scan from {sourceTitle}"}", scan.Caption))}</div>""");
 
-    public static Html RenderNotes(IReadOnlyList<string> notes) => Html.Each(notes, text => Html.Of($"""<div class="note">{text}</div>"""));
+    public static Html RenderNotes(IReadOnlyList<string> notes) => Html.Each(notes, text => Html.Of($"""<div class="note">{ExternalLinks.Render(text)}</div>"""));
 
     public static Html RenderDocuments(IReadOnlyList<PublishedDocument> documents) => Html.Each(documents, document => Html.Of($"""
         <article class="document">
         <h3>{RenderLink(document.Source)}</h3>
         {RenderSourceWarning(document.NamesHiddenPerson)}
-        {Html.IfAny(document.Author, author => Html.Of($"<p>By {author}</p>"))}
-        {Html.IfAny(document.PublicationDetails, details => Html.Of($"<p>{details}</p>"))}
-        {Html.Each(document.Citations, RenderCitation)}
+        {Html.IfAny(document.Author, author => Html.Of($"<p>By {ExternalLinks.Render(author)}</p>"))}
+        {Html.IfAny(document.PublicationDetails, details => Html.Of($"<p>{ExternalLinks.Render(details)}</p>"))}
+        {Html.Each(document.Citations, citation => RenderCitation(citation, document.NamesHiddenPerson))}
         {RenderScans(document.Scans, document.Source.Title)}
         </article>
 
         """));
 
     /// <summary>
-    /// Only for a source whose title already names the person. Elsewhere it would hint that someone hidden was involved.
+    /// Only for a source or citation whose title already names the person. Elsewhere it would hint that someone hidden was involved.
     /// </summary>
     public static Html RenderSourceWarning(bool namesHiddenPerson) => namesHiddenPerson
         ? Html.Of($"""<p class="source-warning">Names someone living or private, so some details may be left out.</p>""")
@@ -336,10 +401,11 @@ public static class PageParts
     public static string DescribeCitation(PublishedCitation citation) =>
         string.Join(", ", new[] { citation.Page, citation.Date }.Where(detail => detail is not null));
 
-    private static Html RenderCitation(PublishedCitation citation)
+    /// <param name="hasWarning">Whether the source above already has the warning, so that it is not repeated.</param>
+    private static Html RenderCitation(PublishedCitation citation, bool hasWarning)
     {
         var details = DescribeCitation(citation);
-        return Html.Of($"""{(details.Length == 0 ? Html.Empty : Html.Of($"<p>{details}</p>"))}{RenderNotes(citation.Notes)}""");
+        return Html.Of($"""{(details.Length == 0 ? Html.Empty : Html.Of($"<p>{ExternalLinks.Render(details)}</p>"))}{RenderSourceWarning(citation.NamesHiddenPerson && !hasWarning)}{RenderNotes(citation.Notes)}""");
     }
 
     public static string FullImagePath(PublishedImage image) => $"{PathToRoot}media/{image.FileName}";
