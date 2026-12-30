@@ -48,7 +48,6 @@ public sealed class WebsiteTests : IDisposable
     [InlineData("Hidden citation page")]
     [InlineData("Hidden citation memory")]
     [InlineData("Private citation note")]
-    [InlineData("Hidden title")]
     [InlineData("hidden page text")]
     [InlineData("Source of the hidden event")]
     [InlineData("Hidden event page")]
@@ -221,18 +220,19 @@ public sealed class WebsiteTests : IDisposable
     }
 
     [Fact]
-    public void An_events_sources_leave_out_whatever_is_private_or_names_a_living_person()
+    public void An_event_lists_every_source_but_not_its_hidden_details()
     {
         var marriages = new[] { data.Site.FindPerson("I0001").Events, data.Site.FindPerson("I0002").Events, data.Site.Families.Single(family => family.GrampsId == "F0006").Events }
             .Select(events => events.Single(lifeEvent => lifeEvent.Title == "Marriage"));
 
         Assert.All(marriages, marriage =>
         {
-            Assert.Equal(["The Wattle Creek Courier", "St Aidan's Church registers", "Wedding invitation"], marriage.Sources.Select(source => source.Source.Title));
+            Assert.Equal(["The Wattle Creek Courier", "St Aidan's Church registers", "Letters to Frank Ashford", "Wedding invitation"], marriage.Sources.Select(source => source.Source.Title));
             var register = Assert.Single(marriage.Sources[1].Citations);
             Assert.Equal("Marriages, entry 17", register.Page);
             Assert.Empty(register.Notes);
-            Assert.Null(Assert.Single(marriage.Sources[2].Citations).Page);
+            Assert.Null(Assert.Single(marriage.Sources[3].Citations).Page);
+            Assert.Equal([false, false, true, false], marriage.Sources.Select(source => source.NamesHiddenPerson));
         });
     }
 

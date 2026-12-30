@@ -249,6 +249,7 @@ public static class PageParts
             {Html.Each(lifeEvent.Sources, source => Html.Of($"""
             <li>
             <p class="source-name">{RenderLink(source.Source)}</p>
+            {RenderSourceWarning(source.NamesHiddenPerson)}
             {Html.Each(source.Citations, RenderCitation)}
             {RenderScans(source.Scans, source.Source.Title)}
             </li>
@@ -314,6 +315,7 @@ public static class PageParts
     public static Html RenderDocuments(IReadOnlyList<PublishedDocument> documents) => Html.Each(documents, document => Html.Of($"""
         <article class="document">
         <h3>{RenderLink(document.Source)}</h3>
+        {RenderSourceWarning(document.NamesHiddenPerson)}
         {Html.IfAny(document.Author, author => Html.Of($"<p>By {author}</p>"))}
         {Html.IfAny(document.PublicationDetails, details => Html.Of($"<p>{details}</p>"))}
         {Html.Each(document.Citations, RenderCitation)}
@@ -321,6 +323,13 @@ public static class PageParts
         </article>
 
         """));
+
+    /// <summary>
+    /// Only for a source whose title already names the person. Elsewhere it would hint that someone hidden was involved.
+    /// </summary>
+    public static Html RenderSourceWarning(bool namesHiddenPerson) => namesHiddenPerson
+        ? Html.Of($"""<p class="source-warning">Names someone living or private, so some details may be left out.</p>""")
+        : Html.Empty;
 
     public static string DescribeCitation(PublishedCitation citation) =>
         string.Join(", ", new[] { citation.Page, citation.Date }.Where(detail => detail is not null));

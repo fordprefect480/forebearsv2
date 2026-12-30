@@ -14,6 +14,7 @@ public static class SourcePage
             <h1>{source.Page.Title}</h1>
             {Html.IfAny(source.Author, author => Html.Of($"<p>By {author}</p>"))}
             {Html.IfAny(source.PublicationDetails, details => Html.Of($"<p>{details}</p>"))}
+            {PageParts.RenderSourceWarning(source.NamesHiddenPerson)}
             </div>
             """),
         [

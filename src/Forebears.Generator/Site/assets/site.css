@@ -672,6 +672,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .event-sources li:last-child { padding-bottom: 0; }
 .event-sources li + li { border-top: 1px solid var(--rule); }
 .source-name { color: var(--ink); line-height: 1.4; }
+.source-warning { color: #565e6c; font-style: italic; }
 .event-sources .note { margin-top: 0.3rem; }
 .event-sources .note + .note { margin-top: 1rem; }
 

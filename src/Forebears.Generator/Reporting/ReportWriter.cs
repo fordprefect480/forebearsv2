@@ -30,8 +30,9 @@ public static class ReportWriter
         summary.AppendLine($"In no branch: {data.PeopleWithoutBranch.Count()}");
         summary.AppendLine($"Treated as living: {data.LivingPeople.Count()}");
         summary.AppendLine($"Likely tagging gaps: {data.TaggingGaps.Likely.Count}. Worth checking: {data.TaggingGaps.WorthChecking.Count}.");
-        summary.AppendLine($"Left out of the website: {data.Site.Withheld.Count(item => item.Kind != WithheldKind.UnnamedAtSharedEvent)} photos, notes and shared events");
+        summary.AppendLine($"Left out of the website: {data.Site.Withheld.Count(item => item.Kind is not (WithheldKind.UnnamedAtSharedEvent or WithheldKind.ShownSourceTitle))} photos, notes and shared events");
         summary.AppendLine($"Shared events that leave someone unnamed: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.UnnamedAtSharedEvent)}");
+        summary.AppendLine($"Sources shown that name someone living or private: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.ShownSourceTitle)}");
         summary.AppendLine($"Records to fix: {RecordsToFix(data).Count()}");
         foreach (var warning in data.Warnings)
         {
@@ -138,6 +139,10 @@ public static class ReportWriter
             "### Other shared events, shown without someone living or private",
             WithheldKind.UnnamedAtSharedEvent,
             "People who have died keep these events on their pages. The event's notes and scans are left out, and nobody hidden is named or counted. Please check the text still shown, because words such as \"Household of seven\" could hint at someone.");
+        WriteGroup(
+            "### Sources shown although their titles name someone living or private",
+            WithheldKind.ShownSourceTitle,
+            "Every source is listed, with a short warning below these ones. Their notes, scans and other text are still checked. To leave one out, mark the source as private in Gramps.");
 
         void WriteGroup(string heading, WithheldKind kind, string? introduction = null) => WriteList(
             report,

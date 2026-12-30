@@ -151,7 +151,11 @@ public sealed record PublishedSource(
     string? PublicationDetails,
     IReadOnlyList<PublishedMention> Mentions,
     IReadOnlyList<PublishedImage> Scans,
-    IReadOnlyList<string> Notes);
+    IReadOnlyList<string> Notes)
+{
+    /// <summary>Whether the title names someone living or private, so that the page can say so.</summary>
+    public bool NamesHiddenPerson { get; init; }
+}
 
 /// <summary>One part of a source, and the people, families and places it tells us about.</summary>
 /// <param name="Citation">Null if Gramps does not say which part of the source was used.</param>
@@ -229,7 +233,11 @@ public sealed record PublishedImagePage(
 /// <param name="Number">The photo's position, from 1.</param>
 public sealed record AlbumPosition(PageLink Page, int Number, int Count, PublishedImage? Previous, PublishedImage? Next);
 
-public sealed record PublishedDocument(PageLink Source, string? Author, string? PublicationDetails, IReadOnlyList<PublishedCitation> Citations, IReadOnlyList<PublishedImage> Scans);
+public sealed record PublishedDocument(PageLink Source, string? Author, string? PublicationDetails, IReadOnlyList<PublishedCitation> Citations, IReadOnlyList<PublishedImage> Scans)
+{
+    /// <summary>Whether the title names someone living or private, so that the page can say so.</summary>
+    public bool NamesHiddenPerson { get; init; }
+}
 
 public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList<string> Notes);
 
@@ -254,6 +262,9 @@ public enum WithheldKind
 
     /// <summary>An event that is on the website, but without someone living or private who was there.</summary>
     UnnamedAtSharedEvent,
+
+    /// <summary>A source that is on the website, although its title names someone living or private.</summary>
+    ShownSourceTitle,
 }
 
 public sealed record WithheldItem(WithheldKind Kind, string Item, string Reason);

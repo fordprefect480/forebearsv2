@@ -225,6 +225,43 @@ public class PrivacyRuleTests
         Assert.Single(Dead(unshared).Documents.Single().Scans);
     }
 
+    [Theory]
+    [InlineData("Letters to Zoe Quick")]
+    [InlineData("Letters to Cat Secret")]
+    public void A_source_naming_someone_hidden_is_listed_with_a_warning_but_without_its_hidden_details(string title)
+    {
+        var site = BuildWithSource($"<stitle>{title}</stitle><sauthor>Zoe Quick</sauthor>");
+
+        var source = Assert.Single(Dead(site).Events.Single().Sources);
+        Assert.Equal((title, null, true), (source.Source.Title, source.Author, source.NamesHiddenPerson));
+        Assert.Null(Assert.Single(source.Citations, citation => citation.Date is not null).Page);
+        Assert.Equal(2, Regex.Count(PersonPage.Render(Dead(site), site).ToString(), "source-warning"));
+        Assert.Contains("source-warning", SourcePage.Render(Assert.Single(site.Sources), site).ToString());
+        Assert.Contains(site.Withheld, item => item.Kind == WithheldKind.ShownSourceTitle && item.Item.Contains(title));
+    }
+
+    [Fact]
+    public void Other_sources_have_no_warning()
+    {
+        var site = BuildWithSource("<stitle>Death register</stitle>");
+
+        Assert.False(Assert.Single(Dead(site).Events.Single().Sources).NamesHiddenPerson);
+        Assert.DoesNotContain("source-warning", PersonPage.Render(Dead(site), site).ToString());
+    }
+
+    [Fact]
+    public void A_source_without_a_title_is_still_listed() =>
+        Assert.Equal("Untitled source", Assert.Single(Dead(BuildWithSource("")).Events.Single().Sources).Source.Title);
+
+    [Fact]
+    public void A_source_marked_private_is_never_listed()
+    {
+        var site = BuildWithSource("<stitle>Letters to Zoe Quick</stitle>", "priv=\"1\"");
+
+        Assert.Empty(Dead(site).Events.Single().Sources);
+        Assert.Empty(site.Sources);
+    }
+
     [Fact]
     public void A_private_link_to_a_child_hides_the_relationship_both_ways()
     {
@@ -307,6 +344,17 @@ public class PrivacyRuleTests
                 <objects><object handle="_o" id="O1"><file src="arthur.jpg" mime="image/jpeg" description="Scan"/></object></objects>
                 """ + Note("Seven at the table."));
     }
+
+    /// <summary>Dan's burial, with one source. The page of its citation names someone living.</summary>
+    private static PublishedSite BuildWithSource(string source, string privacy = "") => Samples.BuildSite(
+        $"""
+        <events><event handle="_death" id="E1"><type>Burial</type><dateval val="1990"/><citationref hlink="_cite"/></event></events>
+        <people>{DeadPerson.Replace("{0}", "")}{LivingPerson.Replace("{0}", "")}
+        <person handle="_cat" id="I5" priv="1"><gender>F</gender><name type="Birth Name"><first>Cat</first><surname>Secret</surname></name></person></people>
+        <citations><citation handle="_cite" id="C1"><dateval val="1991"/><page>To Zoe Quick</page><sourceref hlink="_s"/></citation></citations>
+        <sources><source handle="_s" id="S1" {privacy}>{source}</source></sources>
+        """,
+        Samples.Media);
 
     private static string Note(string text) => $"""<notes><note handle="_n" id="N1" type="General"><text>{text}</text></note></notes>""";
 

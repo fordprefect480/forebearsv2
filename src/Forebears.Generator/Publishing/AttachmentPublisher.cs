@@ -41,7 +41,10 @@ internal sealed class AttachmentPublisher(
         return texts;
     }
 
-    /// <summary>Groups citations by source, and remembers which page used each source.</summary>
+    /// <summary>
+    /// Groups citations by source, and remembers which page used each source. Every source is listed unless it is
+    /// marked private, even if its title names someone living or private. Its other text, notes and scans are still checked.
+    /// </summary>
     public List<PublishedDocument> PublishDocuments(IEnumerable<Citation> citations, PageLink page) =>
         CreateDocuments(citations, page);
 
@@ -60,10 +63,11 @@ internal sealed class AttachmentPublisher(
         {
             var source = group.First().Source;
             var name = $"source {source.GrampsId}";
-            var title = PublishText(source.Title, $"The title of {name}");
-            if (title is null)
+            var title = string.IsNullOrWhiteSpace(source.Title) ? "Untitled source" : source.Title;
+            var namedPerson = hiddenNames.FindIn(title);
+            if (namedPerson is not null)
             {
-                return null;
+                Withhold(WithheldKind.ShownSourceTitle, $"Source {source.GrampsId} \"{title}\"", DescribeMention(namedPerson));
             }
 
             var citationDetails = group
@@ -79,7 +83,10 @@ internal sealed class AttachmentPublisher(
                 PublishText(source.Author, $"The author of {name}"),
                 PublishText(source.PublicationDetails, $"The publication details of {name}"),
                 citationDetails.Select(citation => citation.Details).ToList(),
-                scans);
+                scans)
+            {
+                NamesHiddenPerson = namedPerson is not null,
+            };
             if (page is not null)
             {
                 sourceUses.AddRange(citationDetails.Count == 0
@@ -89,7 +96,6 @@ internal sealed class AttachmentPublisher(
 
             return document;
         })
-        .OfType<PublishedDocument>()
         .ToList();
 
     /// <summary>Only sources used on a published page get a page. Call this after all other pages are made.</summary>
@@ -108,7 +114,10 @@ internal sealed class AttachmentPublisher(
                     .Select(uses => new PublishedMention(uses.First().Citation, uses.Select(use => use.Page).Distinct().ToList()))
                     .ToList(),
                 group.SelectMany(use => use.Document.Scans).Distinct().ToList(),
-                PublishNotes(source.Attachments.Notes));
+                PublishNotes(source.Attachments.Notes))
+            {
+                NamesHiddenPerson = document.NamesHiddenPerson,
+            };
         })
         .OrderBy(source => source.Page.Title, StringComparer.OrdinalIgnoreCase)
         .ToList();
