@@ -114,6 +114,18 @@
 
   let counts: ReadonlyMap<string, number> = new Map();
 
+  /** Shortens middle names, dates, and whose stepchild someone is, if there is no room for them. */
+  function fitWords(card: HTMLElement): void {
+    const shorten = (selector: string, change: (text: string) => string): void => {
+      const words = card.querySelector<HTMLElement>(selector);
+      if (words !== null && words.scrollWidth > words.clientWidth) {
+        words.textContent = change(words.textContent!);
+      }
+    };
+    shorten(".tree-given", shortenMiddleNames);
+    shorten(".tree-facts", facts => shortenDates(facts).replace(/ of .*/, ""));
+  }
+
   function fillCard(card: HTMLElement, { data }: TreeNode): void {
     const line = `line-${data.line ?? "none"}`;
     card.tabIndex = -1;
@@ -142,16 +154,25 @@
       card.append(photo);
     }
 
-    const name = createElement("b", "", person.name);
+    const { given, surname } = splitCardName(person.name, person.surname);
+    const name = createElement("b", "");
     card.append(name);
+    if (given !== "") {
+      name.append(createElement("span", "tree-given", given));
+    }
+
+    if (surname !== "") {
+      name.append(createElement("span", "tree-surname", surname));
+    }
+
     // The panel below the tree says when dates are not known. On every card it would be clutter.
     const dates = person.dates === "Dates not known" ? undefined : person.dates;
     const facts = dates ?? relationship;
-    card.classList.toggle("no-facts", facts === null);
     if (facts !== null) {
-      // A long name leaves room for only one line of facts.
-      card.append(createElement("span", `tree-facts${name.offsetHeight > 36 * scale ? " one-line" : ""}`, facts));
+      card.append(createElement("span", "tree-facts", facts));
     }
+
+    fitWords(card);
 
     if (count > 1) {
       card.append(createElement("span", "tree-count", `×${count}`));
@@ -164,7 +185,8 @@
     card.title = person.name;
     card.setAttribute("aria-label", [
       person.name,
-      dates,
+      // Some screen readers skip a dash.
+      dates?.replace(/ ?– ?/, " to "),
       relationship,
       lineName,
       count > 1 ? `shown ${count} times` : null,
@@ -190,7 +212,21 @@
     } else if (data.person !== view.person) {
       focusNext = hasFocus ? data.person! : null;
       goTo({ person: data.person! });
+    } else if (personPanel.hidden) {
+      openPanel();
     }
+  }
+
+  function openPanel(): void {
+    personPanel.hidden = false;
+    container.classList.remove("panel-closed");
+  }
+
+  /** Gives the whole tree to the reader, until they choose someone. */
+  function closePanel(): void {
+    personPanel.hidden = true;
+    container.classList.add("panel-closed");
+    findCard(chart.store.getTree().data[0].data.id)?.focus({ preventScroll: true });
   }
 
   let shownPerson = "";
@@ -264,6 +300,12 @@
     return olderStrip.hidden ? edge : olderStrip.offsetHeight + edge;
   }
 
+  /** Where the panel about the person is, measured from the corner of the tree. Null if the reader has closed it. */
+  function findPanel(): { readonly top: number; readonly bottom: number; readonly left: number; readonly right: number } | null {
+    const { offsetTop: top, offsetLeft: left, offsetWidth, offsetHeight } = personPanel;
+    return personPanel.hidden ? null : { top, left, right: left + offsetWidth, bottom: top + offsetHeight };
+  }
+
   /** Puts the person in the middle from side to side, and as many generations as possible in view from top to bottom. */
   function centreView(duration: number): void {
     const cards = chart.store.getTree().data;
@@ -272,23 +314,38 @@
     const top = Math.min(...cards.map(card => card.y));
     const bottom = Math.max(...cards.map(card => card.y));
     const above = findTopEdge();
-    const below = edge;
     const partner = centre.spouses?.[0];
     const pairWidth = 2 * cardWidth + columnGap;
     // On a phone, someone and their partner only just fit side by side.
     const showsPair = isSmallScreen.matches && partner !== undefined;
     const largestStart = showsPair ? Math.min(1, width / pairWidth) : 1;
-    const size = hasMoved ? d3.zoomTransform(canvas).k : Math.max(smallestStart, Math.min(largestStart, (height - above - below) / (bottom - top + cardHeight)));
+    const fitInto = (space: number): number => hasMoved ? d3.zoomTransform(canvas).k : Math.max(smallestStart, Math.min(largestStart, space / (bottom - top + cardHeight)));
+    // The panel lies over the left of the tree, or the whole width of a phone. The tree goes beside it, or above it.
+    const panel = findPanel();
+    const isBesidePanel = panel !== null && width - panel.right > cardWidth + 2 * edge;
+    const clearFrom = isBesidePanel ? panel.right : 0;
+    const below = panel !== null && !isBesidePanel ? height - panel.top + edge / 2 : edge;
+    const size = fitInto(height - above - below);
     const space = height - above - below;
     const room = Math.max(0, (space / size - cardHeight) / 2);
     const middle = Math.min(centre.y + room, Math.max(centre.y - room, (top + bottom) / 2));
-    const across = showsPair && pairWidth * size <= width + 1 ? (centre.x + partner.x) / 2 : centre.x;
-    moveTo(d3.zoomIdentity.translate(width / 2 - across * size, above + space / 2 - middle * size).scale(size), duration);
+    const left = Math.min(...cards.map(card => card.x));
+    const right = Math.max(...cards.map(card => card.x));
+    const fitsBesidePanel = clearFrom > 0 && (right - left + cardWidth) * size <= width - clearFrom - 2 * edge;
+    const across = fitsBesidePanel ? (left + right) / 2
+      : showsPair && pairWidth * size <= width + 1 ? (centre.x + partner.x) / 2
+      : centre.x;
+    moveTo(d3.zoomIdentity.translate((clearFrom + width) / 2 - across * size, above + space / 2 - middle * size).scale(size), duration);
   }
 
   function showPerson(person: TreePerson): void {
     const me = readMe();
-    const words = createElement("div", "tree-person-words", createElement("h2", "", person.name));
+    const { given, surname } = splitCardName(person.name, person.surname);
+    const heading = createElement("h2", "", ...[["given", given], ["surname", surname]]
+      .filter(([, text]) => text !== "")
+      .map(([part, text]) => createElement("span", `tree-person-${part}`, text)));
+    heading.setAttribute("aria-label", person.name);
+    const words = createElement("div", "tree-person-words", heading);
     if (person.dates !== undefined) {
       words.append(createElement("p", "", person.dates));
     }
@@ -304,7 +361,8 @@
       words.append(createElement("p", "", relationship));
     }
 
-    const pageLink = createElement("a", "button", "Open their page") as HTMLAnchorElement;
+    const pageLink = createElement("a", "button tree-person-open", "Open") as HTMLAnchorElement;
+    pageLink.setAttribute("aria-label", `Open the page of ${person.name}`);
     pageLink.href = `../${person.page}`;
     const buttons = createElement("div", "buttons", pageLink);
     if (me === person.id) {
@@ -317,11 +375,10 @@
         buttons.append(createButton("quiet-button", "This is me", () => changeMe(person.id)));
       }
     } else if (me === person.id) {
-      pageLink.textContent = "Open your page";
       buttons.append(createButton("quiet-button", "This is not me", () => changeMe(null)));
     }
 
-    personPanel.className = `tree-person needs-script line-${person.line ?? "none"}`;
+    personPanel.className = `tree-person line-${person.line ?? "none"}`;
     personPanel.replaceChildren();
     if (person.portrait !== undefined) {
       const photo = document.createElement("img");
@@ -335,7 +392,14 @@
       personPanel.append(photoLink);
     }
 
-    personPanel.append(words, buttons);
+    const closeButton = createButton("tree-person-close", "", closePanel);
+    closeButton.setAttribute("aria-label", "Close details");
+    personPanel.append(words);
+    if (person.summary !== undefined) {
+      personPanel.append(createElement("p", "tree-person-summary", person.summary));
+    }
+
+    personPanel.append(buttons, closeButton);
   }
 
   function changeMe(id: string | null): void {
@@ -367,6 +431,7 @@
     if (view.person !== shownPerson) {
       previousPerson = shownPerson === "" ? null : shownPerson;
       shownPerson = view.person;
+      openPanel();
     }
 
     const chosen = chooseNodes();
@@ -492,9 +557,24 @@
       const end = offset + (position + cardSize / 2) * transform.k;
       return start < from ? from - start : end > to ? to - end : 0;
     };
-    return d3.zoomIdentity.translate(
-      transform.x + findShift(card.x, transform.x, cardWidth, edge, canvas.clientWidth - edge),
-      transform.y + findShift(card.y, transform.y, cardHeight, findTopEdge(), canvas.clientHeight - edge)).scale(transform.k);
+    let x = transform.x + findShift(card.x, transform.x, cardWidth, edge, canvas.clientWidth - edge);
+    let y = transform.y + findShift(card.y, transform.y, cardHeight, findTopEdge(), canvas.clientHeight - edge);
+    const panel = findPanel();
+    const left = x + (card.x - cardWidth / 2) * transform.k;
+    const right = left + cardWidth * transform.k;
+    const top = y + (card.y - cardHeight / 2) * transform.k;
+    const bottom = top + cardHeight * transform.k;
+    if (panel !== null && left < panel.right && right > panel.left && top < panel.bottom && bottom > panel.top) {
+      // Out from under the panel: beside it if there is room, or else above it.
+      const across = panel.right + edge / 2 - left;
+      if (right + across <= canvas.clientWidth) {
+        x += across;
+      } else {
+        y -= bottom - panel.top + edge / 2;
+      }
+    }
+
+    return d3.zoomIdentity.translate(x, y).scale(transform.k);
   }
 
   function zoomBy(amount: number): void {
@@ -548,5 +628,10 @@
   });
 
   show(0, true);
+  if (document.fonts.status !== "loaded") {
+    // Words may be wider in the site's own typeface.
+    document.fonts.ready.then(() => container.querySelectorAll<HTMLElement>(".tree-card").forEach(fitWords));
+  }
+
   document.getElementById("tree-problem")!.remove();
 })();

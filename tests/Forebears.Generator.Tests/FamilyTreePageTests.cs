@@ -19,7 +19,7 @@ public sealed class FamilyTreePageTests
         var entries = ReadTreeData().GetProperty("people").EnumerateArray().Where(person => livingPeople.Contains(person.GetProperty("id").GetString()!)).ToList();
 
         Assert.NotEmpty(entries);
-        Assert.All(entries, person => Assert.Empty(person.EnumerateObject().Select(property => property.Name).Except(["id", "name", "line", "branches", "page", "parents"])));
+        Assert.All(entries, person => Assert.Empty(person.EnumerateObject().Select(property => property.Name).Except(["id", "name", "surname", "line", "branches", "page", "parents"])));
     }
 
     [Fact]
@@ -27,6 +27,16 @@ public sealed class FamilyTreePageTests
     {
         Assert.DoesNotContain("I0029", Script);
         Assert.DoesNotContain("adopt", Script);
+    }
+
+    [Fact]
+    public void Summaries_in_the_tree_are_the_same_as_on_each_persons_page()
+    {
+        var summaries = ReadTreeData().GetProperty("people").EnumerateArray()
+            .ToDictionary(person => person.GetProperty("id").GetString()!, person => person.TryGetProperty("summary", out var summary) ? summary.GetString() : null);
+
+        Assert.Contains(summaries.Values, summary => summary is not null);
+        Assert.All(Data.Site.People, person => Assert.Equal(person.Summary, summaries[person.Link.GrampsId]));
     }
 
     [Fact]
@@ -177,6 +187,34 @@ public sealed class FamilyTreePageTests
         Assert.NotEmpty(people);
         Assert.All(people, person => Assert.Contains($"href=\"../tree/index.html#person={person.Link.GrampsId}\"", PersonPage.Render(person, Data.Site).ToString()));
     }
+
+    [Theory]
+    [InlineData("William Charles John Ashford", "Ashford", "William Charles John|ASHFORD|William C. J.")]
+    [InlineData("Mary Ashford PhD", "Ashford", "Mary|ASHFORD PhD|Mary")]
+    [InlineData("Ashford Ashford", "Ashford", "Ashford|ASHFORD|Ashford")]
+    [InlineData("Ann Ee-Lin McKay", "McKay", "Ann Ee-Lin|McKAY|Ann E.")]
+    [InlineData("Zoë MacDonald-Birch", "MacDonald-Birch", "Zoë|MacDONALD-BIRCH|Zoë")]
+    [InlineData("Élise Émilie de la Cruz", "de la Cruz", "Élise Émilie|DE LA CRUZ|Élise É.")]
+    [InlineData("Sean P. O'Brien", "O'Brien", "Sean P.|O'BRIEN|Sean P.")]
+    [InlineData("Ashford", "Ashford", "|ASHFORD|")]
+    [InlineData("Old Tom", null, "Old Tom||Old T.")]
+    public void A_card_has_first_names_then_the_surname_in_capitals(string name, string? surname, string expected) =>
+        Assert.Equal(expected, BrowserScript.Run(["card-name.js"], $$"""
+            const parts = splitCardName({{JsonSerializer.Serialize(name)}}, {{(surname is null ? "undefined" : JsonSerializer.Serialize(surname))}});
+            [parts.given, parts.surname, shortenMiddleNames(parts.given)].join("|")
+            """));
+
+    [Theory]
+    [InlineData("Born about 1850, died 1900", "c. 1850 – 1900")]
+    [InlineData("Born 1850, died about 1900 (est.)", "1850 – c. 1900")]
+    [InlineData("Born 1850, died 1900 (est.)", "1850 – c. 1900")]
+    [InlineData("About 1907 – 1975", "c. 1907 – 1975")]
+    [InlineData("Born 1892 to 1896 (est.), died 1960", "1892–1896 to 1960")]
+    [InlineData("Born 1850 (est.), died before 1900 (est.)", "c. 1850 – before 1900")]
+    [InlineData("Born and died 1890 to 1895 (est.)", "Born and died 1890–1895")]
+    [InlineData("Died about 1900", "Died c. 1900")]
+    public void Dates_that_do_not_fit_a_card_say_the_same_in_fewer_letters(string dates, string expected) =>
+        Assert.Equal(expected, BrowserScript.Run(["card-name.js"], $"shortenDates({JsonSerializer.Serialize(dates)})"));
 
     private static string Describe(string script, string me, string other) =>
         BrowserScript.Run(["relationship.js"], $"{script}\ndescribeRelationship(treeData, '{me}', '{other}')");

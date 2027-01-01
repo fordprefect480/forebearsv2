@@ -1218,8 +1218,9 @@ button.button { border: 0; cursor: pointer; }
 .tree-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; min-height: 3rem; margin-bottom: 1rem; }
 .tree-heading h1 { font-size: clamp(1.75rem, 1.6rem + 0.7vw, 2.125rem); line-height: 1.15; }
 .tree-frame { position: relative; isolation: isolate; margin-inline: calc(-1 * var(--page-padding)); border-top: 2px solid var(--rule); }
-/* The name of the person at the centre shows below the tree, so that phones hint at the rest. */
-.tree { height: max(20rem, 100dvh - 25rem); }
+/* The heading and the controls fit on the screen with the tree. */
+.tree { height: max(24rem, 100dvh - 21rem); }
+.tree-stage { position: relative; }
 #f3Canvas { touch-action: none; cursor: grab; }
 /* Otherwise the browser would scroll to a card that gets the focus. tree.ts moves the tree instead. */
 .tree, #f3Canvas, #htmlSvg { overflow: clip !important; }
@@ -1245,16 +1246,17 @@ button.button { border: 0; cursor: pointer; }
 /* The photo fills the card's round end, so that every name starts in the same place. Its shape is the golden ratio. */
 .tree-card.has-photo { padding-right: 4rem; }
 .tree-card img { position: absolute; inset: 0 0 0 auto; width: 3.4rem; height: 100%; border-radius: 0 0.8rem 0.8rem 0; object-fit: cover; object-position: 50% 20%; }
-.tree-card b { display: -webkit-box; flex: none; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.tree-facts { display: -webkit-box; flex: none; font-size: 1.125rem; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin-top: 0.15rem; }
-.tree-facts.one-line { -webkit-line-clamp: 1; }
+.tree-given, .tree-surname, .tree-facts { display: block; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-given { font-weight: 400; }
+.tree-surname { letter-spacing: 0.03em; }
+.tree-facts { margin-top: 0.15rem; font-size: 1.125rem; }
 .tree-card:hover b { text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.17em; }
 .tree-centre { background: var(--line); color: var(--paper); cursor: default; }
 .tree-centre:hover b { text-decoration: none; }
 .tree-card:focus-visible { outline-offset: 0.15rem; }
 
 /* A partner's own parents are not in the view, so an arrow shows that choosing the partner leads to them. */
-.has-parents .tree-facts { padding-right: 1.5rem; }
+.has-parents .tree-facts { margin-right: 1.5rem; }
 .has-parents::after, .tree-stub::after {
   content: "";
   width: 1.1rem;
@@ -1293,25 +1295,54 @@ button.button { border: 0; cursor: pointer; }
 .tree-frame:has(.tree-card:focus-visible) .tree-help { opacity: 1; }
 @media (max-width: 63.99rem) { .tree-help { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } }
 
-.tree-person { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem 1.1rem; margin-inline: calc(-1 * var(--page-padding)); padding: 1.1rem var(--page-padding) 1.25rem; background: var(--line); color: var(--paper); line-height: 1.4; }
+.tree-person {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0.5rem 0.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem 0.8rem;
+  max-height: calc(100% - 1rem);
+  padding: 0.8rem 0.9rem;
+  overflow-y: auto;
+  border: 3px solid var(--paper);
+  border-radius: 0 1.1rem 1.1rem 0;
+  background: var(--line);
+  color: var(--paper);
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+.tree-person[hidden] { display: none; }
+.tree-person-words { padding-right: 1.9rem; }
+/* The same shape as a name on a card. */
+.tree-person-given, .tree-person-surname { display: block; }
+.tree-person-given { font-weight: 400; }
+.tree-person-surname { font-weight: var(--bold-weight); letter-spacing: 0.03em; }
+/* Phones have room for the start of it. The rest is on the person's page. */
+.tree-person-summary { display: -webkit-box; grid-column: 1 / -1; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.tree-person-close { position: absolute; top: 0.25rem; right: 0.25rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 0.6rem; background: none; color: inherit; cursor: pointer; }
+.tree-person-close:hover { background: var(--paper); color: var(--line); }
+.tree-person-close:focus-visible { outline-offset: -0.3rem; }
+.tree-person-close::before { content: ""; width: 1.25rem; height: 1.25rem; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / contain no-repeat; }
+.panel-closed .tree-centre { cursor: pointer; }
 .tree-person:has(img) { grid-template-columns: auto minmax(0, 1fr); }
-.tree-person h2 { margin: 0; font-size: 1.75rem; line-height: 1.15; overflow-wrap: anywhere; }
+.tree-person h2 { margin: 0; font-size: 1.375rem; line-height: 1.15; overflow-wrap: anywhere; }
 .tree-person ::selection { background: var(--paper); color: var(--line); }
 .tree-person :focus-visible { outline-color: var(--paper); }
-.tree-person-photo img { width: 5rem; height: 5.75rem; border-radius: 0.6rem; object-fit: cover; object-position: 50% 20%; }
+.tree-person-photo img { display: block; width: 4rem; height: 4.6rem; border-radius: 0.6rem; object-fit: cover; object-position: 50% 20%; }
 .tree-person .buttons { grid-column: 1 / -1; align-items: center; }
 .tree-person .button { background: var(--paper); color: var(--line); padding-block: 0.6rem; }
+.tree-person-open { display: inline-flex; align-items: center; gap: 0.4rem; }
+.tree-person-open::after { content: ""; width: 1.25rem; height: 1.25rem; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M12 5l7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
 .tree-person .quiet-button { border-color: currentColor; background: none; color: var(--paper); padding-block: 0.5rem; }
 .tree-person .quiet-button:hover { text-decoration: underline; text-underline-offset: 0.17em; }
 .tree-note { margin-top: 1rem; line-height: 1.4; }
-/* Room for the surname of someone with a long name, where there is no line to name. */
-.no-facts b { -webkit-line-clamp: 3; }
 
 @media (min-width: 48rem) {
-  .tree { height: max(20rem, 100dvh - 20rem); }
-  .tree-person, .tree-person:has(img) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .tree-person:has(img) { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .tree-person .buttons { grid-column: auto; }
+  .tree { height: max(24rem, 100dvh - 16rem); }
+  /* In the middle of the left third. tree.ts puts the tree in the rest. */
+  .tree-person { --width: 18.5rem; inset: 0 auto 0 max(1rem, (100% / 3 - var(--width)) / 2); width: var(--width); height: fit-content; margin-block: auto; padding: 1rem; }
+  .tree-person-summary { display: block; }
 }
 
 /* How someone is related to the reader, on their own page. */
@@ -1555,7 +1586,8 @@ button.button { border: 0; cursor: pointer; }
   /* The cards keep theirs, because it hides the family lines that run behind them. */
   .tree-card { border: 1px solid var(--line); print-color-adjust: exact; }
   .tree-centre { padding-block: 0.2rem; border-width: 3px; background: var(--paper); color: var(--ink); }
-  .tree-person { background: none; color: var(--ink); }
+  .tree-person { position: static; border: 0; background: none; color: var(--ink); }
+  .tree-person-close { display: none; }
   .tree-count { border: 1px solid; background: var(--paper); color: var(--ink); }
   .tree-older, .tree-controls, .tree-help, .tree-person .buttons, .tree-heading button, .see-tree { display: none; }
   .shortened::after { content: " (" attr(href) ")"; background: none; mask: none; }
@@ -1585,7 +1617,9 @@ button.button { border: 0; cursor: pointer; }
   .button, .side-choice, .tabs a, .side-tabs a, .tree-card { border: 2px solid ButtonText; }
   .tree-card { padding-block: 0.3rem 0.2rem; }
   .tree-centre { padding-block: 0.1rem; border: 5px solid Highlight; }
-  .has-parents::after, .tree-stub::after, .tree-zoom button::before { background: CanvasText; }
+  .tree-person { border-color: CanvasText; }
+  .has-parents::after, .tree-stub::after, .tree-zoom button::before, .tree-person-close::before { background: CanvasText; }
+  .tree-person-open::after { background: LinkText; }
   .side-tabs a[aria-current] { border: 5px solid Highlight; }
   .line-label::before { border: 2px solid CanvasText; }
   .event-sources summary::after, .rest-of-note summary::after, .external::after { background: CanvasText; }

@@ -13,8 +13,14 @@ public static partial class YearText
         var years = DayAndMonthBeforeYear().Replace(dates, "");
 
         // Anything left over, as in "3 May to 5 May 1900", would no longer make sense.
-        return MonthName().IsMatch(years) ? dates : years;
+        return MonthName().IsMatch(years) ? dates : YearsOnEachSide().Replace(years, "$1–$2");
     }
+
+    /// <summary>
+    /// Returns, for example, "1901–1970" or "2 March 1901 – 1970". The dash has spaces if either side is more than a year.
+    /// Only lifespans have a dash. An estimate such as "1892 to 1896" has words, so that it does not look like one.
+    /// </summary>
+    public static string JoinLifespan(string birth, string death) => YearsOnEachSide().Replace($"{birth} – {death}", "$1–$2");
 
     /// <summary>Returns only years and words such as "about" or "before". Null if anything else, such as a day or month, would be left.</summary>
     public static string? ShortenSafely(string? date)
@@ -50,6 +56,9 @@ public static partial class YearText
 
     [GeneratedRegex($@"\b({MonthNames})\b")]
     private static partial Regex MonthName();
+
+    [GeneratedRegex(@"^(\d+) – (\d+)$")]
+    private static partial Regex YearsOnEachSide();
 
     [GeneratedRegex(@"^(About )?\d{3,4}$", RegexOptions.IgnoreCase)]
     private static partial Regex SingleYear();

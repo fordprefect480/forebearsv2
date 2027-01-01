@@ -5,8 +5,9 @@ namespace Forebears.Generator.Tests;
 public class FamilyListTests
 {
     [Theory]
-    [InlineData("<dateval val='1884'/>", "<dateval val='1950'/>", "1884 to 1950")]
-    [InlineData("<dateval val='1884' type='about'/>", "<dateval val='1950'/>", "About 1884 to 1950")]
+    [InlineData("<dateval val='1884'/>", "<dateval val='1950'/>", "1884–1950")]
+    [InlineData("<dateval val='1884' type='about'/>", "<dateval val='1950'/>", "About 1884 – 1950")]
+    [InlineData("<dateval val='1884-07-30'/>", "<dateval val='1950'/>", "30 July 1884 – 1950")]
     [InlineData("<daterange start='1881' stop='1900' quality='calculated'/>", "<daterange start='1949' stop='1958' quality='calculated'/>", "Born 1881 to 1900 (est.), died 1949 to 1958 (est.)")]
     [InlineData("<dateval val='1884-07-30'/>", "<daterange start='1944' stop='1954' quality='calculated'/>", "Born 30 July 1884, died 1944 to 1954 (est.)")]
     [InlineData("<dateval val='1884' quality='estimated'/>", "<dateval val='1950'/>", "Born 1884 (est.), died 1950")]

@@ -9,6 +9,8 @@ interface TreeRelative {
 interface TreePerson {
   readonly id: string;
   readonly name: string;
+  /** Part of the name. Left out if none is recorded. */
+  readonly surname?: string;
   readonly dates?: string;
   readonly line?: number;
   readonly branches: readonly number[];
@@ -16,6 +18,8 @@ interface TreePerson {
   /** Never given for a living person. */
   readonly sex?: "female" | "male";
   readonly portrait?: string;
+  /** A few words about their life. Never given for a living person. */
+  readonly summary?: string;
   readonly parents?: readonly TreeRelative[];
 }
 

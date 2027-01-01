@@ -14,8 +14,8 @@ public sealed class SearchMatchingTests
             { "name": "Joanna Price", "branches": [], "page": "3" },
             { "name": "Łukasz Zieliński", "branches": [], "page": "4" },
             { "name": "Mary O'Brien", "branches": [], "page": "5" },
-            { "name": "Mary Ashford", "dates": "1880 to 1950", "branches": [1], "page": "6" },
-            { "name": "Mary Ashford", "dates": "1910 to 1990", "branches": [1], "page": "7" }
+            { "name": "Mary Ashford", "dates": "1880–1950", "branches": [1], "page": "6" },
+            { "name": "Mary Ashford", "dates": "1910–1990", "branches": [1], "page": "7" }
           ],
           "places": [
             { "name": "Wattle Creek", "within": "New South Wales, Australia", "branches": [1], "page": "8" },

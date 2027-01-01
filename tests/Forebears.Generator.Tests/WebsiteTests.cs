@@ -261,7 +261,7 @@ public sealed class WebsiteTests : IDisposable
 
         Assert.Contains("<h1 class=\"for-screen-readers\">Arthur Ashford and Beatrice Birch</h1>", opening);
         Assert.Contains("<span class=\"given-names\">Arthur</span> <span class=\"surname\">Ashford</span>", opening);
-        Assert.Contains("<span class=\"unbroken\">2 March 1901</span> <span class=\"unbroken\">to 1970</span>", opening);
+        Assert.Contains("<span class=\"unbroken\">2 March 1901 –</span> <span class=\"unbroken\">1970</span>", opening);
         Assert.Matches("(?s)Arthur.*Married.*1927.*Wattle Creek,.*Beatrice", opening);
         Assert.Contains("<h3 class=\"event-title\">Married</h3>", page);
         Assert.DoesNotContain("privacy-strip", page);

@@ -346,7 +346,7 @@ public sealed class PublishedSiteBuilder
             (null, not null) => $"Died {death.Text}",
             _ when birth == death => $"Born and died {birth.Text}",
             _ when birth.NeedsWord || death.NeedsWord => $"Born {birth.Text}, died {death.Text}",
-            _ => $"{TextFormat.CapitaliseFirst(birth.Text)} to {death.Text}",
+            _ => YearText.JoinLifespan(TextFormat.CapitaliseFirst(birth.Text), death.Text),
         };
 
         (string? Text, bool NeedsWord) FindDate(string eventType) =>

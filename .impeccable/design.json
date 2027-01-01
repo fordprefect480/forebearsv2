@@ -530,8 +530,8 @@
       "name": "Tree Card",
       "kind": "custom",
       "description": "A person in the tree, in the tint of their line. The person at the centre has the full colour. A photo, if there is one, fills the round end.",
-      "html": "<div class=\"ds-tree-card\"><b>Arthur Ashford</b><span>1901 to 1970</span></div>",
-      "css": ".ds-tree-card { box-sizing: border-box; display: flex; flex-direction: column; width: 13rem; height: 5.5rem; padding: 0.45rem 0.7rem 0.4rem; border-radius: 0 0.8rem 0.8rem 0; background: #fbd4cc; color: var(--ink, #22252b); font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.2; } .ds-tree-card span { font-size: 1.125rem; }"
+      "html": "<div class=\"ds-tree-card\"><b>Arthur</b><strong>ASHFORD</strong><span>1901–1970</span></div>",
+      "css": ".ds-tree-card { box-sizing: border-box; display: flex; flex-direction: column; width: 13rem; height: 5.5rem; padding: 0.45rem 0.7rem 0.4rem; border-radius: 0 0.8rem 0.8rem 0; background: #fbd4cc; color: var(--ink, #22252b); font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.2; } .ds-tree-card b { font-weight: 400; } .ds-tree-card strong { font-weight: 600; letter-spacing: 0.03em; } .ds-tree-card span { font-size: 1.125rem; }"
     }
   ],
   "narrative": {

@@ -84,7 +84,7 @@ public static class FamilyPage
     private static Html RenderDates(string dates)
     {
         var isWorded = dates.StartsWith("Born ", StringComparison.Ordinal);
-        var breakAt = isWorded ? dates.IndexOf(", died ", StringComparison.Ordinal) + 1 : dates.IndexOf(" to ", StringComparison.Ordinal);
+        var breakAt = isWorded ? dates.IndexOf(", died ", StringComparison.Ordinal) + 1 : dates.IndexOf("– ", StringComparison.Ordinal) + 1;
         return breakAt <= 0
             ? Html.Of($"{dates}")
             : Html.Of($"""<span class="unbroken">{dates[..breakAt]}</span> <span class="unbroken">{dates[(breakAt + 1)..]}</span>""");

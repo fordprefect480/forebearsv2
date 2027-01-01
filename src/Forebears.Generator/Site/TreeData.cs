@@ -28,6 +28,7 @@ public static class TreeData
             {
                 Id = person.Link.GrampsId,
                 person.Link.Name,
+                person.Surname,
                 Dates = person.Link.Dates is { } dates ? YearText.Shorten(dates) : null,
                 Line = person.Link.Line?.Number,
                 Branches = person.Link.Branches.ToList(),
@@ -39,6 +40,7 @@ public static class TreeData
                     _ => null,
                 },
                 Portrait = person.Portrait?.ThumbnailFileName,
+                person.Summary,
                 Parents = person.Parents.Count == 0 ? null : person.Parents.Select(CreateRelative),
             }),
             Families = site.Families.Select(family => new
