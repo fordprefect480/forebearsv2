@@ -161,8 +161,7 @@ function createTreeView(index: TreeIndex, lineNames: readonly string[], options:
 
       if (depth >= options.down && !options.open.has(family.id)) {
         const line = children.map(child => index.people.get(child.id)!.line).find(number => number !== undefined);
-        const label = children.length === 1 ? "Child" : "Children";
-        joinToBoth(addNode(`children-${family.id}`, { kind: "stub", family: family.id, opens: family.id, parent: id, line, label }));
+        joinToBoth(addNode(`children-${family.id}`, { kind: "stub", family: family.id, opens: family.id, parent: id, line, label: "Children" }));
         continue;
       }
 

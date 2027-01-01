@@ -413,6 +413,7 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 **1 Jan 2027.** The owner asked for younger generations to work the same way as the "Parents" boxes. It replaces the "Younger generation" button below the tree, which added a whole row at once.
 
 - **Each couple has a box of its own,** so someone who married twice has two.
+- **It always says "Children",** even for one child. The owner's choice.
 
 ### Let relatives say "This is me"
 **Agreed 26 Dec 2026, built 1 Jan 2027.** The owner's idea. It waited for the tree, where people can find themselves.

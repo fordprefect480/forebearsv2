@@ -124,8 +124,8 @@ public sealed class FamilyTreePageTests
     /// <summary>Each is given as the parents above it, and what it says.</summary>
     [Theory]
     [InlineData("I0005", "down: 3", "")]
-    [InlineData("I0006", "down: 0", "I0006+I0007 Child, I0006+I0021 Children")]
-    [InlineData("I0001", "down: 1", "I0006+I0007 Child, I0006+I0021 Children")]
+    [InlineData("I0006", "down: 0", "I0006+I0007 Children, I0006+I0021 Children")]
+    [InlineData("I0001", "down: 1", "I0006+I0007 Children, I0006+I0021 Children")]
     public void A_box_for_children_stands_below_every_couple_in_the_bottom_row_who_has_them(string person, string options, string expected) =>
         Assert.Equal(expected, RunView(person, options, """
             const people = new Map(view.nodes.map(node => [node.id, node.data.person]));
