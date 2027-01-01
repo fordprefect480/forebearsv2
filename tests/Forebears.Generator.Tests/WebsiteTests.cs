@@ -68,6 +68,14 @@ public sealed class WebsiteTests : IDisposable
     }
 
     [Fact]
+    public void Place_pages_have_no_list_of_sections_to_jump_to()
+    {
+        Assert.NotEmpty(data.Site.Places);
+        Assert.All(data.Site.Places, place => Assert.DoesNotContain("aria-label=\"Sections of this page\"", PlacePage.Render(place, data.Site).ToString()));
+        Assert.Contains("aria-label=\"Sections of this page\"", ReadPage("I0001"));
+    }
+
+    [Fact]
     public void Living_people_have_only_a_name_line_and_family()
     {
         var livingPeople = data.LivingStatuses.Where(entry => entry.Value.IsLiving).Select(entry => entry.Key.GrampsId).ToHashSet();

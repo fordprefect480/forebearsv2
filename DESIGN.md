@@ -270,13 +270,13 @@ There are no shadows. Depth comes only from white paper against the tinted desk.
 
 Address-book tabs that jump to the sections of the page. They are plain links in a navigation landmark, not controls that show and hide panels.
 
-- **Below 64rem:** a wrapping row beneath a visible "Jump to" heading. Every tab has the line colour and white bold text, and is at least 3.25rem high. On place and source pages the first tab is left out, because that section has just been read.
+- **Below 64rem:** a wrapping row beneath a visible "Jump to" heading. Every tab has the line colour and white bold text, and is at least 3.25rem high. On source pages the first tab is left out, because that section has just been read.
 - **From 64rem:** a sticky column on the page's right edge, starting with the first section. Tabs are 9.5rem wide and at least 4.75rem high. The heading remains for screen readers.
 - **Current tab:** with three or more tabs, browsers that support `:target-current` give the line colour only to the current tab, which is also wider. The others are white with ink text.
 - **Fallback:** all tabs have the line colour in other browsers, and on pages with two tabs, which are too short to scroll each section to the top.
 - **One or two tabs on phones:** the "Jump to" list is hidden when it would hold a single link to the section right below it.
-- **No tabs:** a page with only one section has no tabs.
-- **Way back:** below 64rem, pages with tabs end with a "Back to top" link.
+- **No tabs:** a page with only one section has no tabs. Nor do place pages, because most have only an event or two.
+- **Way back:** below 64rem, pages with more than one section end with a "Back to top" link.
 - **Hover:** the label is underlined.
 
 ### Buttons

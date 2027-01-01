@@ -21,10 +21,11 @@ public static class PageParts
     /// <param name="branches">Null if the page belongs to no branch, so it never says it is outside the reader's side.</param>
     /// <param name="strip">Something about the page itself, set along its top edge, apart from the content.</param>
     /// <param name="startsWithTabs">Puts the tabs straight after an introduction that says enough by itself.</param>
+    /// <param name="hasTabs">False for pages too short to need a way to jump between sections.</param>
     /// <param name="asksForPhoto">Invites readers to send a photo of the person the page is about.</param>
     /// <param name="abovePage">A way back, set on the desk above the page itself.</param>
     /// <param name="ending">What to read next, after the last section.</param>
-    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false, bool asksForPhoto = false, Html? abovePage = null, Html? ending = null)
+    public static Html RenderPage(PublishedSite site, PageLink page, string grampsId, FamilyLine? line, Html introduction, IEnumerable<PageSection> sections, BranchNumbers? branches = null, Html? strip = null, bool startsWithTabs = false, bool hasTabs = true, bool asksForPhoto = false, Html? abovePage = null, Html? ending = null)
     {
         var filledSections = sections.Where(section => !section.Content.IsEmpty).ToList();
         var leadingCount = startsWithTabs ? 0 : 1;
@@ -37,7 +38,7 @@ public static class PageParts
             {introduction}
             {Html.Each(filledSections.Take(leadingCount), RenderSection)}
             </div>
-            {RenderTabs(filledSections, startsWithTabs)}
+            {(hasTabs ? RenderTabs(filledSections, startsWithTabs) : Html.Empty)}
             <div class="page page-end">
             {Html.Each(filledSections.Skip(leadingCount), RenderSection)}
             {ending ?? Html.Empty}

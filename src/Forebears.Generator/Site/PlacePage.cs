@@ -23,7 +23,8 @@ public static class PlacePage
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(place.Photos, place.Page)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(place.Documents)),
         ],
-        place.Branches);
+        place.Branches,
+        hasTabs: false);
 
     private static Html RenderEvent(PublishedPlaceEvent placeEvent) => Html.Of($"""
         <div class="row">
