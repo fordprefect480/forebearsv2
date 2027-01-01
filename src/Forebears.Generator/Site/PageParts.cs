@@ -140,10 +140,11 @@ public static class PageParts
         var bars = TimelineBars.Arrange(dated.TakeWhile(lifeEvent => !lifeEvent.IsAfterDeath).ToList());
         var laneCount = bars.SelectMany(pieces => pieces).Select(piece => piece.Lane).DefaultIfEmpty(0).Max();
         var endOfLine = dated.LastOrDefault(lifeEvent => !lifeEvent.IsAfterDeath);
+        var runs = TimelineRuns.Find(dated);
         return Html.Of($"""
             {(dated.Count == 0 ? Html.Empty : Html.Of($"""
             <ol class="timeline" style="--lanes: {laneCount}">
-            {Html.Join(dated.Select((lifeEvent, row) => RenderDatedEvent(lifeEvent, row < bars.Count ? bars[row] : [], row > 0 ? dated[row - 1] : null)))}
+            {Html.Join(Enumerable.Range(0, dated.Count).Select(RenderRow))}
             </ol>
             """))}
             {(undated.Count == 0 ? Html.Empty : Html.Of($"""
@@ -159,8 +160,37 @@ public static class PageParts
             """))}
             """);
 
-        Html RenderDatedEvent(PublishedEvent lifeEvent, IReadOnlyList<BarPiece> pieces, PublishedEvent? previous)
+        Html RenderRow(int row)
         {
+            if (runs.FirstOrDefault(run => run.FirstRow <= row && row <= run.LastRow) is { } run)
+            {
+                return row == run.FirstRow ? RenderRun(run) : Html.Empty;
+            }
+
+            return RenderDatedEvent("h3", isInRun: false, row, row > 0 ? dated[row - 1] : null);
+        }
+
+        Html RenderRun(TimelineRun run)
+        {
+            return Html.Of($"""
+                <li class="event-run">
+                <div class="run-heading">
+                <h3>{run.Events[0].Title}</h3>
+                {Html.IfAny(TimelineRuns.DescribeYears(run), years => Html.Of($"<p>{years}</p>"))}
+                </div>
+                <ol class="timeline run-events">
+                {Html.Join(run.Events.Select((_, index) => RenderDatedEvent("h4", isInRun: true, run.FirstRow + index, index > 0 ? run.Events[index - 1] : null)))}
+                </ol>
+                {Html.Each(TimelineRuns.FindBarsFromBefore(run, bars), RenderBarPiece)}
+                </li>
+
+                """);
+        }
+
+        Html RenderDatedEvent(string headingTag, bool isInRun, int row, PublishedEvent? previous)
+        {
+            var lifeEvent = dated[row];
+            var pieces = row < bars.Count ? bars[row] : [];
             var classes = string.Join(" ", new[]
             {
                 lifeEvent.IsPeriod && pieces.All(piece => piece.Part != BarPart.Start) ? "period" : null,
@@ -170,19 +200,27 @@ public static class PageParts
             var repeatsYear = previous?.Year == lifeEvent.Year;
             // Other dates include the year, so that nobody has to scroll back up to find it.
             var isOnlyTheYearShown = !repeatsYear && lifeEvent.Date == lifeEvent.Year!.Value.ToString(CultureInfo.InvariantCulture);
-            var repeatsAge = repeatsYear && previous?.Age == lifeEvent.Age;
             return Html.Of($"""
                 <li class="{classes}">
-                <div class="timeline-when">
-                <p class="timeline-year{(repeatsYear ? " repeated" : "")}">{lifeEvent.Year!.Value.ToString(CultureInfo.InvariantCulture)}</p>
-                {Html.IfAny(lifeEvent.Age?.ToString(CultureInfo.InvariantCulture), age => Html.Of($"""<p class="timeline-age{(repeatsAge ? " repeated" : "")}" style="--digits: {age.Length}">Age {age}</p>"""))}
-                </div>
+                {RenderWhen(lifeEvent, previous)}
                 <div class="timeline-details">
-                {RenderEvent("h3", lifeEvent, isOnlyTheYearShown ? null : lifeEvent.Date, page)}
+                {RenderEvent(headingTag, lifeEvent, isOnlyTheYearShown ? null : lifeEvent.Date, page, showsType: !isInRun)}
                 </div>
                 {Html.Each(pieces, RenderBarPiece)}
                 </li>
 
+                """);
+        }
+
+        static Html RenderWhen(PublishedEvent lifeEvent, PublishedEvent? previous)
+        {
+            var repeatsYear = previous?.Year == lifeEvent.Year;
+            var repeatsAge = repeatsYear && previous?.Age == lifeEvent.Age;
+            return Html.Of($"""
+                <div class="timeline-when">
+                <p class="timeline-year{(repeatsYear ? " repeated" : "")}">{lifeEvent.Year!.Value.ToString(CultureInfo.InvariantCulture)}</p>
+                {Html.IfAny(lifeEvent.Age?.ToString(CultureInfo.InvariantCulture), age => Html.Of($"""<p class="timeline-age{(repeatsAge ? " repeated" : "")}" style="--digits: {age.Length}">Age {age}</p>"""))}
+                </div>
                 """);
         }
 
@@ -234,11 +272,12 @@ public static class PageParts
     };
 
     /// <param name="date">Null if the title already has it beside it.</param>
-    private static Html RenderEvent(string headingTag, PublishedEvent lifeEvent, string? date, PageLink? page)
+    /// <param name="showsType">False if a heading above it already gives the type of event.</param>
+    private static Html RenderEvent(string headingTag, PublishedEvent lifeEvent, string? date, PageLink? page, bool showsType = true)
     {
         var words = Html.Of($"""
             <{headingTag} class="event-title{(IsNamedByDescription(lifeEvent) && lifeEvent.Description!.Length > LongestLargeTitle ? " long-title" : "")}">{RenderEventTitle(lifeEvent)}</{headingTag}>
-            {RenderEventDetails(lifeEvent, date, page)}
+            {RenderEventDetails(lifeEvent, date, page, showsType)}
             """);
 
         // Only the first photo, to keep the timeline moving. Any others are with the page's photos.
@@ -252,10 +291,10 @@ public static class PageParts
             """);
     }
 
-    private static Html RenderEventDetails(PublishedEvent lifeEvent, string? date, PageLink? page)
+    private static Html RenderEventDetails(PublishedEvent lifeEvent, string? date, PageLink? page, bool showsType)
     {
         var isNamedByDescription = IsNamedByDescription(lifeEvent);
-        var typeAndDate = !isNamedByDescription ? date ?? ""
+        var typeAndDate = !isNamedByDescription || !showsType ? date ?? ""
             : date is null ? lifeEvent.Title
             : $"{lifeEvent.Title}, {YearText.ContinueSentence(date)}";
         return Html.Of($"""

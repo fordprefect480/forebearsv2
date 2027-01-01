@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Forebears.Generator.Gramps;
 using Forebears.Generator.Model;
@@ -28,6 +29,40 @@ public class TimelineTests
 
         Assert.Equal((year, text), (read.Year, read.Text));
     }
+
+    [Fact]
+    public void Four_military_events_in_a_row_share_a_heading_and_other_events_stay_outside()
+    {
+        var html = PageParts.RenderTimeline(
+        [
+            Event("Education", 1907),
+            Service("Enlisted", 1939), Service("Sailed", 1940), Service("Promoted", 1940), Service("Wounded", 1941),
+            Event("Residence", 1941),
+            Service("Returned home", 1942), Service("Discharged", 1943), Service("Awarded a medal", 1946),
+        ]).ToString();
+
+        var run = Assert.Single(Regex.Matches(html, "<ol class=\"timeline run-events\">.*?</ol>", RegexOptions.Singleline)).Value;
+        Assert.Equal(["Enlisted", "Sailed", "Promoted", "Wounded"], Regex.Matches(run, "<h4 class=\"event-title\">(.*?)</h4>").Select(match => match.Groups[1].Value));
+        Assert.DoesNotContain("Military Service", run);
+        Assert.Equal(["Education", "Residence", "Returned home", "Discharged", "Awarded a medal"], Regex.Matches(html, "<h3 class=\"event-title\">(.*?)</h3>").Select(match => match.Groups[1].Value));
+        Assert.Contains("<h3>Military Service</h3>\n<p>1939 to 1941</p>", html);
+        Assert.Contains("<p class=\"timeline-year\">1939</p>", run);
+    }
+
+    [Fact]
+    public void Bars_from_before_a_run_pass_its_heading_and_those_within_it_do_not()
+    {
+        IReadOnlyList<PublishedEvent> events = [Event("Occupation", 1938), Service("a", 1939), Service("b", 1940), Service("c", 1940), Service("d", 1941)];
+        var run = Assert.Single(TimelineRuns.Find(events));
+        var start = new BarPiece(1, BarPart.Start);
+        var middle = new BarPiece(1, BarPart.Middle);
+        var end = new BarPiece(1, BarPart.End);
+
+        Assert.Equal([middle], TimelineRuns.FindBarsFromBefore(run, [[start], [end], [], [], []]));
+        Assert.Empty(TimelineRuns.FindBarsFromBefore(run, [[], [start], [middle], [end], []]));
+    }
+
+    private static PublishedEvent Service(string description, int year) => Event("Military Service", year) with { Description = description };
 
     [Fact]
     public void Every_event_shows_its_year_beside_it_or_in_its_date()

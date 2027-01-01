@@ -972,6 +972,58 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .timeline > .after-death::before { display: none; }
 .timeline > .after-death::after { border: 0.2rem solid #565e6c; background: var(--paper); }
 
+/*
+ * A run of military events is a chapter: a heading, then its events, on a pale band. The heading has no dot, because it
+ * is not an event. It stays at the top of the screen while its events scroll beneath it, so its box reaches down beside
+ * them, and the first row keeps its place. The band is behind everything in the
+ * timeline, so the line and any longer bars carry on through it.
+ */
+.timeline { isolation: isolate; }
+.timeline > .event-run { grid-template-rows: 4.25rem auto; }
+.event-run { --band: color-mix(in srgb, var(--person-tint) 50%, var(--paper)); --note: var(--paper); }
+.timeline > .event-run::after { display: none; }
+.timeline > .event-run::before { grid-row: 1; }
+.timeline > .event-run:first-child::before { display: none; }
+.run-heading {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  grid-column: 3;
+  grid-row: 1 / 3;
+  align-self: start;
+  margin-top: -0.5rem;
+  padding-block: 0.5rem;
+  background: var(--band);
+  line-height: 1.2;
+}
+.run-heading::after { content: ""; position: absolute; inset: 100% 0 auto; height: 0.6rem; background: linear-gradient(var(--band), transparent); }
+.run-heading h3 { font-size: 1.375rem; font-weight: var(--bold-weight); }
+.run-heading p { color: #565e6c; font-size: 1.25rem; }
+/* Keeps a link reached by keyboard clear of the heading. */
+.run-events :is(a, summary) { scroll-margin-top: 5rem; }
+.event-run .bar { box-shadow: -0.15rem 0 var(--band), 0.15rem 0 var(--band); }
+.event-run .bar-start { box-shadow: none; }
+/* The band starts beside the end of the event before it, where white sides would show. */
+.timeline > li:has(+ .event-run):not(:has(> .bar-link)) > .bar { box-shadow: none; }
+.event-run .timeline-age { color: #565e6c; }
+.run-events { isolation: auto; grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
+.timeline > .event-run:not(:first-child) > .run-events > li:first-child::before { margin-top: 0; }
+.run-events > li:last-child { --event-gap: inherit; }
+.timeline > li:last-child > .run-events > li:last-child { --event-gap: 0rem; }
+.timeline .run-events .event-title { font-size: 1.25rem; line-height: 1.35; }
+
+/* The border shows only in high contrast, which removes the band. */
+.run-events::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.8rem -0.75rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 0.6rem;
+  background: var(--band);
+}
+.event-run:last-child > .run-events::before { bottom: -0.8rem; }
+
 .undated-heading { margin-top: 2.5rem; padding-top: 0.8rem; border-top: 2px solid var(--rule); font-size: 1.4375rem; }
 .undated-heading:first-child { margin-top: 0; }
 .undated > li { margin-top: 1rem; }
@@ -983,6 +1035,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   .timeline-when { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; grid-column: 2; padding-bottom: 0; text-align: left; }
   .timeline-age { margin-top: 0; }
   .timeline-details { grid-column: 2; grid-row: 2; }
+  .run-heading { grid-column: 2; }
 }
 
 /*
@@ -1092,7 +1145,7 @@ figcaption { margin-top: 0.5rem; color: #565e6c; font-size: 1.125rem; line-heigh
 .photo-rows::before { content: ""; order: 1; flex: 0 0 100%; margin-top: -0.75rem; }
 .all-photos summary { order: 2; width: fit-content; cursor: pointer; list-style: none; }
 .all-photos summary::-webkit-details-marker { display: none; }
-:is(.all-photos, .rest-of-note, .more-places, .more-at-place) .when-open, :is(.all-photos, .rest-of-note, .more-places, .more-at-place)[open] > summary .when-closed { display: none; }
+:is(.all-photos, .rest-of-note, .more-places, .more-at-place) > summary .when-open, :is(.all-photos, .rest-of-note, .more-places, .more-at-place)[open] > summary .when-closed { display: none; }
 :is(.all-photos, .rest-of-note, .more-places, .more-at-place)[open] > summary .when-open { display: inline; }
 
 /* Older browsers cannot join the rows, so the rest follow below the button. */
@@ -1164,7 +1217,10 @@ button.button { border: 0; cursor: pointer; }
   .timeline > li { grid-template-columns: 6rem var(--marker-width) minmax(0, 1fr); column-gap: 1.1rem; }
   .timeline-details { padding-top: 0.2rem; }
   .timeline .event-title, .undated .event-title { font-size: 1.75rem; }
-  .timeline .long-title, .undated .long-title { font-size: 1.375rem; }
+  .timeline > .event-run { grid-template-rows: 3.25rem auto; }
+  .run-heading { display: flex; align-items: baseline; column-gap: 0.75rem; }
+  .run-heading h3 { font-size: 1.75rem; }
+  .timeline .long-title, .undated .long-title, .timeline .run-events .event-title { font-size: 1.375rem; }
   .event-with-photo { display: flex; align-items: flex-start; gap: 1.75rem; }
   .event-with-photo > div { flex: 1; min-width: 0; }
   .event-photo { --largest-height: 18rem; flex: none; width: min(var(--width), 17rem); margin-block: 0.4rem 0; }
@@ -1386,8 +1442,10 @@ button.button { border: 0; cursor: pointer; }
   .surname { color: var(--line); }
   .opening .line-label::before { background: var(--line); }
   .side-choice { background: none; color: var(--ink); }
+  .run-heading { position: static; }
+  .run-heading::after { display: none; }
   h2 { break-after: avoid; }
-  .row, .timeline > li, .life, figure { break-inside: avoid; }
+  .row, .timeline > li:not(.event-run), .life, figure { break-inside: avoid; }
 }
 
 /* High contrast settings remove background colours, so shapes that rely on them need an outline. */
