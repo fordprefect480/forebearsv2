@@ -134,20 +134,23 @@ public sealed class NextPersonTests
     }
 
     [Fact]
-    public void Sample_family_pages_have_no_photo_in_the_invitation_if_a_partner_is_living()
+    public void Sample_pages_show_a_photo_of_whoever_they_lead_to_even_if_the_page_is_of_someone_living()
     {
         var site = Samples.ReadWebsiteFamily().Site;
         var people = site.People.ToDictionary(person => person.Link.GrampsId);
 
+        Assert.Contains(site.People, person => person.IsTreatedAsLiving && person.Next is { } next && people[next.Person.GrampsId].Portrait is not null);
         Assert.Contains(site.Families, family => family.Next is not null);
-        Assert.All(site.Families, family =>
+        var pages = site.People.Select(person => (person.Next, Html: PersonPage.Render(person, site).ToString()))
+            .Concat(site.Families.Select(family => (family.Next, Html: FamilyPage.Render(family, site).ToString())));
+        Assert.All(pages, page =>
         {
-            var parts = FamilyPage.Render(family, site).ToString().Split("class=\"next-person ");
-            Assert.Equal(family.Next is null ? 1 : 2, parts.Length);
-            if (family.Next is { } next)
+            var parts = page.Html.Split("class=\"next-person ");
+            Assert.Equal(page.Next is null ? 1 : 2, parts.Length);
+            if (page.Next is { } next)
             {
                 Assert.False(people[next.Person.GrampsId].IsTreatedAsLiving);
-                Assert.Equal(!family.HasLivingPartner && people[next.Person.GrampsId].Portrait is not null, parts[1].Split("</a>")[0].Contains("<img"));
+                Assert.Equal(people[next.Person.GrampsId].Portrait is not null, parts[1].Split("</a>")[0].Contains("<img"));
             }
         });
     }

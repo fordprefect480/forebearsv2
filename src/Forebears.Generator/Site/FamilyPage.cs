@@ -24,7 +24,7 @@ public static class FamilyPage
         family.HasLivingPartner ? PersonPage.PrivacyStrip : null,
         startsWithTabs: true,
         abovePage: family.Line is null ? null : PageParts.RenderPageLine(family.Line),
-        ending: Html.IfAny(family.Next, next => PageParts.RenderNextPerson(next, site, showsPhoto: !family.HasLivingPartner)));
+        ending: Html.IfAny(family.Next, next => PageParts.RenderNextPerson(next, site)));
 
     /// <summary>
     /// The couple, with their marriage between them. The title is hidden because their names, set apart by the

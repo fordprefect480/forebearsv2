@@ -31,7 +31,7 @@ public static class PersonPage
         person.IsTreatedAsLiving ? PrivacyStrip : null,
         startsWithTabs: true,
         asksForPhoto: person is { IsTreatedAsLiving: false, Portrait: null },
-        ending: Html.IfAny(person.Next, next => PageParts.RenderNextPerson(next, site, showsPhoto: !person.IsTreatedAsLiving)));
+        ending: Html.IfAny(person.Next, next => PageParts.RenderNextPerson(next, site)));
 
     /// <summary>The person before anything else: their name, their life in a sentence or two, and their photo.</summary>
     private static Html RenderIntroduction(PublishedPerson person, PublishedSite site) => Html.Of($"""

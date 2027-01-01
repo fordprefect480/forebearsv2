@@ -86,7 +86,9 @@ public sealed class WebsiteTests : IDisposable
         {
             var page = ReadPage(person.Link.GrampsId);
             Assert.Null(person.Link.Dates);
-            Assert.DoesNotContain("<img", page);
+            // The only photo is of the relative that the page leads on to, who has died.
+            var invitation = page.Split("class=\"next-person ");
+            Assert.DoesNotContain("<img", invitation[0] + string.Concat(invitation.Skip(1).Select(rest => rest[rest.IndexOf("</a>", StringComparison.Ordinal)..])));
             Assert.DoesNotContain("life-dates", page);
             Assert.DoesNotContain("class=\"tabs\"", page);
             Assert.Equal(1, page.Split("<section").Length - 1);

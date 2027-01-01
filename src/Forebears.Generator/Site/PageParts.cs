@@ -51,12 +51,12 @@ public static class PageParts
     }
 
     /// <summary>
-    /// Leads on to a relative, in the colour of their own line. The page of a living person or
-    /// partner has no photo of them, so there it is in words only.
+    /// Leads on to a relative, in the colour of their own line. They have always died, so their photo may be shown even on
+    /// the page of someone living.
     /// </summary>
-    public static Html RenderNextPerson(NextPerson next, PublishedSite site, bool showsPhoto) => Html.Of($"""
+    public static Html RenderNextPerson(NextPerson next, PublishedSite site) => Html.Of($"""
         <a class="next-person {PageLayout.LineClass(next.Person.Line)}" href="{PathToRoot}{next.Person.Page.Path}">
-        {Html.IfAny(showsPhoto ? site.FindPortrait(next.Person) : null, portrait => Html.Of($"""<img src="{PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" loading="lazy" alt="">"""))}
+        {Html.IfAny(site.FindPortrait(next.Person), portrait => Html.Of($"""<img src="{PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" loading="lazy" alt="">"""))}
         <span><span class="next-label">Next, meet</span> <span class="next-name">{next.Person.Name}</span><span class="for-screen-readers">, </span> <span class="next-connection">{next.Connection}</span></span>
         </a>
 
