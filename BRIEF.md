@@ -104,6 +104,7 @@ Stop after each one so I can check it.
 1. **Parse and report.** No pages yet. Report the number of people in each branch, people in none, people treated as living and why, and likely tagging gaps, such as an untagged child of a tagged parent.
 2. **Pages.** Generate the person, family, place and source pages, with photos.
 3. **Login and publishing.** Deploy with one command. Access must be in force before any real data is uploaded, and must cover the custom domain, the `pages.dev` address and preview deployments. Confirm that a signed-out visitor cannot load a page, photo or data file. Check Cloudflare's current user, file-count and file-size limits.
+   - **Access requests.** Someone without access can ask for it from the login page or a public page linked to it, and I am notified with their name, email address and how they are related. Nobody gets in until I approve them. The public part shows no family details, never says whether an email address already has access, and is protected from spam. Before building it, compare a simple email link with a form, which would need a small server function, and stop for my decision.
 4. **Branch chooser and search.**
 5. **Interactive tree.** Run the library trial first and stop for my decision, then build it.
 
