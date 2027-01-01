@@ -628,7 +628,8 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .timeline .event-title:has(.person), .undated .event-title:has(.person) { line-height: 1.4; }
 .timeline .long-title, .undated .long-title { max-width: 60ch; font-size: 1.25rem; line-height: 1.35; }
 /*
- * An event's lines are one even step apart, whatever they hold. What happened comes first, then when in ink, then where
+ * An event's lines are one even step apart. Only its sources are smaller and further away, because they back up the story
+ * and are not part of it. What happened comes first, then when in ink, then where
  * and how it is known in grey.
  */
 .event-title ~ :is(.event-about, .event-when, .event-place, .shared-with) { margin-top: var(--line-gap, 0.3rem); line-height: 1.35; }
@@ -780,9 +781,9 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
  */
 /* As high as the date and place above it. The rest of the area to tap is in the space around the line. */
 /* The button reaches past its words, to be easier to tap, without moving the lines around it. */
-.event-sources { margin-block: -0.25rem -0.55rem; }
+.event-sources { margin-block: 0 -0.65rem; }
 .event-sources[open] { margin-bottom: 0; }
-.note + .event-sources { margin-top: 0.05rem; }
+.note + .event-sources { margin-top: 0.1rem; }
 
 .event-sources summary {
   position: relative;
@@ -790,8 +791,9 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   align-items: center;
   gap: 0.4rem;
   width: fit-content;
-  padding: 0.55rem 0.5rem 0.55rem 0;
+  padding: 0.65rem 0.5rem 0.65rem 0;
   color: #565e6c;
+  font-size: 1.125rem;
   cursor: pointer;
   line-height: 1.35;
   list-style: none;

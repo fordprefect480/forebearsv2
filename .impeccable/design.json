@@ -551,7 +551,7 @@
       },
       {
         "name": "The 20px Rule",
-        "body": "No text on screen is smaller than 1.25rem (20px at the browser's default size). The one exception, chosen by the owner, is an event's opened sources, at 1.125rem (18px), so that they do not compete with the event. Print sets body text at 12pt.",
+        "body": "No text on screen is smaller than 1.25rem (20px at the browser's default size). Three exceptions, chosen by the owner, are an event's sources, the captions below photos and scans, and the years in \"People to read about\". Print sets body text at 12pt.",
         "section": "typography"
       },
       {
