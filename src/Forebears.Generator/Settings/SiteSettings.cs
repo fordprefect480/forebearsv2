@@ -21,4 +21,7 @@ public sealed record BranchSettings
     public required IReadOnlyList<string> GrampsTags { get; init; }
 
     public required string StartingPersonGrampsId { get; init; }
+
+    /// <summary>Such as "purple". Null to use the next colour that no other branch asks for.</summary>
+    public string? Colour { get; init; }
 }

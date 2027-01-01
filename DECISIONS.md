@@ -78,6 +78,11 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 ### Name each side by surname
 **26 Dec 2026.** The owner asked for names such as "Ashford Line" in place of "Paternal grandfather's line". The wording comes from the settings file, so it can also be "Ashford family".
 
+### Let the settings choose each side's colour
+**1 Jan 2027.** The owner already uses a colour for each side in their own records, and asked for the site to match. The four colours themselves did not change.
+
+- **Turned down:** putting the branches in a different order, which would also change the order of every list and the side that readers' browsers have remembered.
+
 ## Privacy
 
 ### Leave out scans linked to someone living or private
@@ -136,6 +141,13 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 
 ### Never let the order of a list hint at a hidden date
 **26 Dec 2026.** The owner asked for children to be listed by birth year. Living people come last, in their Gramps order, because a place between two dated siblings would give away roughly when they were born.
+
+### Publish living people's gender
+**1 Jan 2027.** An exception to "only a name and family links". The owner asked why a relative was "your brother or sister" when Gramps knows which.
+
+- **Why:** the words are worked out in the reader's browser, so the gender has to be in the site's files. First names usually give it away already.
+- **Limits:** it is never shown by itself, and is left out if the person's name is private.
+- **Turned down:** "sibling", which publishes nothing new but has no everyday match for "aunt or uncle".
 
 ### Leave out links to OneDrive
 **30 Dec 2026.** The owner asked for this. The links are for the owner's own research, and could let any reader open those files.
@@ -281,6 +293,9 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **Why a link:** the owner preferred it to a "Show all" button.
 - **Why five:** "+ 1 more" would take as much room as the fifth name.
 
+### Always give a house number with its street
+**1 Jan 2027.** The timeline already did this, but the map, place pages and search showed only "8". The owner spotted it on the map. One rule now names places everywhere.
+
 ### Shorten place names on phones only
 **1 Jan 2027.** A full place name could fill four lines on a phone. Larger screens have room for it, so shortening it there would only lose detail.
 
@@ -314,6 +329,19 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 
 - **`startingPersonGrampsId` stays in the settings,** because the report uses it and the tree opens on that person.
 
+### Link each family's home page to its grandparent in the tree
+**1 Jan 2027.** The owner asked for a way to open the tree there. "Tree" in the header may open on the reader or on someone else.
+
+- **"Open tree", as strong as "Search".** It was first a quiet button that named the grandparent, and the owner wanted it to matter as much as the search. It is as wide as the search row, because a small button alone below it looked lost.
+- **It opens with the details closed and no descendants.** The owner asked for this. It lasts only until someone else is chosen, because hiding the children of everyone chosen later would hide the way back.
+
+### Put every family on the "Everyone" home page
+**1 Jan 2027.** The page that asks for a side never comes back once it is answered, and the owner expected "Home" to lead to all the families.
+
+- **Turned down:** "Home" always showing every family, which costs relatives who chose a side an extra click on each visit, and a separate link in the header menu.
+- **Someone to meet and the photos were then taken off this page,** at the owner's request. Each family's page still has them. Reason not recorded.
+- **The heading is "Explore the family".** It was "Everyone", which the owner said would confuse someone arriving for the first time. The menu and side tabs still say "Everyone", where it is one choice among the families.
+
 ### Introduce someone different each day
 **30 Dec 2026.** Anyone born or married on that date comes first. On other days people take turns.
 
@@ -329,10 +357,22 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 ### Choose a side from a list in the header
 **30 Dec 2026.** The owner disliked the "Change" link and asked for a dropdown.
 
+**1 Jan 2027.** The list became a menu that also says who the reader is. See [Choosing "me" also chooses the side](#choosing-me-also-chooses-the-side).
+
 ### Name the page's side before the reader's
 **30 Dec 2026.** Pages outside the reader's side say "This page is from the Birch Line. You're browsing as the Ashford Line."
 
 - **Why:** the version before it began with the reader's side, and the owner found that confusing while reading about someone from another side. Claude suggested dropping the note, and it was kept.
+
+**1 Jan 2027.** The second sentence became "The site is showing the Ashford Line", because the side is now a filter and not who the reader is.
+
+### Search everyone, in one list
+**1 Jan 2027.** Results used to be split, with people outside the chosen side further down under their own heading. The owner asked why they were not with the others. People who search for a name want that person, whichever side they are on, so the chosen side now only comes first.
+
+- **Turned down:** keeping two groups with clearer headings.
+
+### Leave family names out of search results
+**1 Jan 2027.** The owner found them unnecessary under each person. The colour behind the name still shows the line, and screen readers still hear it.
 
 ## Interactive tree
 
@@ -369,6 +409,11 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 ### Show a "Parents" box above each person, not one button
 **1 Jan 2027.** It replaces a button that added the whole older generation. The boxes show exactly whose line goes further back.
 
+### Show a "Children" box below each couple too
+**1 Jan 2027.** The owner asked for younger generations to work the same way as the "Parents" boxes. It replaces the "Younger generation" button below the tree, which added a whole row at once.
+
+- **Each couple has a box of its own,** so someone who married twice has two.
+
 ### Let relatives say "This is me"
 **Agreed 26 Dec 2026, built 1 Jan 2027.** The owner's idea. It waited for the tree, where people can find themselves.
 
@@ -376,6 +421,13 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **Only the closest relationship is given.** Cousins who married can make two people related twice, and the second link is not mentioned.
 - **No relationship is given through a private person,** and the site does not say why.
 - **A living person's adoption is never mentioned.**
+
+### Choosing "me" also chooses the side
+**1 Jan 2027.** The owner felt that "This is me" and "your side of the family" overlapped. Saying "This is me" now shows that person's own side, or everyone if they belong to several. The side is otherwise only a filter: changing it never changes who the reader is, and taking back "me" leaves it alone.
+
+- **One menu in the header holds both.** It replaces the reader's name below the tree, built earlier the same day, which would have shown the name twice.
+- **The side comes first in the button, with the reader's name below.** The name was above at first, and the owner did not like how it looked.
+- **Left out:** a "My family" filter for people who belong to exactly two sides.
 
 ## Editing the tree in Gramps
 

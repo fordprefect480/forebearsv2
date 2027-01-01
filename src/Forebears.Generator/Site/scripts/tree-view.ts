@@ -29,6 +29,8 @@ interface TreeCard {
   readonly opens?: string;
   /** Set for a stub that stands for someone's parents. */
   readonly child?: string;
+  /** Set for a stub that stands for someone's children. */
+  readonly parent?: string;
   readonly line?: number;
   readonly label?: string;
   readonly relationship?: string;
@@ -47,7 +49,6 @@ interface TreeNode {
 interface TreeView {
   /** The person at the centre comes first. */
   readonly nodes: readonly TreeNode[];
-  readonly hasYounger: boolean;
   /** How often each person is in the view. */
   readonly counts: ReadonlyMap<string, number>;
 }
@@ -89,7 +90,6 @@ function createTreeView(index: TreeIndex, lineNames: readonly string[], options:
   const nodes: TreeNode[] = [];
   const usedIds = new Map<string, number>();
   const counts = new Map<string, number>();
-  let hasYounger = false;
 
   // Each appearance has an ID of its own. The first keeps the person's, so that their card moves from view to view.
   function addNode(wantedId: string, card: Omit<TreeCard, "gender">): TreeNode {
@@ -159,8 +159,10 @@ function createTreeView(index: TreeIndex, lineNames: readonly string[], options:
         continue;
       }
 
-      if (depth === options.down) {
-        hasYounger = true;
+      if (depth >= options.down && !options.open.has(family.id)) {
+        const line = children.map(child => index.people.get(child.id)!.line).find(number => number !== undefined);
+        const label = children.length === 1 ? "Child" : "Children";
+        joinToBoth(addNode(`children-${family.id}`, { kind: "stub", family: family.id, opens: family.id, parent: id, line, label }));
         continue;
       }
 
@@ -199,5 +201,5 @@ function createTreeView(index: TreeIndex, lineNames: readonly string[], options:
   const centre = addPerson(options.person);
   addParents(centre, options.person, 0);
   addFamilies(centre, options.person, 0);
-  return { nodes, hasYounger, counts };
+  return { nodes, counts };
 }

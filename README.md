@@ -9,7 +9,7 @@ So far it writes a report, and a website with a home page, a choice of family si
 You need the .NET 10 SDK.
 
 1. In Gramps, export your tree as **Gramps XML**, without media. Save it in the `private` folder.
-2. Copy `settings.sample.json` to `private/settings.json`, then change the tags, Gramps IDs, names and email address. `displayName` is what relatives see for each side of the family, such as "Ashford Line".
+2. Copy `settings.sample.json` to `private/settings.json`, then change the tags, Gramps IDs, names and email address. `displayName` is what relatives see for each side of the family, such as "Ashford Line". To choose a side's colour, give it a `"colour"` of `"red"`, `"blue"`, `"green"` or `"purple"`. Sides without one share out the rest in that order.
 3. Run this from the top of the repository:
 
 ```bash
@@ -28,6 +28,7 @@ dotnet run --project src/Forebears.Generator -- build --input private/family.gra
 - The website is saved in the `site` folder, which is cleared on each build. Use `--site` to choose another folder.
 - Check "Left out of the website" in the report. It lists the photos, notes and shared events that were held back, and why. It also lists events shown without someone living or private, and quotes their text so that you can check it does not hint at them.
 - Family pages show living people's births, adoptions and marriages with only the year. If someone objects, mark the event as private in Gramps.
+- A living person's gender in Gramps is used in words such as "your aunt" for relatives who have said who they are, so anyone with the site can find it. Set it to unknown in Gramps to leave it out.
 - Every source is listed, even if its title names someone living or private, with a short warning on its own page and without its scans. The report lists these. Citation titles, such as "Interview with …", work the same way. To leave one out, mark the source or citation as private in Gramps.
 - Notes are held back if they contain a living person's full name, unless it is only part of the longer name of someone who has died, such as "Owen Moss" in "Owen James Moss". The program cannot spot a first name on its own, or names inside a scan, so mark those as private in Gramps.
 - Give a place a latitude and longitude in Gramps, and it can appear on the maps on people's pages and its own page. A town's coordinates are also used for houses and streets inside it that have none.

@@ -12,7 +12,8 @@ public class PlaceNameTests
         <placeobj handle="_city" id="P4" type="City"><pname value="Manchester"/><placeref hlink="_county"/></placeobj>
         <placeobj handle="_suburb" id="P5" type="Neighborhood"><pname value="Gorton"/><placeref hlink="_city"/></placeobj>
         <placeobj handle="_street" id="P6" type="Street"><pname value="Nut Street"/><placeref hlink="_suburb"/></placeobj>
-        <placeobj handle="_house" id="P7" type="Number"><pname value="8"/><placeref hlink="_street"/></placeobj>
+        <placeobj handle="_house" id="P7" type="Number"><pname value="8"/><coord long="-2.17" lat="53.46"/><placeref hlink="_street"/></placeobj>
+        <placeobj handle="_house_without_type" id="P12" type="Unknown"><pname value="10"/><placeref hlink="_street"/></placeobj>
         <placeobj handle="_country" id="P8" type="Country"><pname value="New Zealand"/></placeobj>
         <placeobj handle="_town" id="P9" type="Town"><pname value="Ashburton"/><placeref hlink="_country"/></placeobj>
         <placeobj handle="_secret" id="P10" type="Town" priv="1"><pname value="Secret"/><placeref hlink="_country"/></placeobj>
@@ -41,7 +42,7 @@ public class PlaceNameTests
 
         var names = html.Split("<span class=\"on-phones\">").Skip(1).Select(part => part.Split("</span>")[0]);
         Assert.Equal(["8 Nut Street, Manchester, England", "Gorton, Manchester", "Nut Street, Manchester, England"], names);
-        Assert.Contains("<span class=\"on-larger-screens\">8, Nut Street, Gorton, Manchester, Lancashire, England, United Kingdom</span>", html);
+        Assert.Contains("<span class=\"on-larger-screens\">8 Nut Street, Gorton, Manchester, Lancashire, England, United Kingdom</span>", html);
         // The short name is the same as the full one.
         Assert.Contains("<a href=\"../places/P9.html\">Ashburton, New Zealand</a>", html);
     }
@@ -59,7 +60,20 @@ public class PlaceNameTests
         Assert.Single(html.Split("class=\"event-place\"").Skip(1));
     }
 
-    private static IReadOnlyList<PublishedEvent> FindEvents(params string[] places) => Samples.BuildSite($"""
+    [Fact]
+    public void A_house_number_keeps_its_street_on_its_own_page_its_street_s_page_and_the_map()
+    {
+        var site = BuildSite("_house", "_house_without_type");
+
+        Assert.Equal("8 Nut Street", site.Places.Single(place => place.GrampsId == "P7").Name);
+        Assert.Equal(["10 Nut Street", "8 Nut Street"], site.Places.Single(place => place.GrampsId == "P6").PlacesWithin.Select(place => place.Title));
+        Assert.Equal("8 Nut Street, Gorton, Manchester, Lancashire, England, United Kingdom", site.Places.Single(place => place.GrampsId == "P7").Pin!.Place.Title);
+    }
+
+    private static IReadOnlyList<PublishedEvent> FindEvents(params string[] places) =>
+        BuildSite(places).FindPerson("I1").Events.Where(lifeEvent => lifeEvent.Title == "Residence").ToList();
+
+    private static PublishedSite BuildSite(params string[] places) => Samples.BuildSite($"""
         <events>
         <event handle="_death" id="E0"><type>Death</type><dateval val="1950"/></event>
         {string.Concat(places.Select((place, index) => $"""<event handle="_e{index}" id="E{index + 1}"><type>Residence</type><dateval val="{1901 + index}"/><place hlink="{place}"/></event>"""))}
@@ -69,5 +83,5 @@ public class PlaceNameTests
         {string.Concat(places.Select((_, index) => $"""<eventref hlink="_e{index}" role="Primary"/>"""))}
         </person></people>
         <places>{Places}</places>
-        """).FindPerson("I1").Events.Where(lifeEvent => lifeEvent.Title == "Residence").ToList();
+        """);
 }

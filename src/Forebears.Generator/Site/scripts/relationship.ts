@@ -15,7 +15,7 @@ interface TreePerson {
   readonly line?: number;
   readonly branches: readonly number[];
   readonly page: string;
-  /** Never given for a living person. */
+  /** Left out if it is not recorded, or for a living person whose name is private. */
   readonly sex?: "female" | "male";
   readonly portrait?: string;
   /** A few words about their life. Never given for a living person. */
@@ -51,32 +51,6 @@ interface Ancestor {
   readonly through: string | null;
   /** The unusual links on the way, such as "stepparent". */
   readonly links: readonly string[];
-}
-
-const meStorageName = "this-is-me";
-
-/** The reader, if they have said who they are. It is kept only in this browser. */
-function readMe(): string | null {
-  try {
-    return localStorage.getItem(meStorageName);
-  } catch {
-    return null;
-  }
-}
-
-/** Returns false if the browser refuses to store anything. */
-function storeMe(id: string | null): boolean {
-  try {
-    if (id === null) {
-      localStorage.removeItem(meStorageName);
-    } else {
-      localStorage.setItem(meStorageName, id);
-    }
-
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 function isStepOrFoster(relative: TreeRelative): boolean {

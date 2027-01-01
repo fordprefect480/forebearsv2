@@ -95,7 +95,7 @@ public sealed class FindingPeopleTests
         Assert.Equal(5, sides.Count);
         Assert.Matches("<h1>Ashford Family</h1>\\s*<section class=\"find-someone", sides[0]);
         Assert.Matches("<h1>Dunmore Family</h1>\\s*<section class=\"find-someone", sides[3]);
-        Assert.Matches("<h1>Everyone</h1>\\s*<section class=\"find-someone", sides[4]);
+        Assert.Matches("(?s)<h1>Explore the family</h1>\\s*<nav class=\"families.*?</nav>\\s*<section class=\"find-someone", sides[4]);
     }
 
     [Theory]
@@ -161,8 +161,52 @@ public sealed class FindingPeopleTests
         var birch = Site.People.First(person => person.Link.Line?.Number == 2 && !person.Link.Branches.Contains(1));
         var noLine = Site.People.First(person => person.Link.Line is null && !person.Link.Branches.Contains(1));
 
-        Assert.Contains("This page is from the Birch Line. You’re browsing as the Ashford Line.", PersonPage.Render(birch, Site).ToString());
-        Assert.Contains("This page is from another part of the family. You’re browsing as the Ashford Line.", PersonPage.Render(noLine, Site).ToString());
+        Assert.Contains("This page is from the Birch Line. The site is showing the Ashford Line.", PersonPage.Render(birch, Site).ToString());
+        Assert.Contains("This page is from another part of the family. The site is showing the Ashford Line.", PersonPage.Render(noLine, Site).ToString());
+    }
+
+    [Fact]
+    public void The_home_page_for_everyone_leads_to_every_family_and_the_others_do_not()
+    {
+        var families = Regex.Matches(HomePage.Render(Site).ToString(), "<nav class=\"families.*?</nav>", RegexOptions.Singleline);
+
+        var links = Regex.Matches(Assert.Single(families).Value, "href=\"(.*?)\"").Select(link => link.Groups[1].Value);
+        Assert.Equal(Site.Lines.Select(line => $"index.html?side={line.Number}"), links);
+    }
+
+    [Fact]
+    public void Only_the_home_pages_of_families_have_someone_to_meet_and_photos()
+    {
+        var sides = HomePage.Render(Site).ToString().Split("<div class=\"book home for-side").Skip(1).ToList();
+
+        Assert.Contains("class=\"meet\"", sides[0]);
+        Assert.Contains("<h2>Photos</h2>", sides[0]);
+        Assert.DoesNotContain("class=\"meet\"", sides[4]);
+        Assert.DoesNotContain("<h2>Photos</h2>", sides[4]);
+    }
+
+    [Fact]
+    public void Each_family_s_home_page_opens_the_tree_on_its_starting_person()
+    {
+        var sides = HomePage.Render(Site).ToString().Split("<div class=\"book home for-side").Skip(1).ToList();
+
+        var starts = sides.Select(side => Regex.Match(side, "class=\"open-tree\"><a class=\"button\" href=\"tree/index.html#person=(\\w+)&amp;down=0&amp;details=closed\"").Groups[1].Value);
+        Assert.Equal(["I0001", "I0002", "I0003", "I0004", ""], starts);
+    }
+
+    [Fact]
+    public void Only_living_people_can_say_this_is_me_and_their_sides_come_with_it()
+    {
+        Assert.All(Site.People, person =>
+        {
+            var page = PersonPage.Render(person, Site).ToString();
+            Assert.Equal(person is { IsTreatedAsLiving: true, HasPublicName: true }, page.Contains("id=\"this-is-me\""));
+            if (page.Contains("id=\"this-is-me\""))
+            {
+                Assert.Contains($"data-sides=\"{string.Join(" ", person.Link.Branches.ToList())}\" hidden", page);
+            }
+        });
+        Assert.Contains(Site.People, person => person.IsTreatedAsLiving);
     }
 
     [Fact]

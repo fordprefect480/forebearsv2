@@ -18,7 +18,7 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
     private readonly Dictionary<string, Place> publishedPlaces = [];
     private readonly Dictionary<string, List<(LifeEvent Event, PublishedEvent Published, List<PersonLink> People)>> eventsByPlace = [];
 
-    /// <summary>Returns a link titled with the full place name, such as "Wattle Creek, New South Wales".</summary>
+    /// <summary>Returns a link titled with the full place name, such as "8 Nut Street, Manchester, England".</summary>
     public PageLink? Publish(Place? place)
     {
         var path = FindVisiblePath(place);
@@ -28,7 +28,7 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
         }
 
         path.ForEach(visiblePlace => publishedPlaces.TryAdd(visiblePlace.GrampsId, visiblePlace));
-        return new PageLink(PageName.ForPlace(path[0].GrampsId), string.Join(", ", path.Select(visiblePlace => visiblePlace.Name)));
+        return new PageLink(PageName.ForPlace(path[0].GrampsId), string.Join(", ", NameParts(path)));
     }
 
     /// <summary>
@@ -64,7 +64,7 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
             : new MapPin(Publish(path[index])!, path[index].Coordinates!);
     }
 
-    /// <summary>The name in parts. A house number always keeps its street, because it means nothing without it.</summary>
+    /// <summary>The name in parts.</summary>
     public PlaceName? DescribeName(Place? place)
     {
         var path = FindVisiblePath(place);
@@ -73,9 +73,8 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
             return null;
         }
 
-        var isHouseNumber = path[0].Type == "Number" && path.Count > 1;
-        var own = isHouseNumber ? $"{path[0].Name} {path[1].Name}" : path[0].Name;
-        var around = path.Skip(isHouseNumber ? 2 : 1).ToList();
+        var own = NameParts(path)[0];
+        var around = path.Skip(IsHouseNumber(path) ? 2 : 1).ToList();
         var larger = around.Where(candidate => candidate.Name != own).ToList();
         var town = TownTypes.Contains(path[0].Type) ? null : larger.FirstOrDefault(candidate => TownTypes.Contains(candidate.Type));
         return new PlaceName(
@@ -86,6 +85,16 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
     }
 
     public string? FindCountry(Place? place) => FindVisiblePath(place).FirstOrDefault(IsCountry)?.Name;
+
+    /// <summary>The names from the place outwards. A house number always keeps its street, because it means nothing without it.</summary>
+    private static List<string> NameParts(List<Place> path)
+    {
+        var names = path.Select(place => place.Name).ToList();
+        return IsHouseNumber(path) ? [$"{names[0]} {names[1]}", .. names.Skip(2)] : names;
+    }
+
+    private static bool IsHouseNumber(List<Place> path) =>
+        path.Count > 1 && (path[0].Type == "Number" || (path[1].Type == "Street" && path[0].Name.All(char.IsAsciiDigit)));
 
     private static bool IsCountry(Place place) => place.Type == "Country";
 
@@ -144,7 +153,7 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
         return new PublishedPlace(
             place.GrampsId,
             page,
-            place.Name,
+            page.Title,
             FindVisiblePath(place).Skip(1).Select(LinkByShortName).ToList(),
             placesWithin.OrderBy(inner => inner.Name, StringComparer.OrdinalIgnoreCase).Select(LinkByShortName).ToList(),
             events
@@ -159,7 +168,7 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
         };
     }
 
-    private static PageLink LinkByShortName(Place place) => new(PageName.ForPlace(place.GrampsId), place.Name);
+    private PageLink LinkByShortName(Place place) => new(PageName.ForPlace(place.GrampsId), NameParts(FindVisiblePath(place))[0]);
 
     /// <summary>The place and the larger places around it, stopping at the first that is private or names someone hidden.</summary>
     private List<Place> FindVisiblePath(Place? place)

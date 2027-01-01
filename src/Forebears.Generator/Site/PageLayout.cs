@@ -11,6 +11,9 @@ public static class PageLayout
     public const string SearchPath = "search/index.html";
     public const string TreePath = "tree/index.html";
 
+    /// <summary>Search, with help to find the reader's own page.</summary>
+    public const string FindMePath = $"{SearchPath}?me";
+
     /// <summary>
     /// Goes in "data-for" on parts of a page that are shown only to some readers. These are for "Everyone",
     /// for readers who have not chosen a side yet, and for browsers without JavaScript.
@@ -30,8 +33,10 @@ public static class PageLayout
         <meta name="robots" content="noindex, nofollow">
         <meta name="referrer" content="no-referrer">
         <title>{(title is null ? site.SiteName : $"{title} – {site.SiteName}")}</title>
+        <script src="{pathToRoot}assets/scripts/me.js"></script>
         <script src="{pathToRoot}assets/scripts/side.js" data-side-count="{site.Lines.Count}"{(title is null ? Html.Of($" data-asks-for-side") : Html.Empty)}></script>
         <script src="{pathToRoot}assets/scripts/portrait.js"></script>
+        <link rel="stylesheet" href="{pathToRoot}{LineStyles.Path}">
         <link rel="stylesheet" href="{pathToRoot}assets/site.css">
         </head>
         <body class="{LineClass(line)}">
@@ -41,6 +46,7 @@ public static class PageLayout
         <nav class="site-links" aria-label="Site">{RenderSiteLink("Home", HomePath)} {RenderSiteLink("Tree", TreePath)} {RenderSiteLink("Surnames", SurnameListPath)} {RenderSiteLink("Search", SearchPath)}</nav>
         {RenderChosenSide(site, pathToRoot)}
         </header>
+        <script src="{pathToRoot}assets/scripts/me-menu.js"></script>
         {content}
         </body>
         </html>
@@ -52,18 +58,24 @@ public static class PageLayout
     }
 
     /// <summary>
-    /// The reader's side, which opens a list of all of them. It has a name for every possible choice, and the styles
-    /// show only the reader's own. The list holds links, so that moving through it with a keyboard changes nothing.
+    /// Who the reader is, if they have said so, and the side that the site shows, which opens a list of all of them. It has
+    /// a name for every possible side, and the styles show only the chosen one. The list holds links, so that moving through it
+    /// with a keyboard changes nothing.
     /// </summary>
     private static Html RenderChosenSide(PublishedSite site, string pathToRoot)
     {
         return Html.Of($"""
             <details class="chosen-side">
-            <summary><span class="for-side for-screen-readers" data-for="1 2 3 4 everyone">Your side of the family: </span>{Html.Each(site.Lines, line => RenderName(line.Name, line, line.Number.ToString(CultureInfo.InvariantCulture)))}{RenderName("Everyone", null, "everyone")}<span class="for-side" data-for="none">Choose your side of the family</span></summary>
-            <ul>
+            <summary><span class="chosen-names"><span><span class="for-side for-screen-readers" data-for="1 2 3 4 everyone">Showing: </span>{Html.Each(site.Lines, line => RenderName(line.Name, line, line.Number.ToString(CultureInfo.InvariantCulture)))}{RenderName("Everyone", null, "everyone")}<span class="for-side" data-for="none">Choose your side of the family</span></span><span class="for-me"><span class="for-screen-readers">. You are </span><span class="me-name"></span></span></span></summary>
+            <div class="side-menu">
+            <p class="for-me">You are <span class="me-tab"><b class="me-name"></b><button type="button" aria-label="This is not me" title="This is not me"></button></span></p>
+            <p class="for-no-me"><a href="{pathToRoot}{FindMePath}">Who are you?</a></p>
+            <p class="side-menu-heading" id="side-menu-heading">Show</p>
+            <ul aria-labelledby="side-menu-heading">
             {Html.Each(site.Lines, line => RenderChoice(line.Name, line, line.Number.ToString(CultureInfo.InvariantCulture)))}
             {RenderChoice("Everyone", null, "everyone")}
             </ul>
+            </div>
             </details>
             """);
 
@@ -71,7 +83,7 @@ public static class PageLayout
             Html.Of($"""<span class="line-label for-side {LineClass(line)}" data-for="{side}">{name}</span>""");
 
         Html RenderChoice(string name, FamilyLine? line, string side) => Html.Of($"""
-            <li><a class="{LineClass(line)}" href="{pathToRoot}{HomePath}?side={side}"><span class="line-label">{name}</span> <span class="current-choice for-side" data-for="{side}">Your side</span></a></li>
+            <li><a class="{LineClass(line)}" href="{pathToRoot}{HomePath}?side={side}"><span class="line-label">{name}</span> <span class="current-choice for-side" data-for="{side}">Showing</span></a></li>
 
             """);
     }

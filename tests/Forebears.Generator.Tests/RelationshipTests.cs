@@ -56,14 +56,15 @@ public sealed class RelationshipTests
     public void The_browser_remembers_and_forgets_the_reader() =>
         Assert.Equal("null true I5 true null", Run("", $$"""
             {{Storage}}
-            [readMe(), storeMe("I5"), readMe(), storeMe(null), readMe()].map(String).join(" ")
+            globalThis.dispatchEvent = () => {};
+            [readMe(), chooseMe({ id: "I5", name: "Me", branches: [] }), readMe(), chooseMe(null), readMe()].map(String).join(" ")
             """));
 
     [Fact]
     public void A_browser_that_refuses_to_store_anything_causes_no_error() =>
         Assert.Equal("null false false", Run("", """
             Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("Refused"); } });
-            [readMe(), storeMe("I5"), storeMe(null)].map(String).join(" ")
+            [readMe(), chooseMe({ id: "I5", name: "Sue", branches: [1] }), chooseMe(null)].map(String).join(" ")
             """));
 
     [Theory]
@@ -77,12 +78,13 @@ public sealed class RelationshipTests
 
         Assert.Equal(expected, Run("xMe: mDad, fMum; fSue: mDad, fMum; fEve: fAnn", $$"""
             {{Storage}}
-            storeMe({{(me is null ? "null" : $"'{me}'")}});
+            globalThis.dispatchEvent = globalThis.addEventListener = () => {};
+            chooseMe({{(me is null ? "null" : $"{{ id: '{me}', name: 'Me', branches: [] }}")}});
             const place = { dataset: { person: "{{person}}" }, hidden: true, textContent: null };
             let downloads = 0;
             globalThis.document = {
               currentScript: { dataset: { tree: "tree-data.js" } },
-              getElementById: () => place,
+              getElementById: id => id === "relationship" ? place : null,
               createElement: () => ({ addEventListener(_, loaded) { this.loaded = loaded; } }),
               head: { append(script) { downloads++; script.loaded(); } },
             };
@@ -91,6 +93,35 @@ public sealed class RelationshipTests
             """));
     }
 
+    [Theory]
+    [InlineData("2", "2 Sue")]
+    [InlineData("3 4", "everyone Sue")]
+    [InlineData("1 2 3 4", "everyone Sue")]
+    [InlineData("", "everyone Sue")]
+    public void Saying_who_you_are_shows_your_side_or_everyone_if_you_have_several(string sides, string expected) =>
+        Assert.Equal($"{expected}, then null {expected.Split(' ')[0]} null", Run("", $$"""
+            {{Storage}}
+            globalThis.dispatchEvent = () => {};
+            stored.set(sideStorageName, "1");
+            chooseMe({ id: "I5", name: "Sue", line: 2, branches: "{{sides}}".split(" ").filter(Boolean).map(Number) });
+            const first = `${stored.get(sideStorageName)} ${readMeCard().name}`;
+            chooseMe(null);
+            `${first}, then ${readMe()} ${stored.get(sideStorageName)} ${readMeCard()}`
+            """));
+
+    [Theory]
+    [InlineData("I5", "I5 New name, side 3")]
+    [InlineData("I9", "null undefined, side 3")]
+    public void A_rebuilt_site_updates_the_reader_s_name_or_forgets_them_and_keeps_their_side(string me, string expected) =>
+        Assert.Equal(expected, Run("", $$"""
+            {{Storage}}
+            globalThis.dispatchEvent = () => {};
+            stored.set(meStorageName, "{{me}}");
+            stored.set(sideStorageName, "3");
+            refreshMe([{ id: "I5", name: "New name", branches: [1] }]);
+            `${readMe()} ${readMeCard()?.name}, side ${stored.get(sideStorageName)}`
+            """));
+
     private const string Storage = """
         const stored = new Map();
         Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
@@ -98,7 +129,7 @@ public sealed class RelationshipTests
         } });
         """;
 
-    private static string Run(string family, string code) => BrowserScript.Run(["relationship.js"], $$"""
+    private static string Run(string family, string code) => BrowserScript.Run(["me.js", "relationship.js"], $$"""
         const parentsById = new Map();
         for (const entry of "{{family}}".split("; ").filter(text => text !== "")) {
           const [id, parents] = entry.split(": ");
@@ -109,7 +140,7 @@ public sealed class RelationshipTests
         }
         const ids = new Set([...parentsById].flatMap(([id, parents]) => [id, ...parents.map(parent => parent.id)]));
         const treeData = { families: [], people: [...ids].map(id => ({
-          id, name: id.slice(1), sex: { f: "female", m: "male" }[id[0]], parents: parentsById.get(id),
+          id, name: id.slice(1), branches: [], sex: { f: "female", m: "male" }[id[0]], parents: parentsById.get(id),
         })) };
         {{code}}
         """);

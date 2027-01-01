@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Forebears.Generator.Model;
+using Forebears.Generator.Settings;
 
 namespace Forebears.Generator.Publishing;
 
@@ -41,7 +42,7 @@ public sealed record PublishedSite(
 /// <param name="Path">The page's path from the top of the site, such as "places/P0001.html".</param>
 public sealed record PageLink(string Path, string Title);
 
-/// <summary>Someone's own page. For a living person, everything after the family links is empty.</summary>
+/// <summary>Someone's own page. For a living person, everything after the gender and family links is empty.</summary>
 public sealed record PublishedPerson
 {
     public required PersonLink Link { get; init; }
@@ -58,7 +59,7 @@ public sealed record PublishedPerson
     /// <summary>Nicknames and married names, for search. Empty for a living person.</summary>
     public IReadOnlyList<string> OtherNames { get; init; } = [];
 
-    /// <summary>For words such as "grandmother". Always unknown for a living person.</summary>
+    /// <summary>For words such as "grandmother". Unknown for a living person whose name is private.</summary>
     public Gender Gender { get; init; }
 
     public required IReadOnlyList<PersonLink> Parents { get; init; }
@@ -113,9 +114,11 @@ public sealed record PersonLink(string GrampsId, string Name, string? Dates, Fam
 }
 
 /// <summary>One side of the family.</summary>
-/// <param name="Number">The line's position in the settings, from 1. It chooses the line's colour.</param>
+/// <param name="Number">The line's position in the settings, from 1.</param>
 public sealed record FamilyLine(int Number, string Name)
 {
+    public LineColour Colour { get; init; }
+
     /// <summary>The heading of the line's home page: "Ashford Family" for "Ashford Line" or "Ashford family". Other names stay as they are.</summary>
     public string FamilyName { get; } = Regex.Replace(Name.Trim(), @"(\s+(family|line))+$", " Family", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 }

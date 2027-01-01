@@ -11,6 +11,7 @@ public static class SearchPage
         <main class="plain-page" id="content">
         <h1>Search</h1>
         <noscript><p class="notice">Search needs JavaScript, which is turned off in this browser. You can still find people from the list of <a href="{PageParts.PathToRoot}{PageLayout.SurnameListPath}">surnames</a>.</p></noscript>
+        <p class="notice" id="find-yourself" hidden>To find yourself, type your name and open your page. Then choose “This is me”. Only this browser will know.</p>
         <form class="search-form needs-script" role="search" id="search-form">
         <label for="search-box">Type a name or a place</label>
         <input id="search-box" name="q" type="search" autocomplete="off">

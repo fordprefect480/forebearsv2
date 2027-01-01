@@ -1,31 +1,13 @@
-// Marks the page with the reader's side of the family. The styles then show only what belongs to that side.
+// Marks the page with the side of the family that the reader has chosen to see. The styles then show only what belongs to that side.
 // This runs before the page is drawn, so that nothing appears and then vanishes.
 
 (() => {
-  const storageName = "side-of-the-family";
   const script = document.currentScript as HTMLScriptElement;
   const sideCount = Number(script.dataset.sideCount);
   const pageAsksForSide = script.dataset.asksForSide !== undefined;
 
   function isSide(value: string | null): value is string {
     return value === "everyone" || (/^[1-9]$/.test(value ?? "") && Number(value) <= sideCount);
-  }
-
-  // Some browsers refuse to store anything. The site still works then, but forgets the answer.
-  function readStoredSide(): string | null {
-    try {
-      return localStorage.getItem(storageName);
-    } catch {
-      return null;
-    }
-  }
-
-  function storeSide(side: string): void {
-    try {
-      localStorage.setItem(storageName, side);
-    } catch {
-      // Nothing to do.
-    }
   }
 
   /** Otherwise going back to this address, or sharing it, would change the side again. */
@@ -42,10 +24,10 @@
     const address = new URLSearchParams(location.search);
     const requestedSide = address.get("side");
     if (isSide(requestedSide)) {
-      storeSide(requestedSide);
+      store(sideStorageName, requestedSide);
     }
 
-    const storedSide = readStoredSide();
+    const storedSide = readStored(sideStorageName);
     const side = isSide(requestedSide) ? requestedSide : isSide(storedSide) ? storedSide : "none";
     document.documentElement.dataset.side = side;
     document.documentElement.toggleAttribute("data-shows-others", address.has("others"));
@@ -78,6 +60,7 @@
     }
   });
 
+  addEventListener(meChangeEvent, markPage);
   addEventListener("click", closeSideListIfOutside);
   addEventListener("focusin", closeSideListIfOutside);
   addEventListener("keydown", event => {

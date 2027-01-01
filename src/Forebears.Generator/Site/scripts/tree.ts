@@ -14,10 +14,9 @@
   const announcement = document.getElementById("tree-announcement")!;
   const repeatsNote = document.getElementById("tree-repeats")!;
   const startButton = document.getElementById("tree-start") as HTMLButtonElement;
-  const meNote = document.getElementById("tree-me")!;
   const unknownNotice = document.getElementById("tree-unknown")!;
-  const youngerButton = document.getElementById("tree-younger") as HTMLButtonElement;
 
+  refreshMe(treeData.people);
   const index = createTreeIndex(treeData);
   const movesLess = matchMedia("(prefers-reduced-motion: reduce)");
   const isSmallScreen = matchMedia("(max-width: 47.99rem)");
@@ -130,9 +129,11 @@
     card.tabIndex = -1;
     card.setAttribute("role", "button");
     if (data.kind !== "person") {
-      card.className = `card tree-card ${data.kind === "stub" ? "tree-stub" : "tree-more"} ${line}`;
+      card.className = `card tree-card ${data.kind === "stub" ? "tree-stub" : "tree-more"}${data.parent === undefined ? "" : " tree-stub-down"} ${line}`;
       card.append(createElement("span", "tree-stub-label", data.label!));
-      card.setAttribute("aria-label", data.child !== undefined ? `Show the ${data.label!.toLowerCase()} of ${index.people.get(data.child)!.name}` : data.kind === "stub" ? `${data.label}: show these relatives` : `Show ${data.label}`);
+      // Someone may have children with several partners, so both are named.
+      const relatives = data.child !== undefined ? [data.child] : data.parent !== undefined ? index.families.get(data.family!)!.partners : null;
+      card.setAttribute("aria-label", relatives !== null ? `Show the ${data.label!.toLowerCase()} of ${relatives.map(id => index.people.get(id)!.name).join(" and ")}` : data.kind === "stub" ? `${data.label}: show these relatives` : `Show ${data.label}`);
       return;
     }
 
@@ -210,7 +211,8 @@
       goTo({ unfolded: new Set([...view.unfolded, data.family!]) });
     } else if (data.person !== view.person) {
       focusNext = hasFocus ? data.person! : null;
-      goTo({ person: data.person! });
+      // Only a link can hide everyone younger, and it means the person it opens on.
+      goTo({ person: data.person!, down: view.down === 0 ? countUsualGenerations() : view.down });
     } else if (personPanel.hidden) {
       openPanel();
     }
@@ -221,10 +223,14 @@
     container.classList.remove("panel-closed");
   }
 
-  /** Gives the whole tree to the reader, until they choose someone. */
-  function closePanel(): void {
+  function hidePanel(): void {
     personPanel.hidden = true;
     container.classList.add("panel-closed");
+  }
+
+  /** Gives the whole tree to the reader, until they choose someone. */
+  function closePanel(): void {
+    hidePanel();
     findCard(chart.store.getTree().data[0].data.id)?.focus({ preventScroll: true });
   }
 
@@ -372,7 +378,7 @@
     if (me === null || !index.people.has(me)) {
       // Only people who have died have dates, even if it is only to say that they are not known.
       if (person.dates === undefined) {
-        buttons.append(createButton("quiet-button", "This is me", () => changeMe(person.id)));
+        buttons.append(createButton("quiet-button", "This is me", () => changeMe(person)));
       }
     } else if (me === person.id) {
       buttons.append(createButton("quiet-button", "This is not me", () => changeMe(null)));
@@ -402,30 +408,15 @@
     personPanel.append(buttons, closeButton);
   }
 
-  function changeMe(id: string | null): void {
-    if (!storeMe(id)) {
+  function changeMe(me: TreePerson | null): void {
+    if (!chooseMe(me)) {
       announcement.textContent = "This browser would not remember that.";
       return;
     }
 
-    showPerson(index.people.get(shownPerson)!);
-    showMe();
-    updateStartButton();
-    announcement.textContent = id === null ? "Forgotten." : "Each person’s page will now say how they are related to you.";
+    announcement.textContent = me === null ? "Forgotten." : "Each person’s page will now say how they are related to you.";
     // The button that was used has gone.
-    (personPanel.hidden ? findCard(chart.store.getTree().data[0].data.id) : personPanel.querySelector<HTMLElement>("a.button"))?.focus({ preventScroll: true });
-  }
-
-  /** Says who the reader has chosen as themselves, whoever is at the centre. */
-  function showMe(): void {
-    const me = readMe();
-    const person = me === null ? undefined : index.people.get(me);
-    meNote.hidden = person === undefined;
-    meNote.className = `tree-me line-${person?.line ?? "none"}`;
-    const name = document.getElementById("tree-me-name")!;
-    name.textContent = person?.name ?? "";
-    // A long name may be cut off.
-    name.title = name.textContent;
+    personPanel.querySelector<HTMLElement>("a.button")?.focus({ preventScroll: true });
   }
 
   function updateStartButton(): void {
@@ -445,11 +436,14 @@
     if (view.person !== shownPerson) {
       previousPerson = shownPerson === "" ? null : shownPerson;
       shownPerson = view.person;
-      openPanel();
+      // A link can open the tree without the panel.
+      if (new URLSearchParams(location.hash.slice(1)).get("details") === "closed") {
+        hidePanel();
+      } else {
+        openPanel();
+      }
     }
 
-    // It can change the height of the tree, which has to be known before anyone is centred.
-    showMe();
     const chosen = chooseNodes();
     counts = chosen.counts;
     // Each marriage has a line of its own between the rows, so someone with many needs more room.
@@ -457,7 +451,6 @@
     chart.setCardYSpacing(cardHeight + rowGap + Math.max(0, mostMarriages - 2) * 16 * scale);
     chart.updateData(chosen.nodes).updateMainId(chosen.nodes[0].id)
       .updateTree({ initial: false, tree_position: "inherit", transition_time: duration });
-    youngerButton.hidden = !chosen.hasYounger || view.down >= mostGenerations;
     const linkedPerson = new URLSearchParams(location.hash.slice(1)).get("person");
     unknownNotice.hidden = linkedPerson === null || index.people.has(linkedPerson);
     showPerson(index.people.get(view.person)!);
@@ -599,8 +592,6 @@
 
   document.getElementById("tree-zoom-in")!.addEventListener("click", () => zoomBy(1.3));
   document.getElementById("tree-zoom-out")!.addEventListener("click", () => zoomBy(1 / 1.3));
-  document.getElementById("tree-me-clear")!.addEventListener("click", () => changeMe(null));
-  youngerButton.addEventListener("click", () => goTo({ down: readView().down + 1 }));
   startButton.addEventListener("click", () => {
     hasMoved = false;
     // The button is about to be turned off, so a keyboard must not be left on it.
@@ -624,6 +615,19 @@
       : names.length === 0 ? "Fewer relatives are shown."
       : names.length > 4 ? `${names.length} relatives added.`
       : `Added: ${names.join(", ")}.`;
+  });
+
+  // The side may have changed with it. Whoever is at the centre stays there, even if they were only the usual start.
+  addEventListener(meChangeEvent, () => {
+    if (!new URLSearchParams(location.hash.slice(1)).has("person")) {
+      try {
+        history.replaceState(history.state, "", `#person=${shownPerson}`);
+      } catch {
+        // Some browsers do not allow this for a page opened from a folder.
+      }
+    }
+
+    show(findDuration());
   });
 
   // The side may have changed since the page was last shown.

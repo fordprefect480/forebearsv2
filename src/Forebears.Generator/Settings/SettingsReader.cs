@@ -102,6 +102,11 @@ public static class SettingsReader
                 {
                     problems.Add($"\"{branch.DisplayName}\" needs a \"startingPersonGrampsId\".");
                 }
+
+                if (branch.Colour is not null && LineColours.Find(branch.Colour) is null)
+                {
+                    problems.Add($"\"{branch.DisplayName}\" has a \"colour\" that the site does not have. Choose from {LineColours.Names}.");
+                }
             }
 
             var usableBranches = settings.Branches.Where(branch => branch?.DisplayName is not null).ToList();
@@ -110,6 +115,11 @@ public static class SettingsReader
                 .GroupBy(branch => branch.DisplayName)
                 .Where(group => group.Count() > 1)
                 .Select(group => $"More than one branch is called \"{group.Key}\"."));
+
+            problems.AddRange(usableBranches
+                .GroupBy(branch => LineColours.Find(branch.Colour))
+                .Where(group => group.Key is not null && group.Count() > 1)
+                .Select(group => $"More than one branch has the colour \"{group.Key.ToString()!.ToLowerInvariant()}\"."));
 
             problems.AddRange(usableBranches
                 .Where(branch => branch.GrampsTags is not null)

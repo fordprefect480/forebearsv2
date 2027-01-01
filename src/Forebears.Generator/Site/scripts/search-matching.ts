@@ -143,6 +143,12 @@ function keepMatches<Item>(items: Item[], rank: (item: Item) => number | null): 
     .map(match => match.item);
 }
 
+/** Puts the side that is showing first. Each part stays in the order it was in. */
+function putSideFirst<Item extends { branches: number[] }>(items: Item[], side: number | null): Item[] {
+  const isOnSide = (item: Item): boolean => side === null || item.branches.includes(side);
+  return [...items.filter(isOnSide), ...items.filter(item => !isOnSide(item))];
+}
+
 /** Returns the name that explains why someone was found, if their main name does not. */
 function findMatchingOtherName(person: SearchPerson, typedText: string, allowsSlips = false): string | null {
   const isMatch = (word: string, typed: string): boolean => word.includes(typed) || (allowsSlips && isClose(word, typed));

@@ -21,6 +21,7 @@ public static class SiteWriter
         WritePages(site.ImagePages, image => image.Image.PagePath, image => ImagePage.Render(image, site));
         WritePages(site.Surnames, surname => surname.Page.Path, surname => SurnamePage.Render(surname, site));
 
+        WriteFile(LineStyles.Path, LineStyles.Create(site));
         WriteFile(PageLayout.SurnameListPath, SurnameListPage.Render(site).ToString());
         WriteFile(PageLayout.SearchPath, SearchPage.Render(site).ToString());
         WriteFile(SearchPage.DataPath, SearchData.Create(site));

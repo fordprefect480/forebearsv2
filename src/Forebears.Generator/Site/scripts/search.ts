@@ -9,15 +9,16 @@ declare const searchData: SearchData;
   const status = document.getElementById("search-status")!;
   const announcement = document.getElementById("search-announcement")!;
   const resultsArea = document.getElementById("search-results")!;
+  /** The reader is looking for themselves, so the side that is showing means little. */
+  const findsMe = new URLSearchParams(location.search).has("me");
   let announcementTimer = 0;
   let showsCloseMatches = false;
   // Kept with the page in the browser's history, so that going back from a result shows the same list again.
-  let includesOtherSides = history.state?.includesOtherSides === true;
   let showsAll = history.state?.showsAll === true;
 
   /** The number of the chosen side, or null for everyone. */
   function findChosenSide(): number | null {
-    return Number(document.documentElement.dataset.side) || null;
+    return findsMe ? null : Number(document.documentElement.dataset.side) || null;
   }
 
   function createElement(tag: string, className: string, ...content: (string | Node)[]): HTMLElement {
@@ -41,11 +42,15 @@ declare const searchData: SearchData;
 
   function createPersonItem(person: SearchPerson): HTMLElement {
     const otherName = findMatchingOtherName(person, searchBox.value, showsCloseMatches);
-    const line = person.line === undefined || person.line === findChosenSide() ? null : createElement("span", `line-label line-${person.line}`, searchData.lineNames[person.line - 1]);
     const link = createLink(person.page, person.name);
     link.className = `person line-${person.line ?? "none"}`;
-    return createElement("li", "", link,
-      createDetails([otherName === null ? null : `Also known as ${otherName}`, person.dates, line]));
+    // The colour shows their line. Only screen readers need it in words.
+    if (person.line !== undefined) {
+      link.append(createElement("span", "for-screen-readers", `, ${searchData.lineNames[person.line - 1]}`));
+    }
+
+    const details = createDetails([otherName === null ? null : `Also known as ${otherName}`, person.dates]);
+    return createElement("li", "", link, ...(details.hasChildNodes() ? [details] : []));
   }
 
   function createPlaceItem(place: SearchPlace): HTMLElement {
@@ -111,59 +116,31 @@ declare const searchData: SearchData;
     const side = findChosenSide();
     const exactMatches = findMatches(searchData, typedText);
     showsCloseMatches = describe(exactMatches).length === 0;
-    const everything = showsCloseMatches ? findCloseMatches(searchData, typedText) : exactMatches;
-    const keep = (isWanted: (item: { branches: number[] }) => boolean): SearchResults =>
-      ({ people: everything.people.filter(isWanted), places: everything.places.filter(isWanted) });
-    const isOnSide = (item: { branches: number[] }): boolean => side === null || item.branches.includes(side);
-    const results = keep(isOnSide);
-    const others = keep(item => !isOnSide(item));
+    const { people, places } = showsCloseMatches ? findCloseMatches(searchData, typedText) : exactMatches;
+    const results: SearchResults = { people: putSideFirst(people, side), places: putSideFirst(places, side) };
 
     const found = describe(results);
-    const foundElsewhere = describe(others);
-    const place = side === null ? "" : ` in the ${searchData.lineNames[side - 1]}`;
-    status.textContent = found.length > 0 && showsCloseMatches ? `Nothing found for “${typedText}”, but ${isSingle(results) ? "this is" : "these are"} close.`
-      : found.length > 0 ? `Found ${found}${place}.`
-      : foundElsewhere.length > 0 ? `Nothing found for “${typedText}”${place}.`
-      : `Nothing found for “${typedText}”. Check the spelling, or type only part of the name.`;
+    // Otherwise the order needs no explaining.
+    const isMixed = [people, places].some(items => side !== null && new Set(items.map(item => item.branches.includes(side))).size > 1);
+    status.textContent = found.length === 0 ? `Nothing found for “${typedText}”. Check the spelling, or type only part of the name.`
+      : showsCloseMatches ? `Nothing found for “${typedText}”, but ${isSingle(results) ? "this is" : "these are"} close.`
+      : `Found ${found}${isMixed ? `, with the ${searchData.lineNames[side! - 1]} first` : ""}.`;
     showGroup("People", results.people, createPersonItem);
     showGroup("Places", results.places, createPlaceItem);
-
-    if (foundElsewhere.length === 0) {
-      if (found.length === 0) {
-        resultsArea.append(createElement("p", "more", createLink("surnames/index.html", "Look through the list of surnames")));
-      }
-      return;
+    if (found.length === 0) {
+      resultsArea.append(createElement("p", "more", createLink("surnames/index.html", "Look through the list of surnames")));
     }
-
-    const headings = { people: "People in other parts of the family", places: "Places in other parts of the family" };
-    if (includesOtherSides) {
-      showGroup(headings.people, others.people, createPersonItem);
-      showGroup(headings.places, others.places, createPlaceItem);
-      return;
-    }
-
-    resultsArea.append(createElement("p", "more others-found", showsCloseMatches
-      ? `There ${isSingle(others) ? "is" : "are"} ${foundElsewhere} with a close name in other parts of the family.`
-      : `${found.length > 0 ? "Also found" : "Found"} ${foundElsewhere} in other parts of the family.`));
-    resultsArea.append(createButton(`Show ${foundElsewhere}`, () => {
-      includesOtherSides = true;
-      rememberSearch();
-      showResults();
-      focusOnResult(others.people.length > 0 ? headings.people : headings.places, 0);
-    }));
   }
 
   /** Screen readers hear the result once typing pauses, not after every letter. */
   function announceSoon(): void {
     clearTimeout(announcementTimer);
     announcementTimer = setTimeout(() => {
-      const more = resultsArea.querySelector("p.others-found")?.textContent ?? "";
-      announcement.textContent = `${status.textContent} ${more}`.trim();
+      announcement.textContent = status.textContent;
     }, 700);
   }
 
   function startSearch(): void {
-    includesOtherSides = false;
     showsAll = false;
     rememberSearch();
     showResults();
@@ -173,7 +150,7 @@ declare const searchData: SearchData;
   /** Keeps the search in the address, so that going back from a result shows the results again. */
   function rememberSearch(): void {
     try {
-      history.replaceState({ includesOtherSides, showsAll }, "", `?q=${encodeURIComponent(searchBox.value.trim())}`);
+      history.replaceState({ showsAll }, "", `?${findsMe ? "me&" : ""}q=${encodeURIComponent(searchBox.value.trim())}`);
     } catch {
       // Some browsers do not allow this for a page opened from a folder.
     }
@@ -192,6 +169,7 @@ declare const searchData: SearchData;
     }
   });
 
+  document.getElementById("find-yourself")!.hidden = !findsMe;
   searchBox.value = new URLSearchParams(location.search).get("q") ?? "";
   showResults();
   // With results already showing, the keyboard on a phone would cover them.

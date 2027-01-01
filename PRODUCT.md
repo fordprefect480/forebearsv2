@@ -51,7 +51,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 
 - Pages for people, families, places and sources, plus a surname list, search and an interactive tree.
 - A first-visit question, "Which side of the family are you from?", with four branches and "Show everyone". The answer is remembered and can be changed from the header.
-- The chosen branch filters the home page, tree, surname list and search. Links to people outside it still open, with a small note.
+- The chosen branch filters the home page, tree and surname list. Search always looks at everyone, and lists the chosen branch first. Links to people outside it still open, with a small note.
 - Person pages list parents, partners, siblings and children as plain links, so nobody has to use the tree.
 
 - An event that several people share, such as a census, names and links to the others on each person's page. Witnesses and other minor roles are not named.
@@ -64,7 +64,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 ### Privacy constraints
 
 - Records marked private in Gramps, and all references to them, are left out.
-- Living people show only a name and family links: no dates, places, events, notes, photos or summary. Family pages are the one exception, described below. They come after dated brothers and sisters in family lists, so that their place does not hint at their age. They appear in the surname list and search by their published name only, never a nickname or other name. Anyone whose status is unsure is treated as living. Their page says that details of living people are kept private, without stating that this person is living.
+- Living people show only a name and family links: no dates, places, events, notes, photos or summary. Their gender is published too, in the data behind "This is me", so that it can say "your brother" and not "your brother or sister". The owner chose this on 1 January 2027. It is left out if their name is private, and it is never shown by itself. Family pages are the one exception, described below. They come after dated brothers and sisters in family lists, so that their place does not hint at their age. They appear in the surname list and search by their published name only, never a nickname or other name. Anyone whose status is unsure is treated as living. Their page says that details of living people are kept private, without stating that this person is living.
 - An event shared with someone living or private stays on the pages of those who have died, without naming, counting or hinting at that person. Its notes and scans are left out. The report lists each one and quotes the text still shown, because the generator cannot tell that words such as "Household of seven" hint at someone. The same goes for anyone whose link to the event is private.
 - Births, baptisms, marriages and similar events shared with someone living or private are left out of people's own pages and place pages, because their dates belong to that person too. So are events recorded on a family with a living or private partner.
 - A family's page shows the births, adoptions and marriages of living people with only the year, which was the owner's choice. The day, month, place, description, notes, photos and sources are left out. Each is listed after the year's fully dated events, so that its place does not hint at the month. Engagements, separations and divorces are never shown. Nothing is shown if the event, a link to it, or anyone in it is private, or if either partner is private. The report says how to hide one.
@@ -121,6 +121,6 @@ A private archive generated from the owner's own Gramps research. It is organise
 
 - Large readable text, strong contrast and little motion.
 - Must work well on phones.
-- Colour is never the only cue. Main lines are also named in text: at the top of each person's page, in search results and in surname lists. Links to people elsewhere show only the colour, which the owner chose to keep pages calm, and screen readers still hear the line's name in lists of relatives.
+- Colour is never the only cue. Main lines are also named in text: at the top of each person's page and in surname lists. Search results and links to people elsewhere show only the colour, which the owner chose to keep pages calm, and screen readers still hear the line's name in search results and lists of relatives.
 - The tree supports keyboard use as well as drag and pinch, and person pages offer the same family links without it.
 - No formal standard, such as a WCAG level, has been set.

@@ -74,7 +74,7 @@ public static class PageParts
     private static Html RenderOutsideNotes(PublishedSite site, FamilyLine? pageLine, BranchNumbers? branches) => Html.Each(
         site.Lines.Where(line => branches?.Contains(line.Number) == false),
         line => Html.Of($"""
-            <p class="outside-note for-side" data-for="{line.Number}">This page is from {(pageLine is null ? "another part of the family" : $"the {pageLine.Name}")}. You’re browsing as the {line.Name}.</p>
+            <p class="outside-note for-side" data-for="{line.Number}">This page is from {(pageLine is null ? "another part of the family" : $"the {pageLine.Name}")}. The site is showing the {line.Name}.</p>
 
             """));
 

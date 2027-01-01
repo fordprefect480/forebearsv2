@@ -215,7 +215,7 @@ public sealed class WebsiteTests : IDisposable
                     Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(page)!, link.Split('?', '#')[0])), $"{page}: {link}");
                     if (link.Split("#person=") is [_, var personInTree])
                     {
-                        Assert.Contains($"{{\"id\":\"{personInTree}\"", File.ReadAllText(Path.Combine(outputPath, TreePage.DataPath)));
+                        Assert.Contains($"{{\"id\":\"{personInTree.Split('&')[0]}\"", File.ReadAllText(Path.Combine(outputPath, TreePage.DataPath)));
                     }
                     else if (link.Split('#') is [var linkedPage, var part])
                     {

@@ -70,6 +70,14 @@ public sealed class SearchMatchingTests
     public void Explains_why_someone_was_found_by_another_name(string typedText, string expectedName) =>
         Assert.Equal(expectedName, RunScript($"String(findMatchingOtherName(data.people[1], {JsonSerializer.Serialize(typedText)}))"));
 
+    [Theory]
+    [InlineData("2", "b d a c")]
+    [InlineData("null", "a b c d")]
+    public void The_side_that_is_showing_comes_first_and_nobody_is_left_out(string side, string expected) =>
+        Assert.Equal(expected, RunScript($$"""
+            putSideFirst([{ name: "a", branches: [1] }, { name: "b", branches: [1, 2] }, { name: "c", branches: [] }, { name: "d", branches: [2] }], {{side}}).map(item => item.name).join(" ")
+            """));
+
     private static string RunScript(string expression) =>
         BrowserScript.Run(["search-matching.js"], $"const data = {Data};\n{expression}");
 }

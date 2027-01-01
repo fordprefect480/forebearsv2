@@ -41,7 +41,8 @@ public sealed class PublishedSiteBuilder
     {
         this.memberships = memberships;
         lines = settings.Branches
-            .Select((branch, index) => (branch, Line: new FamilyLine(index + 1, branch.DisplayName)))
+            .Zip(LineColours.Assign(settings.Branches), (branch, colour) => (branch, colour))
+            .Select((entry, index) => (entry.branch, Line: new FamilyLine(index + 1, entry.branch.DisplayName) { Colour = entry.colour }))
             .ToDictionary(entry => entry.branch, entry => entry.Line);
         livingPeople = tree.People.Where(person => livingStatuses[person].IsLiving).ToHashSet();
         hiddenPeople = tree.People.Where(person => person.IsPrivate || livingPeople.Contains(person)).ToHashSet();
@@ -130,7 +131,8 @@ public sealed class PublishedSiteBuilder
         };
         if (livingPeople.Contains(person))
         {
-            return familyOnly with { IsTreatedAsLiving = true };
+            // The owner chose to publish it, so that relatives are "brother" and "aunt" and not "brother or sister".
+            return familyOnly with { IsTreatedAsLiving = true, Gender = person.PublicName is null ? Gender.Unknown : person.Gender };
         }
 
         var events = FindPublicEvents(person);

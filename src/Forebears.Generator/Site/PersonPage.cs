@@ -51,8 +51,14 @@ public static class PersonPage
     /// <summary>Filled in by the browser for a reader who has said who they are, and hidden for everyone else.</summary>
     private static Html RenderRelationship(PublishedPerson person) => Html.Of($"""
         <p class="relationship" id="relationship" data-person="{person.Link.GrampsId}" hidden></p>
+        {(person.IsTreatedAsLiving && person.HasPublicName ? RenderThisIsMe(person.Link) : Html.Empty)}
         <script src="{PageParts.PathToRoot}assets/scripts/relationship.js"></script>
         <script src="{PageParts.PathToRoot}assets/scripts/this-is-me.js" data-tree="{PageParts.PathToRoot}{TreePage.DataPath}"></script>
+        """);
+
+    /// <summary>Only living people can be reading. It is hidden once a reader has said who they are.</summary>
+    private static Html RenderThisIsMe(PersonLink person) => Html.Of($"""
+        <p class="this-is-me" id="this-is-me" data-name="{person.Name}"{Html.IfAny(person.Line, line => Html.Of($" data-line=\"{line.Number}\""))} data-sides="{string.Join(" ", person.Branches.ToList())}" hidden><button class="quiet-button" type="button">This is me</button></p>
         """);
 
     /// <summary>A photo with too few pixels to fill the space is shown at about its own size.</summary>

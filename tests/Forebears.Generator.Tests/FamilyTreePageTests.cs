@@ -13,13 +13,28 @@ public sealed class FamilyTreePageTests
     private static readonly string Script = TreeData.Create(Data.Site);
 
     [Fact]
-    public void Living_people_have_only_a_name_line_branches_page_and_parents_in_the_tree_data()
+    public void Living_people_have_only_a_name_sex_line_branches_page_and_parents_in_the_tree_data()
     {
         var livingPeople = Data.LivingStatuses.Where(entry => entry.Value.IsLiving).Select(entry => entry.Key.GrampsId).ToHashSet();
         var entries = ReadTreeData().GetProperty("people").EnumerateArray().Where(person => livingPeople.Contains(person.GetProperty("id").GetString()!)).ToList();
 
         Assert.NotEmpty(entries);
-        Assert.All(entries, person => Assert.Empty(person.EnumerateObject().Select(property => property.Name).Except(["id", "name", "surname", "line", "branches", "page", "parents"])));
+        Assert.All(entries, person => Assert.Empty(person.EnumerateObject().Select(property => property.Name).Except(["id", "name", "surname", "sex", "line", "branches", "page", "parents"])));
+    }
+
+    [Theory]
+    [InlineData("", "male")]
+    [InlineData("priv=\"1\"", null)]
+    public void A_living_person_s_sex_is_given_unless_their_name_is_private(string namePrivacy, string? expected)
+    {
+        var script = TreeData.Create(Samples.BuildSite($"""
+            <people>
+            <person handle="_a" id="I1"><gender>M</gender><name type="Birth Name" {namePrivacy}><first>Abe</first><surname>Old</surname></name></person>
+            </people>
+            """));
+        var person = JsonDocument.Parse(script["const treeData = ".Length..].TrimEnd().TrimEnd(';')).RootElement.GetProperty("people")[0];
+
+        Assert.Equal(expected, person.TryGetProperty("sex", out var sex) ? sex.GetString() : null);
     }
 
     [Fact]
@@ -71,7 +86,7 @@ public sealed class FamilyTreePageTests
 
         // Each child is listed with the parent and partner they are joined to.
         static string DescribeChildren(string person) => RunView(person, "down: 1, mostChildren: 99", """
-            const names = new Map(view.nodes.map(node => [node.id, data.people.find(person => person.id === node.data.person).name.split(' ')[0]]));
+            const names = new Map(view.nodes.filter(node => node.data.kind === 'person').map(node => [node.id, data.people.find(person => person.id === node.data.person).name.split(' ')[0]]));
             view.nodes.filter(node => view.nodes[0].rels.children.includes(node.id)).map(node => `${names.get(node.id)}: ${node.rels.parents.map(id => names.get(id)).join(' + ')}`).join('; ')
             """);
     }
@@ -93,7 +108,7 @@ public sealed class FamilyTreePageTests
     [InlineData("side: 2", "Ashford Line, Calder Line")]
     [InlineData("side: null", "")]
     public void Stubs_stand_where_the_tree_leaves_the_reader_s_side(string options, string expected) =>
-        Assert.Equal(expected, RunView("I0005", options, "view.nodes.filter(node => node.data.kind === 'stub' && node.data.child === undefined).map(node => node.data.label).sort().join(', ')"));
+        Assert.Equal(expected, RunView("I0005", options, "view.nodes.filter(node => node.data.kind === 'stub' && node.data.child === undefined && node.data.parent === undefined).map(node => node.data.label).sort().join(', ')"));
 
     [Theory]
     [InlineData("mostChildren: 3", "I0001 I0013 I0014 I0046 I0047 I0048 more: 13 more children")]
@@ -106,11 +121,26 @@ public sealed class FamilyTreePageTests
             folded === undefined ? 'all' : `${children.filter(node => node !== folded).map(node => node.id).sort().join(' ')} more: ${folded.data.label}`
             """));
 
+    /// <summary>Each is given as the parents above it, and what it says.</summary>
     [Theory]
-    [InlineData("I0005", 3, "false")]
-    [InlineData("I0001", 1, "true")]
-    public void Each_view_knows_whether_there_are_younger_people_to_show(string person, int down, string expected) =>
-        Assert.Equal(expected, RunView(person, $"down: {down}", "`${view.hasYounger}`"));
+    [InlineData("I0005", "down: 3", "")]
+    [InlineData("I0006", "down: 0", "I0006+I0007 Child, I0006+I0021 Children")]
+    [InlineData("I0001", "down: 1", "I0006+I0007 Child, I0006+I0021 Children")]
+    public void A_box_for_children_stands_below_every_couple_in_the_bottom_row_who_has_them(string person, string options, string expected) =>
+        Assert.Equal(expected, RunView(person, options, """
+            const people = new Map(view.nodes.map(node => [node.id, node.data.person]));
+            view.nodes.filter(node => node.data.parent !== undefined).map(box => `${box.rels.parents.map(id => people.get(id)).join('+')} ${box.data.label}`).sort().join(', ')
+            """));
+
+    [Fact]
+    public void Opening_a_box_adds_only_those_children_with_boxes_of_their_own() =>
+        Assert.Equal("added: I0006 I0007 I0021, new boxes: I0006 I0006", RunView("I0008", "down: 1, mostChildren: 99", """
+            const { opens } = view.nodes.find(node => node.data.parent === 'I0001').data;
+            const opened = createTreeView(createTreeIndex(data), data.lineNames, { person: 'I0008', up: 3, down: 1, side: null, open: new Set([opens]), unfolded: new Set(), mostChildren: 99, keep: null });
+            const list = (view, key) => view.nodes.map(node => node.data[key]).filter(id => id !== undefined).sort();
+            const before = list(view, 'person');
+            `added: ${list(opened, 'person').filter(id => !before.includes(id)).join(' ')}, new boxes: ${list(opened, 'parent').filter(id => !list(view, 'parent').includes(id)).join(' ')}`
+            """));
 
     /// <summary>Each is given as the person below it, and whose parents it adds when it is opened.</summary>
     [Theory]
@@ -138,20 +168,20 @@ public sealed class FamilyTreePageTests
             """));
 
     [Theory]
-    [InlineData("I0005", "I0006", "Frank Ashford is your parent.")]
+    [InlineData("I0005", "I0006", "Frank Ashford is your father.")]
     [InlineData("I0005", "I0001", "Arthur Ashford is your grandfather.")]
     [InlineData("I0005", "I0008", "William Ashford is your great-grandfather.")]
-    [InlineData("I0008", "I0005", "Emma Ashford is your great-grandchild.")]
+    [InlineData("I0008", "I0005", "Emma Ashford is your great-granddaughter.")]
     [InlineData("I0005", "I0014", "Nora Ashford is your great-aunt. You both descend from William Ashford and Edith Moss.")]
-    [InlineData("I0014", "I0006", "Frank Ashford is your niece or nephew. You both descend from William Ashford and Edith Moss.")]
+    [InlineData("I0014", "I0006", "Frank Ashford is your nephew. You both descend from William Ashford and Edith Moss.")]
     [InlineData("I0005", "I0016", "Peter Price is your first cousin once removed. You both descend from William Ashford and Edith Moss.")]
     [InlineData("I0005", "I0019", "Thomas Price is your second cousin. You both descend from William Ashford and Edith Moss.")]
-    [InlineData("I0005", "I0023", "Jack Ashford is your half-brother or half-sister. You both descend from Frank Ashford.")]
+    [InlineData("I0005", "I0023", "Jack Ashford is your half-brother. You both descend from Frank Ashford.")]
     [InlineData("I0001", "I0046", "Reginald Ashford is your half-brother. You both descend from William Ashford.")]
     [InlineData("I0005", "I0015", "Owen Price is your great-aunt’s partner.")]
     [InlineData("I0006", "I0007", "Grace Calder is your partner.")]
     [InlineData("I0006", "I0003", "Charles Calder is your partner’s father.")]
-    [InlineData("I0022", "I0006", "Frank Ashford is your stepparent.")]
+    [InlineData("I0022", "I0006", "Frank Ashford is your stepfather.")]
     [InlineData("I0022", "I0001", "Arthur Ashford is your grandfather through a step family.")]
     [InlineData("I0024", "I0003", "Charles Calder is your foster father.")]
     public void Relationships_are_named_with_the_ancestors_shared(string me, string other, string expected) =>
@@ -175,7 +205,7 @@ public sealed class FamilyTreePageTests
         string DescribeWith(string privacy) =>
             Describe(TreeData.Create(Samples.BuildSite($"<people>{people.Replace("{0}", privacy)}</people>{families}")), "I3", "I1");
 
-        Assert.Equal("Abe Old is your grandparent.", DescribeWith(""));
+        Assert.Equal("Abe Old is your grandfather.", DescribeWith(""));
         Assert.Equal("null", DescribeWith("priv=\"1\""));
     }
 

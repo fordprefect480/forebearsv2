@@ -4,31 +4,27 @@ using Forebears.Generator.Publishing;
 namespace Forebears.Generator.Site;
 
 /// <summary>
-/// "Meet someone" on the home pages. Everyone who can be introduced is in the page once, as a template that browsers
+/// "Meet someone" on each side's home page, but not on the one for everyone. Everyone who can be introduced is in the page once, as a template that browsers
 /// do not show. A script copies the right one into each side's home page.
 /// </summary>
 public static class DailyPersonParts
 {
-    /// <summary>The empty place on one side's home page. Browsers without JavaScript always show the same person.</summary>
-    public static Html RenderPlace(PublishedSite site, FamilyLine? line)
-    {
-        var people = DailyPeople.Find(site, line);
-        return people.Count == 0 ? Html.Empty : Html.Of($"""
+    /// <summary>The empty place on one side's home page. It is left out if there is nobody to introduce.</summary>
+    public static Html RenderPlace(PublishedSite site, FamilyLine line) =>
+        DailyPeople.Find(site, line).Count == 0 ? Html.Empty : Html.Of($"""
             <section class="meet" data-meet="{DescribeSide(line)}" hidden></section>
-            {(line is null ? Html.Of($"<noscript><section class=\"meet\">{RenderPerson(people.First(person => person.TakesTurns) with { Anniversaries = [] })}</section></noscript>") : Html.Empty)}
             """);
-    }
 
     /// <summary>One template for each person, however many sides can show them, to keep the page small.</summary>
     public static Html RenderTemplates(PublishedSite site)
     {
-        var sidesByPerson = site.Lines.Append<FamilyLine?>(null)
+        var sidesByPerson = site.Lines
             .SelectMany(line => DailyPeople.Find(site, line).Select(person => (Side: DescribeSide(line), Entry: person)))
             .GroupBy(entry => entry.Entry.Person.Link.GrampsId)
             .ToDictionary(group => group.Key, group => group.ToList());
 
         // The order of the turns is the order of the templates, so it is the same for every side.
-        var people = DailyPeople.Find(site, null).Select(person => person.Person.Link.GrampsId);
+        var people = DailyPeople.Find(site, null).Select(person => person.Person.Link.GrampsId).Where(sidesByPerson.ContainsKey);
         return Html.Each(people, id =>
         {
             var sides = sidesByPerson[id];
@@ -39,7 +35,7 @@ public static class DailyPersonParts
         });
     }
 
-    private static string DescribeSide(FamilyLine? line) => line?.Number.ToString(CultureInfo.InvariantCulture) ?? "everyone";
+    private static string DescribeSide(FamilyLine line) => line.Number.ToString(CultureInfo.InvariantCulture);
 
     private static Html RenderPerson(DailyPerson entry)
     {

@@ -26,13 +26,26 @@ public static class HomePage
         <h1>Which side of the family are you from?</h1>
         <p>The site will show that side first. You can still open everyone’s pages, and you can change this at any time.</p>
         <ul class="side-choices">
-        {Html.Each(site.Lines, line => Html.Of($"""
-        <li><a class="side-choice {PageLayout.LineClass(line)}" href="{PageLayout.HomePath}?side={line.Number}"><span><b>{line.Name}</b></span></a></li>
-
-        """))}
+        {RenderSideChoices(site)}
         <li class="everyone"><a class="side-choice line-none" href="{PageLayout.HomePath}?side=everyone"><span><b>Show everyone</b></span></a></li>
         </ul>
+        <p class="find-yourself">Or <a href="{PageLayout.FindMePath}">find yourself by name</a>, and the site will also say how everyone is related to you.</p>
         </div>
+        """);
+
+    private static Html RenderSideChoices(PublishedSite site) => Html.Each(site.Lines, line => Html.Of($"""
+        <li><a class="side-choice {PageLayout.LineClass(line)}" href="{PageLayout.HomePath}?side={line.Number}"><span><b>{line.Name}</b></span></a></li>
+
+        """));
+
+    /// <summary>The way back to the families once the question has been answered.</summary>
+    private static Html RenderFamilies(PublishedSite site) => Html.Of($"""
+        <nav class="families needs-script" aria-label="Families">
+        <p>Choose a family, or search for anyone by name.</p>
+        <ul class="side-choices">
+        {RenderSideChoices(site)}
+        </ul>
+        </nav>
         """);
 
     /// <param name="line">Null for everyone.</param>
@@ -45,7 +58,8 @@ public static class HomePage
             <div class="page">
             {(line is null ? Html.Of($"<noscript><p class=\"notice\">Search and choosing your side of the family need JavaScript, which is turned off in this browser.</p></noscript>") : Html.Empty)}
             <div class="home-start">
-            <h1>{line?.FamilyName ?? "Everyone"}</h1>
+            <h1>{line?.FamilyName ?? "Explore the family"}</h1>
+            {(line is null ? RenderFamilies(site) : Html.Empty)}
             <section class="find-someone needs-script">
             <h2>Find someone</h2>
             <form class="search-form" role="search" action="{PageLayout.SearchPath}">
@@ -53,12 +67,13 @@ public static class HomePage
             <input id="{searchBoxId}" name="q" type="search" autocomplete="off">
             <button class="button">Search</button>
             </form>
+            {Html.IfAny(line, family => RenderTreeLink(site.TreeStartsByLine[family.Number - 1]))}
             </section>
-            {DailyPersonParts.RenderPlace(site, line)}
+            {Html.IfAny(line, family => DailyPersonParts.RenderPlace(site, family))}
             </div>
             {Html.IfAny(highlights, found => LineHighlightsParts.RenderPeople(found, site.CurrentYear))}
             {Html.IfAny(highlights, LineHighlightsParts.RenderNumbers)}
-            {RenderPhotos(site, line)}
+            {Html.IfAny(line, family => RenderPhotos(site, family))}
             {RenderSurnames(site, line)}
             {PageParts.RenderCorrection(site, site.SiteName)}
             </div>
@@ -68,7 +83,12 @@ public static class HomePage
             """);
     }
 
-    private static Html RenderPhotos(PublishedSite site, FamilyLine? line)
+    /// <summary>Opens the tree on the side's starting person, who is a grandparent, with only their ancestors and partners.</summary>
+    private static Html RenderTreeLink(PersonLink start) => Html.Of($"""
+        <p class="open-tree"><a class="button" href="{PageLayout.TreePath}#person={start.GrampsId}&amp;down=0&amp;details=closed">Open tree<span class="for-screen-readers"> at {start.Name}</span></a></p>
+        """);
+
+    private static Html RenderPhotos(PublishedSite site, FamilyLine line)
     {
         var photos = ChoosePhotos(site, line);
         return photos.Count == 0 ? Html.Empty : Html.Of($"""
@@ -83,11 +103,11 @@ public static class HomePage
     /// Prefers photos with captions and those on the most pages, such as a family group. Each comes from a different
     /// page where possible, so that one person's album does not fill the space.
     /// </summary>
-    public static IReadOnlyList<PublishedImagePage> ChoosePhotos(PublishedSite site, FamilyLine? line)
+    public static IReadOnlyList<PublishedImagePage> ChoosePhotos(PublishedSite site, FamilyLine line)
     {
         return site.ImagePages
             .Where(photo => !photo.IsScan)
-            .Where(photo => line is null || photo.Branches?.Contains(line.Number) == true)
+            .Where(photo => photo.Branches?.Contains(line.Number) == true)
             .OrderByDescending(photo => photo.Image.Caption is not null)
             .ThenByDescending(photo => photo.UsedOn.Count)
             .GroupBy(photo => photo.UsedOn[0])
