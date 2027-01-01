@@ -457,3 +457,8 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **Text size on the tree's cards.** It can be below the 20px rule when the tree opens. `DESIGN.md` says that the owner has not confirmed this.
 - **Safari and real phones.** The tree has been tested only in Chrome, at phone sizes. It still needs a check in Safari and on an iPhone before publishing.
 - **PDF scans.** They are not shown. Supporting them would be a larger, separate job.
+- **Four older bugs,** found while tidying the code on 1 January 2027. The owner chose on 2 January to leave them for now. The first three need records that the real tree does not have.
+  - A birth shared with a living twin is hidden, but its date still shows beside the name of the twin who has died.
+  - A marriage still shows if only one partner's own link to it is private.
+  - A note that says "Soren" is not held back for a living "Søren".
+  - The tree offers "This is me" for a living person whose name is withheld, and their own page does not.
