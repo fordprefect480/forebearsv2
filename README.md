@@ -30,7 +30,7 @@ dotnet run --project src/Forebears.Generator -- build --input private/family.gra
 - Family pages show living people's births, adoptions and marriages with only the year. If someone objects, mark the event as private in Gramps.
 - Every source is listed, even if its title names someone living or private, with a short warning on its own page and without its scans. The report lists these. Citation titles, such as "Interview with …", work the same way. To leave one out, mark the source or citation as private in Gramps.
 - Notes are held back if they contain a living person's full name, unless it is only part of the longer name of someone who has died, such as "Owen Moss" in "Owen James Moss". The program cannot spot a first name on its own, or names inside a scan, so mark those as private in Gramps.
-- Give a place a latitude and longitude in Gramps, and it can appear on the map on people's pages. A town's coordinates are also used for houses and streets inside it that have none.
+- Give a place a latitude and longitude in Gramps, and it can appear on the maps on people's pages and its own page. A town's coordinates are also used for houses and streets inside it that have none.
 - Link a name to a person in the Gramps note editor, and it becomes a link on the website too. Links to anyone living or private are left as ordinary text. Links to sources, places and other records are not used yet.
 
 Open `site/index.html` in a browser to see the website. It works straight from the folder, including search.

@@ -164,7 +164,7 @@ The person page came first. Family pages open the same way, with the couple. Pla
 - Index tabs with a square left side and a rounded right side
 - Ruled rows with a heading column on larger screens
 - One typeface, never smaller than 20px on screen, except for captions, the opened sources under an event, the years in "People to read about" and "Show more" on a long note (18px)
-- Static HTML and CSS, with one movement: a small photo grows into the portrait on that person's page. A little JavaScript remembers the reader's side of the family, runs the search, chooses whom to meet each day, helps readers step through photos, draws the map of a life and picks the photo that moves
+- Static HTML and CSS, with one movement: a small photo grows into the portrait on that person's page. A little JavaScript remembers the reader's side of the family, runs the search, chooses whom to meet each day, helps readers step through photos, draws the maps and picks the photo that moves
 
 ## Colors
 
@@ -352,6 +352,7 @@ A person's page has a map after the timeline, if their events have pins in at le
 - **Crowded pins:** pins that would overlap share one large circle (64px), white with a line-colour edge, with how many there are in 26px. Selecting it zooms in until they separate.
 - **List:** every place below the map, in the order the person first had an event there, with a small pin, a link to its page and its events. Events have the same titles as on the timeline. The map is drawn from this list, so it never says more. The list stands alone in print and if the map cannot load. A list of more than six places shows the first five, then a "Show all 28 places" button. More than six events in one place work the same way, with a quieter "Show 19 more". Both use `<details>`, and print has everything. Pop-ups scroll instead.
 - **Which point:** a house or street without coordinates uses its town's pin, and is named beside the date. Countries, states, counties and other large areas have no pin, because it would point somewhere the person may never have been.
+- **On a place's page:** the same map after "What happened here", with one plain pin and no list. It opens close enough to show a whole town, or a farm and the roads around it. The pin is a picture with a name for screen readers, not a button, because a card would only repeat the page. If the pin is the larger place's, a sentence above the map says so: "The map shows Wattle Creek, because the exact spot is not recorded." A place without a pin has no Map section or tab, and print leaves the section out.
 
 ### Opening
 

@@ -50,7 +50,7 @@ declare namespace L {
 
   function tileLayer(address: string, options?: { maxZoom?: number; attribution?: string; referrerPolicy?: ReferrerPolicy }): Layer;
 
-  function marker(position: Point | Position, options?: { icon?: unknown; riseOnHover?: boolean }): Marker;
+  function marker(position: Point | Position, options?: { icon?: unknown; riseOnHover?: boolean; interactive?: boolean; keyboard?: boolean }): Marker;
 
   function divIcon(options: { className: string; html: HTMLElement | ""; iconSize: Point; iconAnchor: Point; popupAnchor: Point }): unknown;
 }

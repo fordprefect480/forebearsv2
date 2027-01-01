@@ -131,6 +131,56 @@ public sealed class LifeMapTests
         Assert.DoesNotContain("Residence", map.Split("</section>")[0]);
     }
 
+    [Fact]
+    public void A_places_page_has_a_map_with_its_own_pin()
+    {
+        var page = RenderPlace(Town, "P1", "_town");
+        Assert.Contains("""data-latitude="-33.28" data-longitude="149.1" data-name="Wattle Creek" """.Trim(), page);
+        Assert.Contains("assets/scripts/map.js", page);
+        Assert.DoesNotContain("exact spot", page);
+    }
+
+    [Fact]
+    public void A_house_without_coordinates_shows_its_town_and_says_so()
+    {
+        var page = RenderPlace(
+            Town + """<placeobj handle="_house" id="P3" type="Building"><pname value="Old House"/><placeref hlink="_town"/></placeobj>""",
+            "P3",
+            "_house");
+        Assert.Contains("The map shows Wattle Creek, because the exact spot is not recorded.", page);
+        Assert.Contains("""data-latitude="-33.28" data-longitude="149.1" data-name="Wattle Creek" """.Trim(), page);
+    }
+
+    [Theory]
+    [InlineData("P5")]
+    [InlineData("P6")]
+    public void A_county_or_a_town_known_only_by_its_county_has_no_map_or_tab(string place)
+    {
+        var page = RenderPlace(
+            """
+            <placeobj handle="_county" id="P5" type="County"><pname value="Wide County"/><coord long="1" lat="1"/></placeobj>
+            <placeobj handle="_inside" id="P6" type="Town"><pname value="Unplaced"/><placeref hlink="_county"/></placeobj>
+            """,
+            place,
+            "_county", "_inside");
+        AssertHasNoMap(page);
+    }
+
+    [Fact]
+    public void A_place_inside_a_private_one_has_no_map_and_the_private_one_no_page()
+    {
+        const string Places = """
+            <placeobj handle="_secret" id="P7" type="Town" priv="1"><pname value="Secret"/><coord long="2" lat="2"/><placeref hlink="_town"/></placeobj>
+            <placeobj handle="_shed" id="P8" type="Building"><pname value="Shed"/><placeref hlink="_secret"/></placeobj>
+            """;
+        Assert.DoesNotContain(Build(Town + Places, ["_secret", "_shed"]).Places, place => place.GrampsId == "P7");
+        AssertHasNoMap(RenderPlace(Town + Places, "P8", "_secret", "_shed"));
+    }
+
+    [Fact]
+    public void A_place_known_only_from_someone_living_has_no_page() =>
+        Assert.Empty(Build(Town, ["_town"], hasDied: false).Places);
+
     [Theory]
     [InlineData("[{x:0,y:0},{x:100,y:0},{x:10,y:0}]", 38, "[[0,2],[1]]")]
     [InlineData("[{x:0,y:0},{x:5,y:5}]", 0, "[[0],[1]]")]
@@ -143,6 +193,20 @@ public sealed class LifeMapTests
         var output = node.StandardOutput.ReadToEnd().Trim();
         node.WaitForExit();
         Assert.Equal(expected, output);
+    }
+
+    private static void AssertHasNoMap(string page)
+    {
+        Assert.DoesNotContain("life-map", page);
+        Assert.DoesNotContain("leaflet", page);
+        Assert.DoesNotContain("#map", page);
+        Assert.DoesNotContain("data-latitude", page);
+    }
+
+    private static string RenderPlace(string places, string id, params string[] placeOfEachEvent)
+    {
+        var site = Build(places, placeOfEachEvent);
+        return PlacePage.Render(site.Places.Single(place => place.GrampsId == id), site).ToString();
     }
 
     private static IReadOnlyList<MapStop> FindStops(string places, params string[] placeOfEachEvent) =>

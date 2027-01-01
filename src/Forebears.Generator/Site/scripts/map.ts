@@ -1,4 +1,5 @@
-// Runs on a person's page. Draws the map of their life from the list of places beside it, so that the two always agree.
+// Runs on a person's page and a place's page. Draws the map of a life from the list of places beside it, so that the two
+// always agree. A place's page has no list, only one pin, which the map's own element describes.
 
 (() => {
   const TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -9,12 +10,17 @@
   /** A circle may overlap a pin a little, because keeping them fully apart would group pins that are easy to tell apart. */
   const CLOSEST_TOGETHER = 48;
   const CLOSEST_ZOOM = 19;
+  const CLOSEST_FIRST_ZOOM = 14;
+  /** Shows a whole town, or a house and the town around it. */
+  const ONE_PLACE_ZOOM = 13;
 
   const container = document.querySelector<HTMLElement>(".life-map");
-  const places = [...document.querySelectorAll<HTMLElement>(".life-places li[data-latitude]")];
   if (container === null || typeof L === "undefined") {
     return;
   }
+
+  const isOnePlace = container.dataset.latitude !== undefined;
+  const places = isOnePlace ? [container] : [...document.querySelectorAll<HTMLElement>(".life-places li[data-latitude]")];
 
   // Leaflet measures the space, so it must be showing first.
   container.hidden = false;
@@ -38,7 +44,7 @@
   map.on("blur", () => map.scrollWheelZoom.disable());
 
   const points = places.map((place): L.Point => [Number(place.dataset.latitude), Number(place.dataset.longitude)]);
-  map.fitBounds(points, { padding: [48, 48], maxZoom: 14 });
+  map.fitBounds(points, { padding: [48, 48], maxZoom: isOnePlace ? ONE_PLACE_ZOOM : CLOSEST_FIRST_ZOOM });
 
   // OpenStreetMap must be told which site is asking. "origin" gives its address, but never whose page is open.
   L.tileLayer(TILES, { maxZoom: CLOSEST_ZOOM, attribution: CREDIT, referrerPolicy: "origin" }).addTo(map);
@@ -53,6 +59,14 @@
       iconAnchor: [PIN_WIDTH / 2, PIN_HEIGHT],
       popupAnchor: [0, -PIN_HEIGHT + 6],
     });
+    if (isOnePlace) {
+      // The page already says everything about the place, so the pin is a picture with a name, not a button.
+      return L.marker(points[index], { icon, interactive: false, keyboard: false }).on("add", event => {
+        event.target.getElement()?.setAttribute("role", "img");
+        label(event.target, place.dataset.name ?? "");
+      });
+    }
+
     return L.marker(points[index], { icon, riseOnHover: true })
       .bindPopup(copyDetails(place), { maxWidth: popupWidth, maxHeight: 260 })
       .on("add", event => label(event.target, place.querySelector(".life-place-name")?.textContent ?? ""));

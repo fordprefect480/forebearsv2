@@ -132,7 +132,10 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
                 .ToList(),
             attachments.PublishImages(place.Attachments.Media),
             attachments.PublishNotes(place.Attachments.Notes),
-            attachments.PublishDocuments(place.Attachments.Citations, page));
+            attachments.PublishDocuments(place.Attachments.Citations, page))
+        {
+            Pin = FindPin(place),
+        };
     }
 
     private static PageLink LinkByShortName(Place place) => new(PageName.ForPlace(place.GrampsId), place.Name);

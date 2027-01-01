@@ -1005,6 +1005,8 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .life-map.leaflet-container .leaflet-popup-close-button { width: 2.75rem; height: 2.75rem; color: var(--ink); font-size: 1.75rem; line-height: 2.75rem; }
 .life-map .leaflet-bar a { width: 2.75rem; height: 2.75rem; font-size: 1.75rem; line-height: 2.75rem; }
 
+.place-map > p { margin: 0 0 1rem; }
+
 /* Two copies of one shape: a white edge, so that pins stay clear of the map and each other, and the line's colour. */
 .life-pin::before, .life-pin::after, .life-places li[data-latitude]::before {
   content: "";
@@ -1354,6 +1356,7 @@ button.button { border: 0; cursor: pointer; }
 @media print {
   body { background: none; font-size: 12pt; }
   .tabs, .above-page, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .outside-note, .skip-link, .next-person, .correction, .all-photos summary, .photo-steps:not([hidden]), .life-map { display: none; }
+  section:has(> .place-map) { display: none; }
   /* The Evidence section prints every source, so only lists that the reader opened are printed here. */
   .event-sources:not([open]) { display: none; }
   .event-sources ul, figcaption { font-size: 11pt; }

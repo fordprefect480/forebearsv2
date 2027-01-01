@@ -167,6 +167,9 @@ public sealed record PublishedPlace(
     IReadOnlyList<PublishedNote> Notes,
     IReadOnlyList<PublishedDocument> Documents)
 {
+    /// <summary>Where it goes on a map, which may be the town around it. Null if it is known only roughly.</summary>
+    public MapPin? Pin { get; init; }
+
     /// <summary>The branches of everyone with an event here, or in a smaller place within it.</summary>
     public BranchNumbers Branches { get; init; }
 }

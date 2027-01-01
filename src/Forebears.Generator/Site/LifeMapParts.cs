@@ -5,7 +5,8 @@ namespace Forebears.Generator.Site;
 
 /// <summary>
 /// The map of someone's life, and the list of places beside it. The list holds everything the map shows, and map.ts reads
-/// the pins from it. Without JavaScript, or in print, the list stands on its own.
+/// the pins from it. Without JavaScript, or in print, the list stands on its own. A place's page has the same map with
+/// one pin and no list, so there the map itself holds the pin.
 /// </summary>
 public static class LifeMapParts
 {
@@ -24,7 +25,7 @@ public static class LifeMapParts
         var places = stops.Select(RenderStop).ToList();
         var shownCount = CountShown(places.Count);
         return Html.Of($"""
-            <link rel="stylesheet" href="{PageParts.PathToRoot}assets/leaflet/leaflet.css">
+            {RenderStyles()}
             <div class="life-map" role="region" aria-label="Map of places in the life of {person.Link.Name}" hidden></div>
             <div class="life-places">
             <ol>
@@ -39,11 +40,43 @@ public static class LifeMapParts
             </details>
             """))}
             </div>
-            <script src="{PageParts.PathToRoot}assets/leaflet/leaflet.js" defer></script>
-            <script src="{PageParts.PathToRoot}assets/scripts/pin-groups.js" defer></script>
-            <script src="{PageParts.PathToRoot}assets/scripts/map.js" defer></script>
+            {RenderScripts()}
             """);
     }
+
+    /// <summary>The map on a place's page. It says so if the pin is for the larger place around it.</summary>
+    public static Html Render(PublishedPlace place)
+    {
+        if (place.Pin is not { } pin)
+        {
+            return Html.Empty;
+        }
+
+        var largerPlace = place.EnclosedBy.FirstOrDefault(larger => larger.Path == pin.Place.Path);
+        var shownName = largerPlace?.Title ?? place.Name;
+        return Html.Of($"""
+            {RenderStyles()}
+            <div class="place-map">
+            {(largerPlace is null ? Html.Empty : Html.Of($"<p>The map shows {shownName}, because the exact spot is not recorded.</p>"))}
+            <div class="life-map" role="region" aria-label="Map of {shownName}" {RenderPosition(pin)} data-name="{shownName}" hidden></div>
+            <noscript><p class="notice">The map needs JavaScript, which is turned off in this browser.</p></noscript>
+            </div>
+            {RenderScripts()}
+            """);
+    }
+
+    private static Html RenderStyles() => Html.Of($"""<link rel="stylesheet" href="{PageParts.PathToRoot}assets/leaflet/leaflet.css">""");
+
+    private static Html RenderScripts() => Html.Of($"""
+        <script src="{PageParts.PathToRoot}assets/leaflet/leaflet.js" defer></script>
+        <script src="{PageParts.PathToRoot}assets/scripts/pin-groups.js" defer></script>
+        <script src="{PageParts.PathToRoot}assets/scripts/map.js" defer></script>
+        """);
+
+    private static Html RenderPosition(MapPin pin) =>
+        Html.Of($"""
+        data-latitude="{WriteDegrees(pin.Coordinates.Latitude)}" data-longitude="{WriteDegrees(pin.Coordinates.Longitude)}"
+        """);
 
     private static int CountShown(int count) => count <= MostShown ? count : ShownAtFirst;
 
@@ -52,7 +85,7 @@ public static class LifeMapParts
         var events = stop.Events.Select(lifeEvent => RenderEvent(lifeEvent, stop.Pin)).ToList();
         var shownCount = CountShown(events.Count);
         return Html.Of($"""
-            <li data-latitude="{WriteDegrees(stop.Pin.Coordinates.Latitude)}" data-longitude="{WriteDegrees(stop.Pin.Coordinates.Longitude)}">
+            <li {RenderPosition(stop.Pin)}>
                         <div class="life-place">
             <p class="life-place-name">{RenderName(stop.Pin.Place)}</p>
             <ul>
