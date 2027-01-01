@@ -24,6 +24,7 @@ public static class TreePage
         <div class="tree-zoom"><button class="zoom-out" id="tree-zoom-out" type="button" aria-label="Zoom out" title="Zoom out"></button><button class="zoom-in" id="tree-zoom-in" type="button" aria-label="Zoom in" title="Zoom in"></button></div>
         </div>
         <button class="quiet-button" id="tree-younger" type="button" hidden>Younger generation</button>
+        <p class="tree-me" id="tree-me" hidden>You are <span class="tree-me-tab"><b id="tree-me-name"></b><button id="tree-me-clear" type="button" aria-label="This is not me" title="This is not me"></button></span></p>
         <p class="tree-help" id="tree-help">Use the arrow keys to move between people, and Enter to choose one.</p>
         </div>
         </div>

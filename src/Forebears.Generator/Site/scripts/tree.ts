@@ -14,6 +14,7 @@
   const announcement = document.getElementById("tree-announcement")!;
   const repeatsNote = document.getElementById("tree-repeats")!;
   const startButton = document.getElementById("tree-start") as HTMLButtonElement;
+  const meNote = document.getElementById("tree-me")!;
   const unknownNotice = document.getElementById("tree-unknown")!;
   const youngerButton = document.getElementById("tree-younger") as HTMLButtonElement;
 
@@ -408,9 +409,23 @@
     }
 
     showPerson(index.people.get(shownPerson)!);
+    showMe();
     updateStartButton();
     announcement.textContent = id === null ? "Forgotten." : "Each person’s page will now say how they are related to you.";
-    personPanel.querySelector<HTMLElement>("button, a.button")?.focus();
+    // The button that was used has gone.
+    (personPanel.hidden ? findCard(chart.store.getTree().data[0].data.id) : personPanel.querySelector<HTMLElement>("a.button"))?.focus({ preventScroll: true });
+  }
+
+  /** Says who the reader has chosen as themselves, whoever is at the centre. */
+  function showMe(): void {
+    const me = readMe();
+    const person = me === null ? undefined : index.people.get(me);
+    meNote.hidden = person === undefined;
+    meNote.className = `tree-me line-${person?.line ?? "none"}`;
+    const name = document.getElementById("tree-me-name")!;
+    name.textContent = person?.name ?? "";
+    // A long name may be cut off.
+    name.title = name.textContent;
   }
 
   function updateStartButton(): void {
@@ -433,6 +448,8 @@
       openPanel();
     }
 
+    // It can change the height of the tree, which has to be known before anyone is centred.
+    showMe();
     const chosen = chooseNodes();
     counts = chosen.counts;
     // Each marriage has a line of its own between the rows, so someone with many needs more room.
@@ -582,6 +599,7 @@
 
   document.getElementById("tree-zoom-in")!.addEventListener("click", () => zoomBy(1.3));
   document.getElementById("tree-zoom-out")!.addEventListener("click", () => zoomBy(1 / 1.3));
+  document.getElementById("tree-me-clear")!.addEventListener("click", () => changeMe(null));
   youngerButton.addEventListener("click", () => goTo({ down: readView().down + 1 }));
   startButton.addEventListener("click", () => {
     hasMoved = false;

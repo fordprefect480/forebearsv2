@@ -1273,8 +1273,26 @@ button.button { border: 0; cursor: pointer; }
 
 .tree-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: center; min-height: 4rem; padding: 0.5rem var(--page-padding); border-top: 2px solid var(--rule); }
 .tree-tools { display: flex; gap: 0.5rem; margin-right: auto; }
-@media (max-width: 47.99rem) { .tree-controls { padding-inline: 0.5rem; } }
+/* Just narrow enough for one row on most phones. */
+@media (max-width: 47.99rem) { .tree-controls { padding-inline: 0.5rem; } .tree-controls > .quiet-button { padding-inline: 0.5rem; } }
 @media (min-width: 48rem) { .tree-controls { position: relative; } .tree-tools { position: absolute; left: var(--page-padding); } }
+/* Who the reader is. The cross is in the same tab as the name, so that it is clear what it clears. */
+.tree-me { display: flex; gap: 0.15rem 0.6rem; align-items: center; min-width: 0; max-width: 100%; margin: 0; white-space: nowrap; color: #565e6c; font-size: 1.125rem; line-height: 1.25; }
+.tree-me[hidden] { display: none; }
+.tree-me-tab { display: flex; align-items: center; min-width: 0; max-width: 100%; border-radius: 0 0.6rem 0.6rem 0; background: var(--person-tint); color: var(--ink); }
+.tree-me b { min-width: 0; padding-left: 0.6rem; overflow: hidden; text-overflow: ellipsis; }
+.tree-me button { position: relative; display: grid; flex: none; place-items: center; width: 2.1rem; height: 1.9rem; padding: 0; border: 0; border-radius: 0 0.6rem 0.6rem 0; background: none; color: inherit; cursor: pointer; }
+.tree-me button::before { content: ""; width: 0.9rem; height: 0.9rem; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* The space that can be tapped is larger than the tab. */
+.tree-me button::after { content: ""; position: absolute; inset: -0.45rem -0.35rem; }
+.tree-me button:hover { background: var(--line); color: var(--paper); }
+/* On phones it has a row of its own, which the tree makes room for. */
+@media (max-width: 47.99rem) { .tree-me { flex-basis: 100%; min-height: 2.75rem; } .tree-frame:has(.tree-me:not([hidden])) .tree { height: max(24rem, 100dvh - 18.75rem); } }
+@media (min-width: 48rem) {
+  .tree-me { position: absolute; right: var(--page-padding); flex-direction: column; align-items: flex-start; max-width: calc(100% - 2 * var(--page-padding) - 11rem); }
+  /* Clear of the button in the middle. */
+  .tree-controls:has(#tree-younger:not([hidden])) .tree-me { max-width: calc(50% - var(--page-padding) - 7rem); }
+}
 /* tree.ts removes this. The delay keeps it from flashing while the page loads. */
 .tree-problem { position: absolute; z-index: 3; inset: 6rem var(--page-padding) auto; animation: arrive 1ms 4s both; }
 .tree-zoom { display: flex; border: 2px solid #747c8a; border-radius: 0.6rem; background: var(--paper); overflow: clip; }
@@ -1291,6 +1309,8 @@ button.button { border: 0; cursor: pointer; }
 /* Seen only by someone using the keyboard, where there is room beside the buttons. Screen readers always have it. */
 .tree-help { position: absolute; right: var(--page-padding); max-width: 22rem; line-height: 1.3; opacity: 0; pointer-events: none; }
 .tree-frame:has(.tree-card:focus-visible) .tree-help { opacity: 1; }
+/* They share a place. The Tab key still reaches "Clear", which brings it back. */
+@media (min-width: 64rem) { .tree-frame:has(.tree-card:focus-visible) .tree-me { opacity: 0; } }
 @media (max-width: 63.99rem) { .tree-help { clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; } }
 
 .tree-person {
@@ -1623,7 +1643,7 @@ button.button { border: 0; cursor: pointer; }
   .tree-card { padding-block: 0.3rem 0.2rem; }
   .tree-centre { padding-block: 0.1rem; border: 5px solid Highlight; }
   .tree-person { border-color: CanvasText; }
-  .has-parents::after, .tree-stub::after, .tree-zoom button::before, .tree-person-close::before { background: CanvasText; }
+  .has-parents::after, .tree-stub::after, .tree-zoom button::before, .tree-person-close::before, .tree-me button::before { background: CanvasText; }
   .tree-person-open::after { background: LinkText; }
   .side-tabs a[aria-current] { border: 5px solid Highlight; }
   .line-label::before { border: 2px solid CanvasText; }
