@@ -37,11 +37,6 @@
     readonly unfolded: ReadonlySet<string>;
   }
 
-  /** The number of the chosen side, or null for everyone. */
-  function findChosenSide(): number | null {
-    return Number(document.documentElement.dataset.side) || null;
-  }
-
   function findStart(): string {
     const me = readMe();
     const side = findChosenSide();
@@ -52,9 +47,13 @@
     return isSmallScreen.matches ? 2 : 3;
   }
 
-  // The whole view is in the address, so that Back works and relatives can share it. Their own side still applies.
+  /** The whole view is in the address, so that Back works and relatives can share it. Their own side still applies. */
+  function readAddress(): URLSearchParams {
+    return new URLSearchParams(location.hash.slice(1));
+  }
+
   function readView(): View {
-    const address = new URLSearchParams(location.hash.slice(1));
+    const address = readAddress();
     const person = address.get("person");
     const readCount = (name: string): number => {
       const count = Number.parseInt(address.get(name) ?? "", 10);
@@ -125,7 +124,7 @@
   }
 
   function fillCard(card: HTMLElement, { data }: TreeNode): void {
-    const line = `line-${data.line ?? "none"}`;
+    const line = findLineClass(data.line);
     card.tabIndex = -1;
     card.setAttribute("role", "button");
     if (data.kind !== "person") {
@@ -165,7 +164,7 @@
       name.append(createElement("span", "tree-surname", surname));
     }
 
-    // The panel below the tree says when dates are not known. On every card it would be clutter.
+    // The panel below the tree says when dates are not known. On every card it would be clutter. These words must match PublishedSite.DatesNotKnown.
     const dates = person.dates === "Dates not known" ? undefined : person.dates;
     const facts = dates ?? relationship;
     if (facts !== null) {
@@ -384,7 +383,7 @@
       buttons.append(createButton("quiet-button", "This is not me", () => changeMe(null)));
     }
 
-    personPanel.className = `tree-person line-${person.line ?? "none"}`;
+    personPanel.className = `tree-person ${findLineClass(person.line)}`;
     personPanel.replaceChildren();
     if (person.portrait !== undefined) {
       const photo = document.createElement("img");
@@ -437,7 +436,7 @@
       previousPerson = shownPerson === "" ? null : shownPerson;
       shownPerson = view.person;
       // A link can open the tree without the panel.
-      if (new URLSearchParams(location.hash.slice(1)).get("details") === "closed") {
+      if (readAddress().get("details") === "closed") {
         hidePanel();
       } else {
         openPanel();
@@ -451,7 +450,7 @@
     chart.setCardYSpacing(cardHeight + rowGap + Math.max(0, mostMarriages - 2) * 16 * scale);
     chart.updateData(chosen.nodes).updateMainId(chosen.nodes[0].id)
       .updateTree({ initial: false, tree_position: "inherit", transition_time: duration });
-    const linkedPerson = new URLSearchParams(location.hash.slice(1)).get("person");
+    const linkedPerson = readAddress().get("person");
     unknownNotice.hidden = linkedPerson === null || index.people.has(linkedPerson);
     showPerson(index.people.get(view.person)!);
     const cards = chart.store.getTree().data;
@@ -469,6 +468,12 @@
 
     const centreCard = findCard(chosen.nodes[0].id)!;
     centreCard.tabIndex = 0;
+    restoreFocus(hadFocus, centreCard, nearest);
+    return keepsPlace ? added : null;
+  }
+
+  /** @param nearest The nearest of the people who were added, if any were. */
+  function restoreFocus(hadFocus: boolean, centreCard: HTMLElement, nearest: F3Card | undefined): void {
     // Drawing may also have removed or hidden whatever the keyboard was on, such as when someone goes back.
     const focused = document.activeElement;
     const focusedCard = focused?.closest<HTMLElement>(".tree-card") ?? null;
@@ -481,8 +486,6 @@
       isDrawing = false;
       focusNext = null;
     }
-
-    return keepsPlace ? added : null;
   }
 
   /** Keeps the tree still, and moves it only as far as it takes to see the nearest of the people who were added. */
@@ -619,7 +622,7 @@
 
   // The side may have changed with it. Whoever is at the centre stays there, even if they were only the usual start.
   addEventListener(meChangeEvent, () => {
-    if (!new URLSearchParams(location.hash.slice(1)).has("person")) {
+    if (!readAddress().has("person")) {
       try {
         history.replaceState(history.state, "", `#person=${shownPerson}`);
       } catch {

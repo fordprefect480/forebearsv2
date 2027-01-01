@@ -153,7 +153,6 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
         return new PublishedPlace(
             place.GrampsId,
             page,
-            page.Title,
             FindVisiblePath(place).Skip(1).Select(LinkByShortName).ToList(),
             placesWithin.OrderBy(inner => inner.Name, StringComparer.OrdinalIgnoreCase).Select(LinkByShortName).ToList(),
             events

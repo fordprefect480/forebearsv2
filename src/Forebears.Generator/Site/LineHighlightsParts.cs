@@ -42,7 +42,7 @@ public static class LineHighlightsParts
             <li class="life">
             <div class="life-name">{PageParts.RenderPersonLink(person.Link, "")}{Html.IfAny(person.Link.Dates, dates => Html.Of($"<p>{YearText.Shorten(dates)}</p>"))}</div>
             <div class="life-span" aria-hidden="true"><span class="{(to > from ? "life-bar" : "life-dot")}" style="--from: {scale.FindPosition(from)}; --to: {scale.FindPosition(to)}"></span></div>
-            {Html.IfAny(person.Portrait, portrait => Html.Of($"""<a class="life-photo" href="{person.Link.Page.Path}" tabindex="-1" aria-hidden="true"><img src="{PageParts.PortraitPath(portrait, "")}" width="{portrait.Width}" height="{portrait.Height}" loading="lazy" alt=""></a>"""))}
+            {Html.IfAny(person.Portrait, portrait => Html.Of($"""<a class="life-photo" href="{person.Link.Page.Path}" tabindex="-1" aria-hidden="true">{PageParts.RenderFace(portrait, "")}</a>"""))}
             </li>
 
             """);

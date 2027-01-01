@@ -33,7 +33,7 @@ public class TimelineTests
     [Fact]
     public void Four_military_events_in_a_row_share_a_heading_and_other_events_stay_outside()
     {
-        var html = PageParts.RenderTimeline(
+        var html = TimelineParts.Render(
         [
             Event("Education", 1907),
             Service("Enlisted", 1939), Service("Sailed", 1940), Service("Promoted", 1940), Service("Wounded", 1941),
@@ -67,7 +67,7 @@ public class TimelineTests
     [Fact]
     public void Every_event_shows_its_year_beside_it_or_in_its_date()
     {
-        var html = PageParts.RenderTimeline(
+        var html = TimelineParts.Render(
         [
             Event("Enlisted", 1916),
             Event("Sailed", 1916),
@@ -106,7 +106,7 @@ public class TimelineTests
     [Fact]
     public void The_line_ends_at_death_and_unclear_years_are_listed_below()
     {
-        var html = PageParts.RenderTimeline(
+        var html = TimelineParts.Render(
         [
             Event("Born", 1901),
             Period("Worked", 1919, 1964),
@@ -131,7 +131,7 @@ public class TimelineTests
     {
         var partner = new PersonLink("I0002", "Beatrice Birch", null, null);
 
-        var html = PageParts.RenderTimeline([Event(type, 1927) with { Partner = partner }]).ToString();
+        var html = TimelineParts.Render([Event(type, 1927) with { Partner = partner }]).ToString();
 
         Assert.Contains($"{expected} <a class=\"person line-none\" href=\"../people/I0002.html\">Beatrice Birch</a>", html);
     }
@@ -144,7 +144,7 @@ public class TimelineTests
     [InlineData("Burial", "Plot 14", "Burial", "<p class=\"event-about\">Plot 14</p>")]
     public void Events_are_named_by_what_happened_if_that_is_clear(string type, string? description, string title, string details)
     {
-        var html = PageParts.RenderTimeline([new PublishedEvent(type, null, "1927", null, description, []) { Year = 1927 }]).ToString();
+        var html = TimelineParts.Render([new PublishedEvent(type, null, "1927", null, description, []) { Year = 1927 }]).ToString();
 
         Assert.Contains($"<h3 class=\"event-title\">{title}</h3>", html);
         Assert.Equal(details, html.Split("</h3>")[1].Split("</div>")[0].Trim());
@@ -155,7 +155,7 @@ public class TimelineTests
     {
         const string Description = "Sailed on a long voyage to visit an uncle, two cousins and a good many old friends";
 
-        var html = PageParts.RenderTimeline([new PublishedEvent("Travel", null, "1927", null, Description, []) { Year = 1927 }]).ToString();
+        var html = TimelineParts.Render([new PublishedEvent("Travel", null, "1927", null, Description, []) { Year = 1927 }]).ToString();
 
         Assert.Contains($"<h3 class=\"event-title\">{Description}</h3>", html);
         Assert.Equal("<p class=\"event-when\"><span class=\"event-type\">Travel</span></p>", html.Split("</h3>")[1].Split("</div>")[0].Trim());
@@ -166,12 +166,12 @@ public class TimelineTests
     [InlineData("April 1907", "<span class=\"event-type\">Education,</span> April 1907")]
     [InlineData("3 May 1907", "<span class=\"event-type\">Education,</span> 3 May 1907")]
     public void The_type_and_date_read_as_one_line(string date, string expected) =>
-        Assert.Contains($">{expected}</p>", PageParts.RenderTimeline([new PublishedEvent("Education", null, date, null, "Public School", []) { Year = 1907 }]).ToString());
+        Assert.Contains($">{expected}</p>", TimelineParts.Render([new PublishedEvent("Education", null, date, null, "Public School", []) { Year = 1907 }]).ToString());
 
     [Fact]
     public void Only_the_first_photo_of_an_event_is_beside_it()
     {
-        var html = PageParts.RenderTimeline(
+        var html = TimelineParts.Render(
             [Event("Occupation", 1925) with { Photos = [new PublishedImage("O1.jpg", "The workshop", 800, 600), new PublishedImage("O2.jpg", null, 800, 600)] }],
             new PageLink("people/I1.html", "Arthur Ashford")).ToString();
 
@@ -182,7 +182,7 @@ public class TimelineTests
     [Fact]
     public void Only_a_long_note_has_more_to_show()
     {
-        var html = PageParts.RenderTimeline([Event("Travel", 1929) with { Notes = [new PublishedNote("He loved the sea.\n\n", []), new PublishedNote(new string('a', 300), [])] }]).ToString();
+        var html = TimelineParts.Render([Event("Travel", 1929) with { Notes = [new PublishedNote("He loved the sea.\n\n", []), new PublishedNote(new string('a', 300), [])] }]).ToString();
 
         Assert.Contains("<div class=\"note\">He loved the sea.</div>", html);
         Assert.Contains("<div class=\"note\"><span class=\"note-start\">aaa", html);
@@ -220,7 +220,7 @@ public class TimelineTests
     [Fact]
     public void Only_events_with_a_place_have_a_pin()
     {
-        var html = PageParts.RenderTimeline([Event("Birth", 1901) with { Place = new PageLink("places/P1.html", "Wattle Creek") }, Event("Travel", 1929)]).ToString();
+        var html = TimelineParts.Render([Event("Birth", 1901) with { Place = new PageLink("places/P1.html", "Wattle Creek") }, Event("Travel", 1929)]).ToString();
 
         Assert.Contains("<p class=\"event-place\"><a href=\"../places/P1.html\">Wattle Creek</a></p>", html);
         Assert.Single(html.Split("event-place").Skip(1));
@@ -239,7 +239,7 @@ public class TimelineTests
     [Fact]
     public void Events_in_a_row_show_a_shared_year_once()
     {
-        var html = PageParts.RenderTimeline([Event("Born", 1901), Event("Baptised", 1901), Event("Married", 1927), Event("Moved", 1901)]).ToString();
+        var html = TimelineParts.Render([Event("Born", 1901), Event("Baptised", 1901), Event("Married", 1927), Event("Moved", 1901)]).ToString();
 
         Assert.Equal(
             ["", " repeated", "", ""],
@@ -249,7 +249,7 @@ public class TimelineTests
     [Fact]
     public void Ages_go_under_the_year_and_are_shown_again_only_if_they_change()
     {
-        var html = PageParts.RenderTimeline(
+        var html = TimelineParts.Render(
         [
             Event("Married", 1927) with { Age = 25 },
             Event("Moved", 1927) with { Age = 25 },

@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Forebears.Generator.Gramps;
 using Forebears.Generator.Publishing;
 using Forebears.Generator.Reporting;
@@ -33,6 +34,9 @@ internal static class Samples
         };
         return ReportData.Create(GrampsXmlReader.Read(new MemoryStream(Encoding.UTF8.GetBytes(xml))), settings, Today, mediaFolder).Site;
     }
+
+    /// <summary>Reads the data back out of a script that the generator writes for the browser.</summary>
+    public static JsonElement ReadDataScript(string script) => JsonDocument.Parse(script[(script.IndexOf('=') + 1)..].TrimEnd().TrimEnd(';')).RootElement;
 
     public static PublishedPerson FindPerson(this PublishedSite site, string grampsId) =>
         site.People.Single(person => person.Link.GrampsId == grampsId);

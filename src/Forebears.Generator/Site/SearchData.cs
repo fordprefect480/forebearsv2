@@ -1,21 +1,13 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
 
 /// <summary>
-/// The names that search looks through. It is a script, not a data file, because browsers do not let a page
-/// opened from a folder load data files. Like the templates, it sees only what may be published.
+/// The names that search looks through. Like the templates, it sees only what may be published. search-matching.ts describes
+/// the same data for the browser's code, so change both together.
 /// </summary>
 public static class SearchData
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
-
     public static string Create(PublishedSite site)
     {
         var data = new
@@ -42,6 +34,6 @@ public static class SearchData
                 Page = place.Page.Path,
             }),
         };
-        return $"const searchData = {JsonSerializer.Serialize(data, SerializerOptions)};\n";
+        return DataScript.Create("searchData", data);
     }
 }

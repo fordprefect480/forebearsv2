@@ -6,7 +6,7 @@
   function showMe(): void {
     const card = readMeCard();
     menu.classList.toggle("has-me", card !== null);
-    menu.querySelector(".me-tab")!.className = `me-tab line-${card?.line ?? "none"}`;
+    menu.querySelector(".me-tab")!.className = `me-tab ${findLineClass(card?.line)}`;
     menu.querySelectorAll<HTMLElement>(".me-name").forEach(name => {
       name.textContent = card?.name ?? "";
       // A long name may be cut off.

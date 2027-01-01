@@ -38,7 +38,7 @@ public static partial class DailyPeople
     }
 
     private static List<Anniversary> FindAnniversaries(PublishedPerson person) => person.Events
-        .Where(lifeEvent => lifeEvent.IsBirth || (lifeEvent.Child is null && lifeEvent.Title == "Marriage"))
+        .Where(lifeEvent => lifeEvent.IsBirth || lifeEvent.IsMarriage)
         .Where(lifeEvent => lifeEvent.Date is not null && ExactDay().IsMatch(lifeEvent.Date) && lifeEvent.Start is { } start && start.First == start.Last)
         .Select(lifeEvent => new Anniversary(lifeEvent.Start!.Value.First, lifeEvent.IsBirth ? "Born" : lifeEvent.Partner is null ? "Married" : $"Married {lifeEvent.Partner.Name}"))
         .ToList();

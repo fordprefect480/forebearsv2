@@ -1,5 +1,6 @@
 using System.Globalization;
 using Forebears.Generator.Publishing;
+using Forebears.Generator.Settings;
 
 namespace Forebears.Generator.Site;
 
@@ -66,36 +67,42 @@ public static class PageLayout
     {
         return Html.Of($"""
             <details class="chosen-side">
-            <summary><span class="chosen-names"><span><span class="for-side for-screen-readers" data-for="1 2 3 4 everyone">Showing: </span>{Html.Each(site.Lines, line => RenderName(line.Name, line, line.Number.ToString(CultureInfo.InvariantCulture)))}{RenderName("Everyone", null, "everyone")}<span class="for-side" data-for="none">Choose your side of the family</span></span><span class="for-me"><span class="for-screen-readers">. You are </span><span class="me-name"></span></span></span></summary>
+            <summary><span class="chosen-names"><span><span class="for-side for-screen-readers" data-for="{string.Join(" ", Enumerable.Range(1, LineColours.Count))} everyone">Showing: </span>{Html.Each(site.Lines, line => RenderName(line.Name, line))}{RenderName("Everyone", null)}<span class="for-side" data-for="none">Choose your side of the family</span></span><span class="for-me"><span class="for-screen-readers">. You are </span><span class="me-name"></span></span></span></summary>
             <div class="side-menu">
             <p class="for-me">You are <span class="me-tab"><b class="me-name"></b><button type="button" aria-label="This is not me" title="This is not me"></button></span></p>
             <p class="for-no-me"><a href="{pathToRoot}{FindMePath}">Who are you?</a></p>
             <p class="side-menu-heading" id="side-menu-heading">Show</p>
             <ul aria-labelledby="side-menu-heading">
-            {Html.Each(site.Lines, line => RenderChoice(line.Name, line, line.Number.ToString(CultureInfo.InvariantCulture)))}
-            {RenderChoice("Everyone", null, "everyone")}
+            {Html.Each(site.Lines, line => RenderChoice(line.Name, line))}
+            {RenderChoice("Everyone", null)}
             </ul>
             </div>
             </details>
             """);
 
-        Html RenderName(string name, FamilyLine? line, string side) =>
-            Html.Of($"""<span class="line-label for-side {LineClass(line)}" data-for="{side}">{name}</span>""");
+        Html RenderName(string name, FamilyLine? line) =>
+            Html.Of($"""<span class="line-label for-side {LineClass(line)}" data-for="{SideName(line)}">{name}</span>""");
 
-        Html RenderChoice(string name, FamilyLine? line, string side) => Html.Of($"""
-            <li><a class="{LineClass(line)}" href="{pathToRoot}{HomePath}?side={side}"><span class="line-label">{name}</span> <span class="current-choice for-side" data-for="{side}">Showing</span></a></li>
+        Html RenderChoice(string name, FamilyLine? line) => Html.Of($"""
+            <li><a class="{LineClass(line)}" href="{SideLink(line, pathToRoot)}"><span class="line-label">{name}</span> <span class="current-choice for-side" data-for="{SideName(line)}">Showing</span></a></li>
 
             """);
     }
 
     /// <summary>Repeats a template for each side, then for everyone. The styles show only the reader's own.</summary>
     public static Html ForEachSide(PublishedSite site, Func<FamilyLine?, string, Html> template) => Html.Join(site.Lines
-        .Select(line => template(line, line.Number.ToString(CultureInfo.InvariantCulture)))
+        .Select(line => template(line, SideName(line)))
         .Append(template(null, ForEveryone)));
 
     public static string CountPeople(int count) => count == 1 ? "1 person" : $"{count} people";
 
-    public static string LineClass(FamilyLine? line) => line is { Number: <= 4 } ? $"line-{line.Number}" : "line-none";
+    public static string LineClass(FamilyLine? line) => line is null ? "line-none" : $"line-{line.Number}";
+
+    /// <summary>What the address, the styles and side.ts call a side, such as "2". Null is for everyone.</summary>
+    public static string SideName(FamilyLine? line) => line?.Number.ToString(CultureInfo.InvariantCulture) ?? "everyone";
+
+    /// <summary>Opens the side's home page, and makes it the side that the site shows.</summary>
+    public static string SideLink(FamilyLine? line, string pathToRoot) => $"{pathToRoot}{HomePath}?side={SideName(line)}";
 
     /// <summary>A line's colour, always with its name so that colour is never the only clue.</summary>
     public static Html LineLabel(FamilyLine line) =>

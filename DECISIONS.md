@@ -149,6 +149,12 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **Limits:** it is never shown by itself, and is left out if the person's name is private.
 - **Turned down:** "sibling", which publishes nothing new but has no everyday match for "aunt or uncle".
 
+### Stop the build if a living person's details would show
+**1 Jan 2027.** Claude added this while tidying the code. After the privacy rules have run, a separate check (`LivingDetailsCheck`) looks at every living person's page and at the family pages they are on. If any says more than it may, no website is written.
+
+- **Why:** the rules run in many places, and a new kind of detail could be added without one. The check lists what is allowed, so anything new stops the build until someone allows it on purpose.
+- **Not covered:** words inside notes and titles, place and source pages, and people who are private but not living.
+
 ### Leave out links to OneDrive
 **30 Dec 2026.** The owner asked for this. The links are for the owner's own research, and could let any reader open those files.
 

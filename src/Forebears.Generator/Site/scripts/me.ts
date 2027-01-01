@@ -61,6 +61,16 @@ function createMeCard({ name, line }: MeCard): string {
   return JSON.stringify({ name, line });
 }
 
+/** The number of the side that the site shows, which side.ts puts on the page. Null for everyone. */
+function findChosenSide(): number | null {
+  return Number(document.documentElement.dataset.side) || null;
+}
+
+/** The class that gives something the colour of a side. Must match PageLayout.LineClass. */
+function findLineClass(line: number | undefined): string {
+  return `line-${line ?? "none"}`;
+}
+
 /** Someone from several sides sees everyone, because one side would hide some of their own family. */
 function findSideOf(branches: readonly number[]): string {
   return branches.length === 1 ? String(branches[0]) : "everyone";

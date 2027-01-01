@@ -20,7 +20,7 @@ public static class PersonPage
         person.Link.Line,
         RenderIntroduction(person, site),
         [
-            new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(person.Events, person.Link.Page)),
+            new PageSection("timeline", "Timeline", "Timeline", TimelineParts.Render(person.Events, person.Link.Page)),
             new PageSection("map", "Map", "Map", LifeMapParts.Render(person)),
             new PageSection("notes", "Notes", "Notes", RenderNotes(person)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Page)),
@@ -58,7 +58,7 @@ public static class PersonPage
 
     /// <summary>Only living people can be reading. It is hidden once a reader has said who they are.</summary>
     private static Html RenderThisIsMe(PersonLink person) => Html.Of($"""
-        <p class="this-is-me" id="this-is-me" data-name="{person.Name}"{Html.IfAny(person.Line, line => Html.Of($" data-line=\"{line.Number}\""))} data-sides="{string.Join(" ", person.Branches.ToList())}" hidden><button class="quiet-button" type="button">This is me</button></p>
+        <p class="this-is-me" id="this-is-me" data-name="{person.Name}"{Html.IfAny(person.Line, line => Html.Of($" data-line=\"{line.Number}\""))} data-sides="{person.Branches}" hidden><button class="quiet-button" type="button">This is me</button></p>
         """);
 
     /// <summary>A photo with too few pixels to fill the space is shown at about its own size.</summary>
@@ -75,10 +75,10 @@ public static class PersonPage
     /// <summary>The closest family in brief. Living people have only their family lists, so they do not need it.</summary>
     private static Html RenderNearestFamily(PublishedPerson person, PublishedSite site)
     {
-        var children = person.Couples.SelectMany(couple => couple.Children).Where(IsOwnFamily).DistinctBy(child => child.GrampsId).ToList();
+        var children = person.Couples.SelectMany(couple => couple.Children).Where(child => child.IsOwnFamily).DistinctBy(child => child.GrampsId).ToList();
         var partners = person.Couples.Select(couple => couple.Partner).OfType<PersonLink>().DistinctBy(partner => partner.GrampsId).ToList();
-        var parents = person.Parents.Where(IsOwnFamily).ToList();
-        var siblings = person.Siblings.Where(IsOwnFamily).ToList();
+        var parents = person.Parents.Where(parent => parent.IsOwnFamily).ToList();
+        var siblings = person.Siblings.Where(sibling => sibling.IsOwnFamily).ToList();
         var groups = Html.Join(
         [
             RenderNearest(parents.Count == 1 ? "Parent" : "Parents", parents),
@@ -104,13 +104,10 @@ public static class PersonPage
 
         // The name follows, so the face needs no description of its own.
         Html RenderNearestName(PersonLink relative) => Html.Of($"""
-            <a href="{PageParts.PathToRoot}{relative.Page.Path}">{Html.IfAny(site.People.FirstOrDefault(other => other.Link.GrampsId == relative.GrampsId)?.Portrait, portrait => Html.Of($"""<img src="{PageParts.PortraitPath(portrait)}" width="{portrait.Width}" height="{portrait.Height}" loading="lazy" alt="">"""))}<span>{relative.Name}</span></a>
+            <a href="{PageParts.PathToRoot}{relative.Page.Path}">{Html.IfAny(site.FindPortrait(relative), portrait => PageParts.RenderFace(portrait))}<span>{relative.Name}</span></a>
 
             """);
     }
-
-    /// <summary>Leaves out step and foster relatives, whose place in the family takes more explaining than there is room for.</summary>
-    private static bool IsOwnFamily(PersonLink relative) => relative.Relationship is null or "adopted" or "adoptive parent";
 
     private static Html RenderFamily(PublishedPerson person, FamilyLine? pageLine)
     {
@@ -138,7 +135,7 @@ public static class PersonPage
     private static Html RenderCouple(PublishedCouple couple, bool hasSeveralCouples, FamilyLine? pageLine)
     {
         var childWord = couple.Children.Count == 1 ? "child" : "children";
-        var isBlendedFamily = couple.Children.Any(child => child.Relationship is "stepchild" or "foster child");
+        var isBlendedFamily = couple.Children.Any(child => child.Relationship is RelationshipWords.Stepchild or RelationshipWords.FosterChild);
         var childrenHeading = isBlendedFamily ? "Children in this family"
             : couple.Partner is not null ? $"Their {childWord}"
             : hasSeveralCouples ? $"Other {childWord}"

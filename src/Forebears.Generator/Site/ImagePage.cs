@@ -1,4 +1,3 @@
-using System.Globalization;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
@@ -41,8 +40,7 @@ public static class ImagePage
         }
 
         var smallWidth = image.Width * SmallImageMaker.SmallSize / Math.Max(image.Width, image.Height);
-        var shape = string.Create(CultureInfo.InvariantCulture, $"{(double)image.Width / image.Height:0.####}");
-        return Html.Of($" srcset=\"{PageParts.SmallImagePath(image)} {smallWidth}w, {PageParts.FullImagePath(image)} {image.Width}w\" sizes=\"(min-width: 48rem) min(60rem, max(22rem, 100vh - 21rem) * {shape}), 100vw\"");
+        return Html.Of($" srcset=\"{PageParts.SmallImagePath(image)} {smallWidth}w, {PageParts.FullImagePath(image)} {image.Width}w\" sizes=\"(min-width: 48rem) min(60rem, max(22rem, 100vh - 21rem) * {PageParts.FormatShape(image)}), 100vw\"");
     }
 
     /// <summary>Goes back to the photo itself, because a page can have many.</summary>

@@ -27,14 +27,14 @@ public static class HomePage
         <p>The site will show that side first. You can still open everyone’s pages, and you can change this at any time.</p>
         <ul class="side-choices">
         {RenderSideChoices(site)}
-        <li class="everyone"><a class="side-choice line-none" href="{PageLayout.HomePath}?side=everyone"><span><b>Show everyone</b></span></a></li>
+        <li class="everyone"><a class="side-choice line-none" href="{PageLayout.SideLink(null, "")}"><span><b>Show everyone</b></span></a></li>
         </ul>
         <p class="find-yourself">Or <a href="{PageLayout.FindMePath}">find yourself by name</a>, and the site will also say how everyone is related to you.</p>
         </div>
         """);
 
     private static Html RenderSideChoices(PublishedSite site) => Html.Each(site.Lines, line => Html.Of($"""
-        <li><a class="side-choice {PageLayout.LineClass(line)}" href="{PageLayout.HomePath}?side={line.Number}"><span><b>{line.Name}</b></span></a></li>
+        <li><a class="side-choice {PageLayout.LineClass(line)}" href="{PageLayout.SideLink(line, "")}"><span><b>{line.Name}</b></span></a></li>
 
         """));
 
@@ -52,7 +52,7 @@ public static class HomePage
     private static Html RenderSide(PublishedSite site, FamilyLine? line, string audience)
     {
         var highlights = line is null ? null : LineHighlights.Find(site, line);
-        var searchBoxId = $"search-{line?.Number.ToString() ?? "everyone"}";
+        var searchBoxId = $"search-{PageLayout.SideName(line)}";
         return Html.Of($"""
             <div class="book home for-side {PageLayout.LineClass(line)}" data-for="{audience}">
             <div class="page">
@@ -143,14 +143,14 @@ public static class HomePage
     private static Html RenderSideTabs(PublishedSite site, FamilyLine? current) => Html.Of($"""
         <nav class="side-tabs needs-script" aria-label="Sides of the family">
         <ul>
-        {Html.Each(site.Lines, line => RenderTab(line.Name, line.Number.ToString(), line, line == current))}
-        {RenderTab("Everyone", "everyone", null, current is null)}
+        {Html.Each(site.Lines, line => RenderTab(line.Name, line, line == current))}
+        {RenderTab("Everyone", null, current is null)}
         </ul>
         </nav>
         """);
 
-    private static Html RenderTab(string name, string side, FamilyLine? line, bool isCurrent) => Html.Of($"""
-        <li><a class="{PageLayout.LineClass(line)}" href="{PageLayout.HomePath}?side={side}"{(isCurrent ? Html.Of($" aria-current=\"page\"") : Html.Empty)}>{name}</a></li>
+    private static Html RenderTab(string name, FamilyLine? line, bool isCurrent) => Html.Of($"""
+        <li><a class="{PageLayout.LineClass(line)}" href="{PageLayout.SideLink(line, "")}"{(isCurrent ? Html.Of($" aria-current=\"page\"") : Html.Empty)}>{name}</a></li>
 
         """);
 }

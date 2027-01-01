@@ -38,7 +38,7 @@ public class PlaceNameTests
     [Fact]
     public void A_short_name_gives_the_country_only_when_it_changes()
     {
-        var html = PageParts.RenderTimeline(FindEvents("_house", "_suburb", "_town", "_street").Select(lifeEvent => lifeEvent with { Title = "Census" }).ToList()).ToString();
+        var html = TimelineParts.Render(FindEvents("_house", "_suburb", "_town", "_street").Select(lifeEvent => lifeEvent with { Title = "Census" }).ToList()).ToString();
 
         var names = html.Split("<span class=\"on-phones\">").Skip(1).Select(part => part.Split("</span>")[0]);
         Assert.Equal(["8 Nut Street, Manchester, England", "Gorton, Manchester", "Nut Street, Manchester, England"], names);
@@ -52,7 +52,7 @@ public class PlaceNameTests
     {
         var home = FindEvents("_suburb").Single();
 
-        var html = PageParts.RenderTimeline([home, home with { Description = "Rooms above the shop" }]).ToString();
+        var html = TimelineParts.Render([home, home with { Description = "Rooms above the shop" }]).ToString();
 
         Assert.Contains("<h3 class=\"event-title\"><a href=\"../places/P5.html\">Gorton<span class=\"on-phones\">, Manchester, England</span></a> <span class=\"title-around on-larger-screens\">Manchester, Lancashire, England, United Kingdom</span></h3>", html);
         Assert.Contains("<p class=\"event-when\"><span class=\"event-type\">Residence</span></p>", html);

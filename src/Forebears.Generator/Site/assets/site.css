@@ -22,6 +22,11 @@
   --ink: #22252b;
   --rule: #cfd4dc;
   --note: #f1f2f4;
+  /* Quiet text. The softer one is only for ages and links that should not compete with what they are beside. */
+  --grey: #565e6c;
+  --soft-grey: #666e7c;
+  --control-border: #747c8a;
+  --field-border: #7b8494;
   --page-padding: clamp(1.25rem, 4vw, 3.5rem);
   --heading-column: 14rem;
   /* Large text stands out by its size, so it needs less weight than bold text at body size. */
@@ -30,7 +35,7 @@
 }
 
 /* lines.css gives each line its colour. LineStyles.cs writes it from the settings. */
-.line-none { --line: #565e6c; --tab-tint: #c9cbd0; --person-tint: #e1e3e8; --desk-tint: var(--desk); }
+.line-none { --line: var(--grey); --tab-tint: #c9cbd0; --person-tint: #e1e3e8; --desk-tint: var(--desk); }
 
 /* The desk takes the colour of the reader's side on every page. Until they choose one, it takes the colour of the page. */
 html[data-side="everyone"], html[data-side="everyone"] body { --desk-tint: var(--desk); }
@@ -114,7 +119,7 @@ a:hover { color: var(--line); text-decoration-thickness: 0.16em; }
   width: fit-content;
   margin-block: 0.25rem;
   padding: 0.45rem 0.9rem;
-  border: 2px solid #747c8a;
+  border: 2px solid var(--control-border);
   border-radius: 0.6rem;
   background: var(--paper);
   font-weight: var(--bold-weight);
@@ -146,7 +151,7 @@ a:hover { color: var(--line); text-decoration-thickness: 0.16em; }
   min-width: 100%;
   max-width: calc(100vw - 2 * var(--page-padding));
   padding: 0.4rem;
-  border: 2px solid #747c8a;
+  border: 2px solid var(--control-border);
   border-radius: 0.6rem;
   background: var(--paper);
 }
@@ -162,7 +167,7 @@ a:hover { color: var(--line); text-decoration-thickness: 0.16em; }
 }
 
 .chosen-side li a:hover { background: var(--person-tint); color: var(--ink); text-decoration: underline; }
-.chosen-side .current-choice { color: #565e6c; }
+.chosen-side .current-choice { color: var(--grey); }
 
 /* Once the reader has said who they are, their name is below the side, in a button of about the same height. */
 .chosen-names { display: grid; min-width: 0; }
@@ -170,9 +175,9 @@ a:hover { color: var(--line); text-decoration-thickness: 0.16em; }
 .has-me .chosen-names { font-size: 1.125rem; }
 /* Under the side's name, past its marker. */
 .chosen-names .for-me { padding-left: calc(1.1em + 0.45em); }
-.chosen-names .me-name { display: block; max-width: 15rem; overflow: hidden; color: #565e6c; font-size: 1rem; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.chosen-names .me-name { display: block; max-width: 15rem; overflow: hidden; color: var(--grey); font-size: 1rem; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
 .chosen-side:not(.has-me) .for-me, .has-me .for-no-me { display: none; }
-.side-menu > p { padding: 0.4rem 0.5rem; color: #565e6c; }
+.side-menu > p { padding: 0.4rem 0.5rem; color: var(--grey); }
 .side-menu > .for-me { display: grid; gap: 0.3rem; justify-items: start; max-width: 22rem; padding-bottom: 0.8rem; }
 .side-menu > .for-no-me a { color: var(--ink); }
 .side-menu > .side-menu-heading { margin-top: 0.2rem; padding-top: 0.6rem; border-top: 2px solid var(--rule); }
@@ -260,7 +265,7 @@ html:not([data-choosing]) .question { display: none; }
   border-radius: inherit;
   border-bottom: 2px solid var(--rule);
   background: var(--note);
-  color: #565e6c;
+  color: var(--grey);
   text-wrap: balance;
 }
 
@@ -363,7 +368,7 @@ html:not([data-choosing]) .question { display: none; }
   padding-top: 0.9rem;
 }
 
-.life-name p { color: #565e6c; font-size: 1.125rem; line-height: 1.4; }
+.life-name p { color: var(--grey); font-size: 1.125rem; line-height: 1.4; }
 .life + .life { margin-top: 0.5rem; }
 /* The name beside it is the same link, so keyboards and screen readers skip this one. */
 .life-photo { grid-area: 1 / 2; }
@@ -402,7 +407,7 @@ html:not([data-choosing]) .question { display: none; }
   min-width: 0;
   min-height: 3.5rem;
   padding: 0.5rem 1rem;
-  border: 2px solid #7b8494;
+  border: 2px solid var(--field-border);
   border-radius: 0.6rem;
   background: var(--paper);
   color: var(--ink);
@@ -469,9 +474,8 @@ h1 {
 .opening :focus-visible { outline-color: var(--paper); }
 .opening .line-label::before { background: var(--paper); }
 .opening-words { padding: 1.5rem var(--page-padding) 2rem; }
-.opening-words h1 { color: var(--paper); font-size: clamp(2rem, 10vw, 3.5rem); }
 /* The dates belong with the name. The summary is a step down in size and weight, and set apart, so that it reads as text. */
-.opening-words h1 { margin-bottom: 0.5rem; }
+.opening-words h1 { margin-bottom: 0.5rem; color: var(--paper); font-size: clamp(2rem, 10vw, 3.5rem); }
 .life-dates { font-size: 1.5625rem; font-weight: var(--large-weight); line-height: 1.25; }
 .summary { max-width: 34rem; margin-top: 1.25rem; line-height: 1.5; text-wrap: pretty; }
 
@@ -610,7 +614,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 
 /* Grey and on the right, so that it is not read as one of the relatives. */
 .family-link { text-align: right; }
-.family-link a:not(:hover) { color: #666e7c; text-decoration-color: #a9afba; text-decoration-thickness: 0.06em; }
+.family-link a:not(:hover) { color: var(--soft-grey); text-decoration-color: #a9afba; text-decoration-thickness: 0.06em; }
 .family-link a, .back-to-top a { display: inline-block; padding-block: 0.5rem; }
 .back-to-top { margin-top: 2.5rem; }
 .back-to-top + .correction { margin-top: 1.5rem; }
@@ -650,10 +654,10 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
  * and how it is known in grey.
  */
 .event-title ~ :is(.event-about, .event-when, .event-place, .shared-with) { margin-top: var(--line-gap, 0.3rem); line-height: 1.35; }
-.event-type, .shared-with > p { color: #565e6c; }
+.event-type, .shared-with > p { color: var(--grey); }
 /* Lighter than elsewhere, so that the names do not outrank what happened. */
 .shared-with .names a.person { font-weight: 500; }
-.title-around { color: #565e6c; font-size: 1.25rem; font-weight: 400; }
+.title-around { color: var(--grey); font-size: 1.25rem; font-weight: 400; }
 @media screen and (max-width: 47.99rem) { .on-larger-screens { display: none; } }
 @media print, (min-width: 48rem) { .on-phones { display: none; } }
 .row .event-title { font-weight: var(--bold-weight); }
@@ -678,10 +682,6 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   background: var(--note);
 }
 
-/*
- * The people at a shared event. The names behind "+ 7 more" join the end of the same list, so everything between
- * the two lists is display: contents. The link then goes, but stays in view while a keyboard is on it.
- */
 /*
  * A link to another site ends with an arrow leaving a box. It is drawn on spaces that cannot wrap away from the
  * address. Screen readers hear words instead.
@@ -720,7 +720,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   /* The padding keeps this easy to tap. */
   margin-block: 0 -0.5rem;
   padding: 0.4rem 1.5rem 0.4rem 0;
-  color: #565e6c;
+  color: var(--grey);
   cursor: pointer;
   font-size: 1.125rem;
   font-weight: var(--large-weight);
@@ -746,6 +746,10 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .event-photo { --largest-height: 20rem; margin-block: 0.8rem 0.4rem; }
 .event-photo img { border-radius: 0.6rem; }
 
+/*
+ * The people at a shared event. The names behind "+ 7 more" join the end of the same list, so everything between
+ * the two lists is display: contents. The link then goes, but stays in view while a keyboard is on it.
+ */
 .names { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; }
 .names li { max-width: 100%; }
 .more-people, .more-people details, .more-people ul, .more-people details[open]::details-content { display: contents; }
@@ -795,13 +799,13 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 /*
  * An event's sources. The closed line is under nearly every event, so it is grey with a thin underline. Open, they
  * sit in a grey panel. Their text is smaller than anywhere else on the site, so that the event still leads.
+ * The button reaches past its words, to be easier to tap, without moving the lines around it.
  */
-/* As high as the date and place above it. The rest of the area to tap is in the space around the line. */
-/* The button reaches past its words, to be easier to tap, without moving the lines around it. */
 .event-sources { margin-block: 0 -0.65rem; }
 .event-sources[open] { margin-bottom: 0; }
 .note + .event-sources { margin-top: 0.1rem; }
 
+/* As high as the date and place above it. The rest of the area to tap is in the space around the line. */
 .event-sources summary {
   position: relative;
   display: flex;
@@ -809,7 +813,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   gap: 0.4rem;
   width: fit-content;
   padding: 0.65rem 0.5rem 0.65rem 0;
-  color: #565e6c;
+  color: var(--grey);
   font-size: 1.125rem;
   cursor: pointer;
   line-height: 1.35;
@@ -827,7 +831,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   border: 1px solid var(--note);
   border-radius: 0.6rem;
   background: var(--note);
-  color: #565e6c;
+  color: var(--grey);
   font-size: 1.125rem;
 }
 
@@ -835,7 +839,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .event-sources li:last-child { padding-bottom: 0; }
 .event-sources li + li { border-top: 1px solid var(--rule); }
 .source-name { color: var(--ink); line-height: 1.4; }
-.source-warning { color: #565e6c; font-style: italic; }
+.source-warning { color: var(--grey); font-style: italic; }
 .event-sources .note { margin-top: 0.3rem; }
 .event-sources .note + .note { margin-top: 1rem; }
 
@@ -939,7 +943,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
  */
 .timeline-age {
   margin: 0.4rem calc(var(--age-spacing) * -1em) 0 0;
-  color: #666e7c;
+  color: var(--soft-grey);
   font-size: max(1.25rem, var(--year-size) * 2.188 / (2.204 + 0.54 * var(--digits) + var(--age-spacing) * (3 + var(--digits))));
   font-weight: 400;
   letter-spacing: calc(var(--age-spacing) * 1em);
@@ -969,7 +973,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 /* The pin is drawn here, so screen readers skip it. Long places wrap beside it, not under it. */
 .event-place { position: relative; padding-left: 1.15rem; }
 
-.event-place a:not(:hover) { color: #565e6c; text-decoration: underline #7d8592 0.06em; }
+.event-place a:not(:hover) { color: var(--grey); text-decoration: underline #7d8592 0.06em; }
 
 .event-place::before {
   content: "";
@@ -978,16 +982,16 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   left: 0;
   width: 0.7em;
   height: 0.92em;
-  background: #666e7c;
+  background: var(--soft-grey);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 1.5 16 21'%3E%3Cpath fill-rule='evenodd' d='M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'/%3E%3C/svg%3E") center / contain no-repeat;
   forced-color-adjust: none;
   print-color-adjust: exact;
 }
 
 /* What follows a death is no longer part of the life, so it is grey and off the line. */
-.after-death .timeline-year { color: #565e6c; }
+.after-death .timeline-year { color: var(--grey); }
 .timeline > .after-death::before { display: none; }
-.timeline > .after-death::after { border: 0.2rem solid #565e6c; background: var(--paper); }
+.timeline > .after-death::after { border: 0.2rem solid var(--grey); background: var(--paper); }
 
 /*
  * A run of military events is a chapter: a heading, then its events, on a pale band. The heading has no dot, because it
@@ -1015,14 +1019,14 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 }
 .run-heading::after { content: ""; position: absolute; inset: 100% 0 auto; height: 0.6rem; background: linear-gradient(var(--band), transparent); }
 .run-heading h3 { font-size: 1.375rem; font-weight: var(--bold-weight); }
-.run-heading p { color: #565e6c; font-size: 1.25rem; }
+.run-heading p { color: var(--grey); font-size: 1.25rem; }
 /* Keeps a link reached by keyboard clear of the heading. */
 .run-events :is(a, summary) { scroll-margin-top: 5rem; }
 .event-run .bar { box-shadow: -0.15rem 0 var(--band), 0.15rem 0 var(--band); }
 .event-run .bar-start { box-shadow: none; }
 /* The band starts beside the end of the event before it, where white sides would show. */
 .timeline > li:has(+ .event-run):not(:has(> .bar-link)) > .bar { box-shadow: none; }
-.event-run .timeline-age { color: #565e6c; }
+.event-run .timeline-age { color: var(--grey); }
 .run-events { --event-gap: 1.75rem; isolation: auto; grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
 .timeline > .event-run:not(:first-child) > .run-events > li:first-child::before { margin-top: 0; }
 .run-events > li:last-child { --event-gap: inherit; }
@@ -1108,7 +1112,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .more-places summary::-webkit-details-marker { display: none; }
 .life-place { flex: 1; min-width: 0; }
 .life-place-name a { font-weight: var(--bold-weight); }
-.life-place-around, .life-place-facts { color: #565e6c; }
+.life-place-around, .life-place-facts { color: var(--grey); }
 
 /* Photos and scans */
 
@@ -1143,7 +1147,7 @@ figure a:hover img { outline: 0.2rem solid var(--line); outline-offset: 0.2rem; 
 .photos img { border-radius: 0.6rem; }
 .scans img { border: 2px solid var(--rule); }
 /* Small and grey, so that the photo comes first. */
-figcaption { margin-top: 0.5rem; color: #565e6c; font-size: 1.125rem; line-height: 1.4; }
+figcaption { margin-top: 0.5rem; color: var(--grey); font-size: 1.125rem; line-height: 1.4; }
 
 /*
  * Many photos. Growing each one by its shape gives every photo in a row the same height, without cropping any. The
@@ -1177,7 +1181,7 @@ figcaption { margin-top: 0.5rem; color: #565e6c; font-size: 1.125rem; line-heigh
 .photo-steps:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.75rem; align-items: center; margin-top: 1.25rem; }
 .photo-steps p { grid-column: 1 / -1; }
 .photo-steps .button { text-align: center; }
-.photo-steps .unavailable { background: var(--note); color: #666e7c; }
+.photo-steps .unavailable { background: var(--note); color: var(--soft-grey); }
 .large-scan { overflow-x: auto; border: 2px solid var(--rule); }
 .large-scan img { width: auto; min-width: min(50rem, 250%); max-width: none; }
 
@@ -1211,14 +1215,9 @@ button.button { border: 0; cursor: pointer; }
 
 .button:hover { color: var(--paper); }
 
-/*
- * The tree. Each person is a soft tab in the tint of their line, as links to people are everywhere else, and the person
- * at the centre has the full colour. tree.ts has the size of a card too, because it sets the space between them.
- */
-
 .quiet-button {
   padding: 0.45rem 0.9rem;
-  border: 2px solid #747c8a;
+  border: 2px solid var(--control-border);
   border-radius: 0.6rem;
   background: var(--paper);
   color: var(--ink);
@@ -1228,6 +1227,11 @@ button.button { border: 0; cursor: pointer; }
 }
 
 .quiet-button:hover { border-color: var(--ink); }
+
+/*
+ * The tree. Each person is a soft tab in the tint of their line, as links to people are everywhere else, and the person
+ * at the centre has the full colour. tree.ts has the size of a card too, because it sets the space between them.
+ */
 
 .tree-page { max-width: none; padding-top: 0; }
 .tree-page > .notice { margin-block: 1.25rem; }
@@ -1241,7 +1245,7 @@ button.button { border: 0; cursor: pointer; }
 #f3Canvas:active { cursor: grabbing; }
 .main_svg { display: block; width: 100%; height: 100%; }
 .f3-nav-cont { display: none; }
-.links_view .link { fill: none; stroke: #7b8494; stroke-width: 2px; }
+.links_view .link { fill: none; stroke: var(--field-border); stroke-width: 2px; }
 
 .tree-card {
   display: flex;
@@ -1294,7 +1298,7 @@ button.button { border: 0; cursor: pointer; }
 @media (min-width: 48rem) { .tree-controls { position: relative; } .tree-tools { position: absolute; left: var(--page-padding); } }
 /* tree.ts removes this. The delay keeps it from flashing while the page loads. */
 .tree-problem { position: absolute; z-index: 3; inset: 6rem var(--page-padding) auto; animation: arrive 1ms 4s both; }
-.tree-zoom { display: flex; border: 2px solid #747c8a; border-radius: 0.6rem; background: var(--paper); overflow: clip; }
+.tree-zoom { display: flex; border: 2px solid var(--control-border); border-radius: 0.6rem; background: var(--paper); overflow: clip; }
 .tree-zoom button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .tree-zoom button + button { border-left: 2px solid var(--rule); }
 .tree-zoom button:hover { background: var(--note); }
@@ -1504,9 +1508,9 @@ button.button { border: 0; cursor: pointer; }
   .face { width: 6rem; height: 7rem; }
 }
 
-@media (min-width: 64rem) { .tree { height: max(24rem, 100dvh - 9.5rem); } }
-
 @media (min-width: 64rem) {
+  .tree { height: max(24rem, 100dvh - 9.5rem); }
+
   .site-header { max-width: 83rem; margin-inline: auto; padding-inline: 2rem; }
 
   .book {

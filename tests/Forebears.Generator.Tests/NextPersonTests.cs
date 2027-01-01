@@ -32,7 +32,7 @@ public sealed class NextPersonTests
     {
         var dan = Someone(Dan) with { Parents = [Amy with { Relationship = relationship }] };
 
-        Assert.Equal(expected, NextPersonChooser.AddTo([dan, Someone(Amy)], _ => gender)[0].Next?.Connection);
+        Assert.Equal(expected, Choose(dan, Someone(Amy, gender))[0].Next?.Connection);
     }
 
     [Fact]
@@ -43,12 +43,12 @@ public sealed class NextPersonTests
     }
 
     [Fact]
-    public void A_living_relative_is_never_next_and_their_gender_is_never_looked_up()
+    public void A_living_relative_is_never_next()
     {
         var dan = Someone(Dan) with { Parents = [Amy], Couples = [new PublishedCouple(null, [Evan], null)] };
         var amy = Someone(Amy) with { IsTreatedAsLiving = true };
 
-        var people = NextPersonChooser.AddTo([dan, amy, Someone(Evan)], id => id == "I2" ? throw new InvalidOperationException() : Gender.Male);
+        var people = Choose(dan, amy, Someone(Evan, Gender.Male));
 
         Assert.Equal(new NextPerson(Evan, "Dan’s son"), people[0].Next);
     }
@@ -156,7 +156,7 @@ public sealed class NextPersonTests
     }
 
     private static NextPerson? ChooseFor(PublishedFamily family, params PublishedPerson[] people) =>
-        NextPersonChooser.AddTo([family], people, _ => Gender.Female)[0].Next;
+        NextPersonChooser.AddTo([family], people.Select(person => person with { Gender = Gender.Female }).ToList())[0].Next;
 
     private static PublishedFamily Family(PersonLink[] partners, PersonLink[] children) => new()
     {
@@ -167,13 +167,14 @@ public sealed class NextPersonTests
         Children = children,
     };
 
-    private static List<PublishedPerson> Choose(params PublishedPerson[] people) => NextPersonChooser.AddTo(people, _ => Gender.Unknown);
+    private static List<PublishedPerson> Choose(params PublishedPerson[] people) => NextPersonChooser.AddTo(people);
 
     private static PersonLink Link(string id, string name) => new(id, name, null, null);
 
-    private static PublishedPerson Someone(PersonLink link) => new()
+    private static PublishedPerson Someone(PersonLink link, Gender gender = Gender.Unknown) => new()
     {
         Link = link,
+        Gender = gender,
         Surname = link.Name.Split(' ')[^1],
         HasPublicName = true,
         Summary = "Carpenter.",

@@ -164,7 +164,7 @@ public class PrivacyRuleTests
         // Line breaks are left out, because they differ and nobody sees them.
         static string RenderCensus(PublishedSite site)
         {
-            var html = PageParts.RenderTimeline(Dead(site).Events.Where(lifeEvent => lifeEvent.Title == "Census").ToList()).ToString();
+            var html = TimelineParts.Render(Dead(site).Events.Where(lifeEvent => lifeEvent.Title == "Census").ToList()).ToString();
             return Regex.Replace(Regex.Replace(html, """<p class="scan-preview">.*?</p>""", "", RegexOptions.Singleline), @"\s*\n\s*", "");
         }
     }
@@ -272,7 +272,7 @@ public class PrivacyRuleTests
 
         var source = Assert.Single(Dead(site).Events.Single().Sources);
         Assert.Equal((title, null, true), (source.Source.Title, source.Author, source.NamesHiddenPerson));
-        Assert.Equal("To Zoe Quick", Assert.Single(source.Citations).Page);
+        Assert.Equal("To Zoe Quick", Assert.Single(source.Citations).Title);
         Assert.DoesNotContain("source-warning", PersonPage.Render(Dead(site), site).ToString());
         Assert.Contains("source-warning", SourcePage.Render(Assert.Single(site.Sources), site).ToString());
         Assert.Contains(site.Withheld, item => item.Kind == WithheldKind.ShownSourceTitle && item.Item.Contains(title));
@@ -298,7 +298,7 @@ public class PrivacyRuleTests
         var site = BuildWithSource("<stitle>Death register</stitle>", citation: """<noteref hlink="_n"/>""", other: Note("Zoe Quick said so."));
 
         var citation = Assert.Single(Assert.Single(Dead(site).Events.Single().Sources).Citations);
-        Assert.Equal(("To Zoe Quick", true), (citation.Page, citation.NamesHiddenPerson));
+        Assert.Equal(("To Zoe Quick", true), (citation.Title, citation.NamesHiddenPerson));
         Assert.Empty(citation.Notes);
         Assert.DoesNotContain("source-warning", PersonPage.Render(Dead(site), site).ToString());
         Assert.Single(Regex.Matches(SourcePage.Render(Assert.Single(site.Sources), site).ToString(), "source-warning"));

@@ -186,14 +186,8 @@ public sealed class LifeMapTests
     [InlineData("[{x:0,y:0},{x:5,y:5}]", 0, "[[0],[1]]")]
     [InlineData("[{x:0,y:0},{x:60,y:0},{x:35,y:0}]", 38, "[[0],[1,2]]")]
     [InlineData("[]", 38, "[]")]
-    public void Pins_that_would_overlap_are_grouped(string points, int distance, string expected)
-    {
-        var code = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Site", "assets", "scripts", "pin-groups.js"));
-        using var node = Process.Start(new ProcessStartInfo("node", ["-p", $"{code}\nJSON.stringify(groupPins({points}, {distance}))"]) { RedirectStandardOutput = true })!;
-        var output = node.StandardOutput.ReadToEnd().Trim();
-        node.WaitForExit();
-        Assert.Equal(expected, output);
-    }
+    public void Pins_that_would_overlap_are_grouped(string points, int distance, string expected) =>
+        Assert.Equal(expected, BrowserScript.Run(["pin-groups.js"], $"JSON.stringify(groupPins({points}, {distance}))"));
 
     private static void AssertHasNoMap(string page)
     {

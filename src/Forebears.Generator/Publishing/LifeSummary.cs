@@ -14,10 +14,9 @@ public static class LifeSummary
 
     /// <summary>Returns null if there is nothing to say.</summary>
     /// <param name="person">Someone treated as having died, with their events.</param>
-    /// <param name="gender">As recorded in Gramps, for "son" or "daughter".</param>
     /// <param name="birthplace">The town or larger place, such as "Wattle Creek, New South Wales".</param>
     /// <param name="arrival">The country they moved to, if it was not the one they were born in, and the event.</param>
-    public static string? Describe(PublishedPerson person, Gender gender, string? birthplace, (string Country, PublishedEvent Event)? arrival)
+    public static string? Describe(PublishedPerson person, string? birthplace, (string Country, PublishedEvent Event)? arrival)
     {
         // "Married Edith in 1911, had 19 children" would say that all of them were hers.
         var spouses = FindMarriages(person.Events).Select(marriage => marriage.Partner!.GrampsId).ToHashSet();
@@ -25,17 +24,17 @@ public static class LifeSummary
         var sentences = new[]
         {
             OccupationChooser.FindLongest(person.Events),
-            DescribeBirth(person, gender, birthplace),
+            DescribeBirth(person, birthplace),
             isWithMarriages ? null : DescribeChildren(person),
             DescribeLife(person, isWithMarriages, arrival),
         }.OfType<string>().Select(sentence => $"{TextFormat.CapitaliseFirst(sentence).TrimEnd('.')}.").ToList();
         return sentences.Count == 0 ? null : string.Join(" ", sentences);
     }
 
-    private static string? DescribeBirth(PublishedPerson person, Gender gender, string? birthplace)
+    private static string? DescribeBirth(PublishedPerson person, string? birthplace)
     {
         var childCount = person.Siblings.Count(sibling => sibling.Relationship is null) + 1;
-        var family = person.Parents.Count > 0 && childCount >= FewestChildrenToMention ? $"one of {childCount} children" : DescribeParents(person, gender);
+        var family = person.Parents.Count > 0 && childCount >= FewestChildrenToMention ? $"one of {childCount} children" : DescribeParents(person);
 
         // Some births have a place such as "At Sea".
         var birth = birthplace is null ? null
@@ -45,14 +44,14 @@ public static class LifeSummary
     }
 
     /// <summary>Returns, for example, "daughter of William Ashford and Edith Moss". Null unless every parent shown is a birth parent with a name.</summary>
-    private static string? DescribeParents(PublishedPerson person, Gender gender)
+    private static string? DescribeParents(PublishedPerson person)
     {
         if (person.Parents.Count is 0 or > 2 || person.Parents.Any(parent => parent.Relationship is not null || parent.Name == PublishedSite.NameWithheld))
         {
             return null;
         }
 
-        var child = gender switch
+        var child = person.Gender switch
         {
             Gender.Male => "son",
             Gender.Female => "daughter",
@@ -85,7 +84,7 @@ public static class LifeSummary
     }
 
     private static List<PublishedEvent> FindMarriages(IEnumerable<PublishedEvent> events) => events
-        .Where(lifeEvent => lifeEvent is { Title: "Marriage", Partner: not null, Child: null })
+        .Where(lifeEvent => lifeEvent is { IsMarriage: true, Partner: not null })
         .DistinctBy(lifeEvent => lifeEvent.Partner!.GrampsId)
         .ToList();
 

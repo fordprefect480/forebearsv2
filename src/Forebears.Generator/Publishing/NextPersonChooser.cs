@@ -13,20 +13,17 @@ public sealed class NextPersonChooser
     private const int ValueOfPortrait = 6;
 
     private readonly Dictionary<string, PublishedPerson> people;
-    private readonly Func<string, Gender> findGender;
     private readonly Dictionary<string, NextPerson> choices = [];
     private readonly HashSet<string> reached = [];
 
-    private NextPersonChooser(IEnumerable<PublishedPerson> people, Func<string, Gender> findGender)
+    private NextPersonChooser(IEnumerable<PublishedPerson> people)
     {
         this.people = people.ToDictionary(person => person.Link.GrampsId);
-        this.findGender = findGender;
     }
 
-    /// <param name="findGender">As recorded in Gramps, by Gramps ID. It is asked only about people who have died.</param>
-    public static List<PublishedPerson> AddTo(IReadOnlyList<PublishedPerson> people, Func<string, Gender> findGender)
+    public static List<PublishedPerson> AddTo(IReadOnlyList<PublishedPerson> people)
     {
-        var chooser = new NextPersonChooser(people, findGender);
+        var chooser = new NextPersonChooser(people);
         foreach (var person in people.OrderByDescending(IsWorthMeeting).ThenByDescending(MeasureInterest))
         {
             chooser.WalkFrom(person);
@@ -39,9 +36,9 @@ public sealed class NextPersonChooser
     /// A family leads on to the child with the most to show or, if there is none, to one of the couple. Their own
     /// pages then lead on from there, and never back to a family.
     /// </summary>
-    public static List<PublishedFamily> AddTo(IReadOnlyList<PublishedFamily> families, IReadOnlyList<PublishedPerson> people, Func<string, Gender> findGender)
+    public static List<PublishedFamily> AddTo(IReadOnlyList<PublishedFamily> families, IReadOnlyList<PublishedPerson> people)
     {
-        var chooser = new NextPersonChooser(people, findGender);
+        var chooser = new NextPersonChooser(people);
         return families.Select(family => family with { Next = chooser.ChooseFor(family) }).ToList();
     }
 
@@ -49,7 +46,7 @@ public sealed class NextPersonChooser
     {
         var partners = family.Partners.Select(partner => people[partner.GrampsId]).ToList();
         var owner = partners.All(partner => partner.HasPublicName) ? $"{string.Join(" and ", partners.Select(FindShortName))}’s" : "their";
-        var children = family.Children.Select(child => (Link: child, Connection: $"{owner} {Describe(child, "adopted", "daughter", "son", "child")}"));
+        var children = family.Children.Select(child => (Link: child, Connection: $"{owner} {Describe(child, RelationshipWords.Adopted, "daughter", "son", "child")}"));
         var couple = family.Partners.Select(partner => (Link: partner, Connection: DescribeInFamily(family, partner)));
         return FindBest(children) ?? FindBest(couple);
 
@@ -101,26 +98,26 @@ public sealed class NextPersonChooser
     private bool LeadsOnlyTo(PublishedPerson person, PublishedPerson other) =>
         FindRelatives(person).All(relative => relative.Person.Link.GrampsId == other.Link.GrampsId);
 
-    /// <summary>Everyone in the closest family worth meeting, and how to describe them. Step and foster relatives would take more explaining.</summary>
+    /// <summary>Everyone in the closest family worth meeting, and how to describe them.</summary>
     private IEnumerable<(PublishedPerson Person, string Connection)> FindRelatives(PublishedPerson person)
     {
         var owner = DescribeOwner(person);
         var partners = person.Couples.Select(couple => couple.Partner).OfType<PersonLink>().Select(partner => (Link: partner, Connection: DescribePartner(person, partner, owner)));
-        var children = person.Couples.SelectMany(couple => couple.Children).Select(child => (Link: child, Connection: $"{owner} {Describe(child, "adopted", "daughter", "son", "child")}"));
-        var parents = person.Parents.Select(parent => (Link: parent, Connection: $"{owner} {Describe(parent, "adoptive parent", "mother", "father", "parent")}"));
+        var children = person.Couples.SelectMany(couple => couple.Children).Select(child => (Link: child, Connection: $"{owner} {Describe(child, RelationshipWords.Adopted, "daughter", "son", "child")}"));
+        var parents = person.Parents.Select(parent => (Link: parent, Connection: $"{owner} {Describe(parent, RelationshipWords.AdoptiveParent, "mother", "father", "parent")}"));
         var siblings = person.Siblings.Select(sibling => (Link: sibling, Connection: $"{owner} {Describe(sibling, null, "sister", "brother", "sibling")}"));
         return FilterWorthMeeting(partners.Concat(children).Concat(parents).Concat(siblings));
     }
 
     private IEnumerable<(PublishedPerson Person, string Connection)> FilterWorthMeeting(IEnumerable<(PersonLink Link, string Connection)> relatives) => relatives
-        .Where(relative => relative.Link.Relationship is null or "adopted" or "adoptive parent")
+        .Where(relative => relative.Link.IsOwnFamily)
         .DistinctBy(relative => relative.Link.GrampsId)
         .Select(relative => (Person: people[relative.Link.GrampsId], relative.Connection))
         .Where(relative => IsWorthMeeting(relative.Person));
 
     private string DescribePartner(PublishedPerson person, PersonLink partner, string owner)
     {
-        var marriage = person.Events.FirstOrDefault(lifeEvent => lifeEvent is { Title: "Marriage", Child: null } && lifeEvent.Partner?.GrampsId == partner.GrampsId);
+        var marriage = person.Events.FirstOrDefault(lifeEvent => lifeEvent.IsMarriage && lifeEvent.Partner?.GrampsId == partner.GrampsId);
         return marriage is null ? $"{owner} partner"
             : YearText.DescribeWhen(marriage.Date) is { } when ? $"who married {DescribeAsObject(person)} {when}"
             : $"who married {DescribeAsObject(person)}";
@@ -133,9 +130,7 @@ public sealed class NextPersonChooser
 
     private string Describe(PersonLink relative, string? adoption, string female, string male, string other)
     {
-        // Nobody else can be chosen, so nobody else's gender is looked up.
-        var gender = IsWorthMeeting(people[relative.GrampsId]) ? findGender(relative.GrampsId) : Gender.Unknown;
-        var word = gender switch
+        var word = people[relative.GrampsId].Gender switch
         {
             Gender.Female => female,
             Gender.Male => male,

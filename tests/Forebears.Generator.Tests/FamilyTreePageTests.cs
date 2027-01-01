@@ -32,7 +32,7 @@ public sealed class FamilyTreePageTests
             <person handle="_a" id="I1"><gender>M</gender><name type="Birth Name" {namePrivacy}><first>Abe</first><surname>Old</surname></name></person>
             </people>
             """));
-        var person = JsonDocument.Parse(script["const treeData = ".Length..].TrimEnd().TrimEnd(';')).RootElement.GetProperty("people")[0];
+        var person = Samples.ReadDataScript(script).GetProperty("people")[0];
 
         Assert.Equal(expected, person.TryGetProperty("sex", out var sex) ? sex.GetString() : null);
     }
@@ -281,6 +281,5 @@ public sealed class FamilyTreePageTests
         {{expression}}
         """);
 
-    private static JsonElement ReadTreeData() =>
-        JsonDocument.Parse(Script["const treeData = ".Length..].TrimEnd().TrimEnd(';')).RootElement;
+    private static JsonElement ReadTreeData() => Samples.ReadDataScript(Script);
 }

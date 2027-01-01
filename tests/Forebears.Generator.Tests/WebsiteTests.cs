@@ -383,10 +383,10 @@ public sealed class WebsiteTests : IDisposable
     {
         var newspaper = data.Site.Sources.Single(source => source.Page.Title == "The Wattle Creek Courier");
 
-        Assert.Equal(["Page 1", "Page 3"], newspaper.Mentions.Select(mention => mention.Citation!.Page).Order());
+        Assert.Equal(["Page 1", "Page 3"], newspaper.Mentions.Select(mention => mention.Citation!.Title).Order());
         Assert.Equal(
             ["Arthur Ashford", "Arthur Ashford and Beatrice Birch", "Beatrice Birch"],
-            newspaper.Mentions.Single(mention => mention.Citation!.Page == "Page 3").Pages.Select(page => page.Title).Order());
+            newspaper.Mentions.Single(mention => mention.Citation!.Title == "Page 3").Pages.Select(page => page.Title).Order());
         Assert.Single(newspaper.Notes);
     }
 
@@ -413,9 +413,9 @@ public sealed class WebsiteTests : IDisposable
         {
             Assert.Equal(["The Wattle Creek Courier", "St Aidan's Church registers", "Letters to Frank Ashford", "Wedding invitation"], marriage.Sources.Select(source => source.Source.Title));
             var register = Assert.Single(marriage.Sources[1].Citations);
-            Assert.Equal("Marriages, entry 17", register.Page);
+            Assert.Equal("Marriages, entry 17", register.Title);
             Assert.Empty(register.Notes);
-            Assert.Equal(("Shown to Frank Ashford", true), (Assert.Single(marriage.Sources[3].Citations).Page, marriage.Sources[3].Citations[0].NamesHiddenPerson));
+            Assert.Equal(("Shown to Frank Ashford", true), (Assert.Single(marriage.Sources[3].Citations).Title, marriage.Sources[3].Citations[0].NamesHiddenPerson));
             Assert.Equal([false, false, true, false], marriage.Sources.Select(source => source.NamesHiddenPerson));
         });
     }
@@ -442,7 +442,7 @@ public sealed class WebsiteTests : IDisposable
                 "Burials, page 63: Arthur Ashford",
                 "Marriages, entry 17: Arthur Ashford, Arthur Ashford and Beatrice Birch, Beatrice Birch",
             ],
-            register.Mentions.Select(mention => $"{mention.Citation!.Page}: {string.Join(", ", mention.Pages.Select(page => page.Title).Order())}").Order());
+            register.Mentions.Select(mention => $"{mention.Citation!.Title}: {string.Join(", ", mention.Pages.Select(page => page.Title).Order())}").Order());
     }
 
     [Fact]

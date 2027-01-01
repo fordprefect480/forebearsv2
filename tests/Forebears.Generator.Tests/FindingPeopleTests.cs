@@ -245,11 +245,7 @@ public sealed class FindingPeopleTests
         Assert.Contains("I0029, is marked private", exception.Message);
     }
 
-    private JsonElement ReadSearchData()
-    {
-        var script = SearchData.Create(Site);
-        return JsonDocument.Parse(script["const searchData = ".Length..].TrimEnd().TrimEnd(';')).RootElement;
-    }
+    private JsonElement ReadSearchData() => Samples.ReadDataScript(SearchData.Create(Site));
 
     private static PublishedPerson CreatePerson(int number, string? surname) => new()
     {

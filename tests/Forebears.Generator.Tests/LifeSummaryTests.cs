@@ -13,7 +13,7 @@ public sealed class LifeSummaryTests
     {
         var person = Someone([Birth("1901"), Work("Carpenter"), Marriage(Amy, "9 April 1927"), Death("1970", 69)], siblingCount: 4);
 
-        Assert.Equal("Carpenter. Born in Wattle Creek, one of 5 children. Married Amy Moss in 1927 and died aged 69.", LifeSummary.Describe(person, Gender.Female, "Wattle Creek", null));
+        Assert.Equal("Carpenter. Born in Wattle Creek, one of 5 children. Married Amy Moss in 1927 and died aged 69.", LifeSummary.Describe(person, "Wattle Creek", null));
     }
 
     [Fact]
@@ -23,17 +23,17 @@ public sealed class LifeSummaryTests
 
         Assert.Equal(
             "Born in Little Marlow, England. Came to Australia in 1881, married Amy Moss in about 1895, and died aged 77.",
-            LifeSummary.Describe(person, Gender.Female, "Little Marlow, England", ("Australia", Event("Immigration", "3 May 1881"))));
+            LifeSummary.Describe(person, "Little Marlow, England", ("Australia", Event("Immigration", "3 May 1881"))));
     }
 
     [Theory]
     [InlineData("At Sea", "Born at sea.")]
     [InlineData("Atherton, England", "Born in Atherton, England.")]
     public void A_birth_at_sea_reads_naturally(string birthplace, string expected) =>
-        Assert.Equal(expected, LifeSummary.Describe(Someone([]), Gender.Female, birthplace, null));
+        Assert.Equal(expected, LifeSummary.Describe(Someone([]), birthplace, null));
 
     [Fact]
-    public void Nothing_is_said_when_nothing_is_known() => Assert.Null(LifeSummary.Describe(Someone([]), Gender.Female, null, null));
+    public void Nothing_is_said_when_nothing_is_known() => Assert.Null(LifeSummary.Describe(Someone([]), null, null));
 
     [Theory]
     [InlineData("Widow")]
@@ -43,29 +43,29 @@ public sealed class LifeSummaryTests
     [InlineData("Beekeeper (?)")]
     [InlineData("Worked in the office of a very large company that made many things")]
     public void Entries_that_are_not_a_clear_occupation_are_left_out(string description) =>
-        Assert.Null(LifeSummary.Describe(Someone([Work(description)]), Gender.Female, null, null));
+        Assert.Null(LifeSummary.Describe(Someone([Work(description)]), null, null));
 
     [Fact]
     public void The_occupation_recorded_most_often_is_used() =>
-        Assert.Equal("Farmer.", LifeSummary.Describe(Someone([Work("Clerk"), Work("Farmer"), Work("farmer")]), Gender.Female, null, null));
+        Assert.Equal("Farmer.", LifeSummary.Describe(Someone([Work("Clerk"), Work("Farmer"), Work("farmer")]), null, null));
 
     [Theory]
     [InlineData("About 1901", "1970", "Died aged about 69.")]
     [InlineData("1901", "Before 1970", "Died aged about 69.")]
     [InlineData("2 March 1901", "1 May 1970", "Died aged 69.")]
     public void An_age_from_an_uncertain_date_is_uncertain(string birth, string death, string expected) =>
-        Assert.Equal(expected, LifeSummary.Describe(Someone([Birth(birth), Death(death, 69)]), Gender.Female, null, null));
+        Assert.Equal(expected, LifeSummary.Describe(Someone([Birth(birth), Death(death, 69)]), null, null));
 
     [Fact]
     public void Two_marriages_are_named_and_more_are_counted()
     {
         var (beth, cath) = (Link("I3", "Beth Lane"), Link("I4", "Cath Frost"));
 
-        Assert.Equal("Married Amy Moss in 1890, then Beth Lane.", LifeSummary.Describe(Someone([Marriage(Amy, "1890"), Marriage(beth, null)]), Gender.Female, null, null));
+        Assert.Equal("Married Amy Moss in 1890, then Beth Lane.", LifeSummary.Describe(Someone([Marriage(Amy, "1890"), Marriage(beth, null)]), null, null));
         Assert.Equal(
             "Married Amy Moss in 1890, then Beth Lane in 1901, and died aged 59.",
-            LifeSummary.Describe(Someone([Birth("1850"), Marriage(Amy, "1890"), Marriage(beth, "1901"), Death("1909", 59)]), Gender.Female, null, null));
-        Assert.Equal("Married 3 times.", LifeSummary.Describe(Someone([Marriage(Amy, "1890"), Marriage(beth, null), Marriage(cath, "1900")]), Gender.Female, null, null));
+            LifeSummary.Describe(Someone([Birth("1850"), Marriage(Amy, "1890"), Marriage(beth, "1901"), Death("1909", 59)]), null, null));
+        Assert.Equal("Married 3 times.", LifeSummary.Describe(Someone([Marriage(Amy, "1890"), Marriage(beth, null), Marriage(cath, "1900")]), null, null));
     }
 
     [Theory]
@@ -73,13 +73,13 @@ public sealed class LifeSummaryTests
     [InlineData(Gender.Female, "Born in Wattle Creek, daughter of Will Ashford and Edith Moss.")]
     [InlineData(Gender.Unknown, "Born in Wattle Creek, child of Will Ashford and Edith Moss.")]
     public void Parents_are_named_if_the_family_was_small(Gender gender, string expected) =>
-        Assert.Equal(expected, LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", "Will Ashford"), Link("I9", "Edith Moss")] }, gender, "Wattle Creek", null));
+        Assert.Equal(expected, LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", "Will Ashford"), Link("I9", "Edith Moss")], Gender = gender }, "Wattle Creek", null));
 
     [Fact]
     public void Parents_are_not_named_if_one_is_a_step_parent_or_has_no_name()
     {
-        Assert.Null(LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", "Will Ashford") with { Relationship = "stepparent" }] }, Gender.Male, null, null));
-        Assert.Null(LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", PublishedSite.NameWithheld)] }, Gender.Male, null, null));
+        Assert.Null(LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", "Will Ashford") with { Relationship = "stepparent" }] }, null, null));
+        Assert.Null(LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", PublishedSite.NameWithheld)] }, null, null));
     }
 
     [Fact]
@@ -87,9 +87,9 @@ public sealed class LifeSummaryTests
     {
         var (dora, evan, finn) = (Link("I5", "Dora"), Link("I6", "Evan"), Link("I7", "Finn") with { Relationship = "stepchild" });
 
-        Assert.Equal("Had 2 children.", LifeSummary.Describe(Someone([]) with { Couples = [new PublishedCouple(Amy, [dora, evan, finn], null)] }, Gender.Male, null, null));
+        Assert.Equal("Had 2 children.", LifeSummary.Describe(Someone([]) with { Couples = [new PublishedCouple(Amy, [dora, evan, finn], null)] }, null, null));
         Assert.Equal("Married Amy Moss in 1890, had a child, and died aged 59.", LifeSummary.Describe(
-            Someone([Birth("1850"), Marriage(Amy, "1890"), Death("1909", 59)]) with { Couples = [new PublishedCouple(Amy, [dora], null)] }, Gender.Male, null, null));
+            Someone([Birth("1850"), Marriage(Amy, "1890"), Death("1909", 59)]) with { Couples = [new PublishedCouple(Amy, [dora], null)] }, null, null));
     }
 
     [Fact]
@@ -101,7 +101,7 @@ public sealed class LifeSummaryTests
             Couples = [new PublishedCouple(Link("I3", "Beth Lane"), [dora], null), new PublishedCouple(Amy, [evan], null)],
         };
 
-        Assert.Equal("Had 2 children. Married Amy Moss in 1890 and died aged about 59.", LifeSummary.Describe(person, Gender.Male, null, null));
+        Assert.Equal("Had 2 children. Married Amy Moss in 1890 and died aged about 59.", LifeSummary.Describe(person, null, null));
     }
 
     private static PublishedPerson Someone(IReadOnlyList<PublishedEvent> events, int siblingCount = 0) => new()

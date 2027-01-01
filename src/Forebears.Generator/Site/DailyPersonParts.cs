@@ -1,4 +1,3 @@
-using System.Globalization;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
@@ -12,14 +11,14 @@ public static class DailyPersonParts
     /// <summary>The empty place on one side's home page. It is left out if there is nobody to introduce.</summary>
     public static Html RenderPlace(PublishedSite site, FamilyLine line) =>
         DailyPeople.Find(site, line).Count == 0 ? Html.Empty : Html.Of($"""
-            <section class="meet" data-meet="{DescribeSide(line)}" hidden></section>
+            <section class="meet" data-meet="{PageLayout.SideName(line)}" hidden></section>
             """);
 
     /// <summary>One template for each person, however many sides can show them, to keep the page small.</summary>
     public static Html RenderTemplates(PublishedSite site)
     {
         var sidesByPerson = site.Lines
-            .SelectMany(line => DailyPeople.Find(site, line).Select(person => (Side: DescribeSide(line), Entry: person)))
+            .SelectMany(line => DailyPeople.Find(site, line).Select(person => (Side: PageLayout.SideName(line), Entry: person)))
             .GroupBy(entry => entry.Entry.Person.Link.GrampsId)
             .ToDictionary(group => group.Key, group => group.ToList());
 
@@ -34,8 +33,6 @@ public static class DailyPersonParts
                 """);
         });
     }
-
-    private static string DescribeSide(FamilyLine line) => line.Number.ToString(CultureInfo.InvariantCulture);
 
     private static Html RenderPerson(DailyPerson entry)
     {

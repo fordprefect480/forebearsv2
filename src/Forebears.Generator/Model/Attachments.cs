@@ -7,7 +7,7 @@ public sealed record Attachments(IReadOnlyList<MediaItem> Media, IReadOnlyList<N
 }
 
 /// <param name="Path">The path recorded in Gramps, which may be from another computer.</param>
-public sealed record MediaItem(string Handle, string GrampsId, string Path, string MimeType, string? Description)
+public sealed record MediaItem(string Handle, string GrampsId, string Path, string? Description)
 {
     /// <summary>
     /// The part of the photo chosen for the record it is attached to, such as one face in a group. The same photo can

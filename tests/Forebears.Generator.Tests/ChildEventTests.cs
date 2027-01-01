@@ -28,7 +28,7 @@ public sealed class ChildEventTests
         Assert.All(events.Where(lifeEvent => lifeEvent.Child is not null), lifeEvent => Assert.Null(lifeEvent.Partner));
         Assert.Equal(1948, events.Single(lifeEvent => lifeEvent.IsDeath).Year);
         Assert.DoesNotContain(events, lifeEvent => lifeEvent.IsAfterDeath);
-        Assert.Contains("Birth of <a class=\"person line-1\" href=\"../people/I0001.html\">Arthur Ashford</a>", PageParts.RenderTimeline(events).ToString());
+        Assert.Contains("Birth of <a class=\"person line-1\" href=\"../people/I0001.html\">Arthur Ashford</a>", TimelineParts.Render(events).ToString());
     }
 
     [Fact]

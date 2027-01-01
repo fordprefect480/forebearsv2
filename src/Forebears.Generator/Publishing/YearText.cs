@@ -7,6 +7,8 @@ public static partial class YearText
 {
     private const string MonthNames = "January|February|March|April|May|June|July|August|September|October|November|December";
 
+    private const string InOr = "in or ";
+
     /// <summary>Leaves out days and months. Any doubt stays, as in "about 1841".</summary>
     public static string Shorten(string dates)
     {
@@ -31,8 +33,12 @@ public static partial class YearText
         }
 
         // "After 14 March 1990" could still be in 1990, so "after 1990" would be wrong.
-        return years != date.Trim() && BeforeOrAfter().IsMatch(years) ? $"in or {char.ToLowerInvariant(years[0])}{years[1..]}" : years;
+        return years != date.Trim() && BeforeOrAfter().IsMatch(years) ? $"{InOr}{char.ToLowerInvariant(years[0])}{years[1..]}" : years;
     }
+
+    /// <summary>Whether a date says no more than <see cref="ShortenSafely"/> would.</summary>
+    public static bool HasOnlyYears(string date) =>
+        OnlyYears().IsMatch(date.StartsWith(InOr, StringComparison.OrdinalIgnoreCase) ? date[InOr.Length..] : date);
 
     /// <summary>Returns, for example, "in 1927" or "in about 1927". Null if the date is anything less simple.</summary>
     public static string? DescribeWhen(string? date) => FindSingleYear(date) is { } year ? $"in {year}" : null;

@@ -16,11 +16,6 @@ declare const searchData: SearchData;
   // Kept with the page in the browser's history, so that going back from a result shows the same list again.
   let showsAll = history.state?.showsAll === true;
 
-  /** The number of the chosen side, or null for everyone. */
-  function findChosenSide(): number | null {
-    return findsMe ? null : Number(document.documentElement.dataset.side) || null;
-  }
-
   function createElement(tag: string, className: string, ...content: (string | Node)[]): HTMLElement {
     const element = document.createElement(tag);
     element.className = className;
@@ -43,7 +38,7 @@ declare const searchData: SearchData;
   function createPersonItem(person: SearchPerson): HTMLElement {
     const otherName = findMatchingOtherName(person, searchBox.value, showsCloseMatches);
     const link = createLink(person.page, person.name);
-    link.className = `person line-${person.line ?? "none"}`;
+    link.className = `person ${findLineClass(person.line)}`;
     // The colour shows their line. Only screen readers need it in words.
     if (person.line !== undefined) {
       link.append(createElement("span", "for-screen-readers", `, ${searchData.lineNames[person.line - 1]}`));
@@ -113,7 +108,7 @@ declare const searchData: SearchData;
       return;
     }
 
-    const side = findChosenSide();
+    const side = findsMe ? null : findChosenSide();
     const exactMatches = findMatches(searchData, typedText);
     showsCloseMatches = describe(exactMatches).length === 0;
     const { people, places } = showsCloseMatches ? findCloseMatches(searchData, typedText) : exactMatches;

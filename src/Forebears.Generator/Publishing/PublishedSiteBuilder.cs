@@ -10,7 +10,6 @@ namespace Forebears.Generator.Publishing;
 /// </summary>
 public sealed class PublishedSiteBuilder
 {
-
     private readonly IReadOnlyDictionary<Person, BranchMembership> memberships;
     private readonly Dictionary<BranchSettings, FamilyLine> lines;
     private readonly HashSet<Person> livingPeople;
@@ -70,6 +69,8 @@ public sealed class PublishedSiteBuilder
             .SelectMany(family => VisibleChildren(family).Select(child => (child, family)))
             .ToLookup(pair => pair.child, pair => pair.family);
         links = tree.People.Where(person => !person.IsPrivate).ToDictionary(person => person, CreateLink);
+
+        // Families come before people, whose pages link only to families with something to show. The report follows the same order.
         familyPages = publicFamilies.Where(HasPage).ToDictionary(family => family, PublishFamily);
     }
 
@@ -83,9 +84,9 @@ public sealed class PublishedSiteBuilder
         MediaFolder? mediaFolder)
     {
         var builder = new PublishedSiteBuilder(tree, settings, memberships, livingStatuses, mediaFolder);
-        var genders = builder.links.Keys.ToDictionary(person => person.GrampsId, person => person.Gender);
-        var people = NextPersonChooser.AddTo(builder.links.Keys.Select(builder.PublishPerson).ToList(), id => genders[id]);
-        var families = NextPersonChooser.AddTo(builder.familyPages.Values.ToList(), people, id => genders[id]);
+        var people = NextPersonChooser.AddTo(builder.links.Keys.Select(builder.PublishPerson).ToList());
+        var families = NextPersonChooser.AddTo(builder.familyPages.Values.ToList(), people);
+        LivingDetailsCheck.ThrowIfAnyAreShown(people, families, builder.livingPeople.Select(person => person.GrampsId).ToHashSet());
 
         // Places can use sources, so source pages come last.
         var placePages = builder.places.CreatePages(builder.SortByBirth(builder.links.Keys).Select(person => person.GrampsId).ToList());
@@ -168,18 +169,18 @@ public sealed class PublishedSiteBuilder
                 .Concat(events.SelectMany(entry => entry.Event.Attachments.Citations))
                 .Concat(openFamilies.SelectMany(family => family.Attachments.Citations)), links[person].Page),
         };
-        return published with { Summary = Summarise(published, person.Gender, events) };
+        return published with { Summary = Summarise(published, events) };
     }
 
     /// <param name="events">In the same order as the published events.</param>
-    private string? Summarise(PublishedPerson person, Gender gender, List<PersonalEvent> events)
+    private string? Summarise(PublishedPerson person, List<PersonalEvent> events)
     {
         var birthplace = events.FirstOrDefault(entry => entry.IsOwn("Birth"))?.Event.Place;
         var birthCountry = places.FindCountry(birthplace);
         var arrival = events
             .Zip(person.Events, (entry, published) => (Country: places.FindCountry(entry.Event.Place), Event: published, IsArrival: entry.IsOwn("Immigration")))
             .FirstOrDefault(entry => entry.IsArrival && entry.Country is not null && birthCountry is not null && entry.Country != birthCountry);
-        return LifeSummary.Describe(person, gender, places.DescribeTown(birthplace), arrival.Country is null ? null : (arrival.Country, arrival.Event));
+        return LifeSummary.Describe(person, places.DescribeTown(birthplace), arrival.Country is null ? null : (arrival.Country, arrival.Event));
     }
 
     /// <summary>A family needs a visible partner, and someone else to connect them to.</summary>
@@ -225,7 +226,7 @@ public sealed class PublishedSiteBuilder
         }
 
         var events = family.Events
-            .Where(lifeEvent => !lifeEvent.IsPrivate && !hiddenPeopleByEventId[lifeEvent.GrampsId].Any() && !IsForPrivateChild(family, lifeEvent))
+            .Where(lifeEvent => !lifeEvent.IsPrivate && FindReasonToWithhold(family, lifeEvent) is null)
             .ToList();
         var published = namesOnly with
         {
@@ -290,7 +291,7 @@ public sealed class PublishedSiteBuilder
     /// <param name="events">In the same order as the published events.</param>
     private PublishedMarriage? FindMarriage(List<LifeEvent> events, IReadOnlyList<PublishedEvent> publishedEvents) => events
         .Zip(publishedEvents, (lifeEvent, published) => (lifeEvent.Place, Event: published))
-        .Where(entry => entry.Event is { Title: "Marriage", Child: null })
+        .Where(entry => entry.Event.IsMarriage)
         .Select(entry => new PublishedMarriage(YearText.FindSingleYear(entry.Event.Date), places.DescribeTown(entry.Place)))
         .FirstOrDefault();
 
@@ -302,7 +303,7 @@ public sealed class PublishedSiteBuilder
     {
         var relationships = family.ParentLinks
             .Where(link => link.Child == child && links.ContainsKey(link.Parent))
-            .Select(link => (link.Parent, Text: DescribeParentage(link, "child")))
+            .Select(link => (link.Parent, Text: DescribeAsChild(link)))
             .ToList();
         if (relationships.Select(relationship => relationship.Text).Distinct().Count() == 1)
         {
@@ -342,7 +343,7 @@ public sealed class PublishedSiteBuilder
         var death = FindDate("Death");
         return (birth.Text, death.Text) switch
         {
-            (null, null) => "Dates not known",
+            (null, null) => PublishedSite.DatesNotKnown,
             (not null, null) => $"Born {birth.Text}",
             (null, not null) => $"Died {death.Text}",
             _ when birth == death => $"Born and died {birth.Text}",
@@ -366,7 +367,7 @@ public sealed class PublishedSiteBuilder
     private List<PersonLink> FindParents(Person person) => PublicLinksToParents(person)
         .Where(link => links.ContainsKey(link.Parent))
         .DistinctBy(link => link.Parent)
-        .Select(link => links[link.Parent] with { Relationship = DescribeParentage(link, "parent") })
+        .Select(link => links[link.Parent] with { Relationship = DescribeAsParent(link) })
         .ToList();
 
     private List<PublishedCouple> FindCouples(Person person) => familiesAsPartner[person]
@@ -377,7 +378,7 @@ public sealed class PublishedSiteBuilder
                 .Select(child => links[child] with
                 {
                     Relationship = family.ParentLinks.FirstOrDefault(link => link.Child == child && link.Parent == person) is { } link
-                        ? DescribeParentage(link, "child")
+                        ? DescribeAsChild(link)
                         : null,
                 })
                 .ToList();
@@ -386,12 +387,18 @@ public sealed class PublishedSiteBuilder
         .Where(couple => couple.Partner is not null || couple.Children.Count > 0)
         .ToList();
 
+    private string? DescribeAsChild(ParentLink link) =>
+        DescribeParentage(link, RelationshipWords.Stepchild, RelationshipWords.FosterChild, RelationshipWords.Adopted);
+
+    private string? DescribeAsParent(ParentLink link) =>
+        DescribeParentage(link, RelationshipWords.Stepparent, RelationshipWords.FosterParent, RelationshipWords.AdoptiveParent);
+
     /// <summary>Whether a living person was adopted is their own business, so the site does not say.</summary>
-    private string? DescribeParentage(ParentLink link, string noun) => link.Relationship switch
+    private string? DescribeParentage(ParentLink link, string step, string foster, string adoption) => link.Relationship switch
     {
-        "Stepchild" => $"step{noun}",
-        "Foster" => $"foster {noun}",
-        "Adopted" when !livingPeople.Contains(link.Child) => noun == "child" ? "adopted" : "adoptive parent",
+        "Stepchild" => step,
+        "Foster" => foster,
+        "Adopted" when !livingPeople.Contains(link.Child) => adoption,
         _ => null,
     };
 
@@ -463,43 +470,58 @@ public sealed class PublishedSiteBuilder
         var events = new List<PersonalEvent>();
         foreach (var lifeEvent in person.OwnEvents.Where(lifeEvent => !lifeEvent.IsPrivate))
         {
-            var entry = new PersonalEvent(lifeEvent, null, null, IsFromFamily: false);
-            if (lifeEvent.IsBirthOrMarriage || eventIdsOfHiddenPartners.Contains(lifeEvent.GrampsId))
-            {
-                AddUnlessShared(entry);
-            }
-            else
-            {
-                events.Add(entry);
-            }
+            var mustNotBeShared = lifeEvent.IsBirthOrMarriage || eventIdsOfHiddenPartners.Contains(lifeEvent.GrampsId);
+            AddUnless(mustNotBeShared ? FindReasonIfShared(lifeEvent) : null, new PersonalEvent(lifeEvent, null, null, IsFromFamily: false));
         }
 
         foreach (var family in familiesAsPartner[person])
         {
-            var publicEvents = family.Events.Where(lifeEvent => !lifeEvent.IsPrivate).ToList();
-            if (HiddenPartner(family) is { } hiddenPartner)
-            {
-                publicEvents.ForEach(lifeEvent => WithholdSharedEvent(person, lifeEvent, hiddenPartner));
-                continue;
-            }
-
             var partner = family.Partners.FirstOrDefault(candidate => candidate != person);
-            foreach (var lifeEvent in publicEvents)
+            foreach (var lifeEvent in family.Events.Where(lifeEvent => !lifeEvent.IsPrivate))
             {
                 var child = FindChildOf(family, lifeEvent);
-                if (IsForPrivateChild(family, lifeEvent))
-                {
-                    WithholdEvent(person, lifeEvent, $"it belongs to {child}, and a link to them is private");
-                    continue;
-                }
-
-                AddUnlessShared(new PersonalEvent(lifeEvent, child is null ? partner : null, child, IsFromFamily: true));
+                AddUnless(FindReasonToWithhold(family, lifeEvent), new PersonalEvent(lifeEvent, child is null ? partner : null, child, IsFromFamily: true));
             }
         }
 
+        return PutInLifeOrder(events);
+
+        void AddUnless(string? reasonToWithhold, PersonalEvent entry)
+        {
+            if (reasonToWithhold is null)
+            {
+                events.Add(entry);
+            }
+            else
+            {
+                attachments.Withhold(WithheldKind.SharedEvent, $"{entry.Event.Type} event {entry.Event.GrampsId} on the page of {person}", reasonToWithhold);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Why an event recorded on a family may not be shown in full, on the family's page or a partner's. Null if it may.
+    /// Private events are never shown, and need no reason.
+    /// </summary>
+    private string? FindReasonToWithhold(Family family, LifeEvent lifeEvent) =>
+        HiddenPartner(family) is { } hiddenPartner ? DescribeSharing(hiddenPartner)
+        : IsForPrivateChild(family, lifeEvent) ? $"it belongs to {FindChildOf(family, lifeEvent)}, and a link to them is private"
+        : FindReasonIfShared(lifeEvent);
+
+    /// <summary>Null unless the event also belongs to someone living or private.</summary>
+    private string? FindReasonIfShared(LifeEvent lifeEvent) =>
+        hiddenPeopleByEventId[lifeEvent.GrampsId].FirstOrDefault() is { } hiddenPerson ? DescribeSharing(hiddenPerson) : null;
+
+    private static string DescribeSharing(Person hiddenPerson) => $"it is shared with {AttachmentPublisher.DescribeHiddenPerson(hiddenPerson)}";
+
+    /// <summary>
+    /// A life starts with birth, and its line on the page ends with death, wherever they are in Gramps. Between them, and
+    /// after death, the person's own events keep their Gramps order.
+    /// </summary>
+    private static List<PersonalEvent> PutInLifeOrder(List<PersonalEvent> events)
+    {
         var deathDate = FindDeathDate(events);
-        // A life starts with birth, and its line on the page ends with death, wherever they are in Gramps. Between them, and
-        // after death, the person's own events keep their Gramps order.
+
         // Such as the cause of death, which the owner may have put after it.
         var partsOfDeath = events
             .Where(entry => !entry.IsFromFamily)
@@ -507,7 +529,7 @@ public sealed class PublishedSiteBuilder
             .Where(entry => deathDate?.Start is { } day && entry.Event.Date?.Start == day)
             .ToHashSet();
         return events
-            .GroupBy(entry => entry.IsOwn("Birth") ? 0 : IsAfterDeath(entry, deathDate) ? 3 : entry.IsOwn("Death") || partsOfDeath.Contains(entry) ? 2 : 1)
+            .GroupBy(FindPart)
             .OrderBy(part => part.Key)
             .SelectMany(part => EventOrder.Merge(
                 part.Where(entry => !entry.IsFromFamily).ToList(),
@@ -515,17 +537,20 @@ public sealed class PublishedSiteBuilder
                 entry => entry.Event.Date is { Year: not null } date ? date.RecordedOrder : ((int, int, int)?)null))
             .ToList();
 
-        void AddUnlessShared(PersonalEvent entry)
-        {
-            if (hiddenPeopleByEventId[entry.Event.GrampsId].FirstOrDefault() is { } hiddenPerson)
-            {
-                WithholdSharedEvent(person, entry.Event, hiddenPerson);
-            }
-            else
-            {
-                events.Add(entry);
-            }
-        }
+        LifePart FindPart(PersonalEvent entry) =>
+            entry.IsOwn("Birth") ? LifePart.Birth
+            : IsAfterDeath(entry, deathDate) ? LifePart.AfterDeath
+            : entry.IsOwn("Death") || partsOfDeath.Contains(entry) ? LifePart.Death
+            : LifePart.Life;
+    }
+
+    /// <summary>The parts of a person's timeline, in order.</summary>
+    private enum LifePart
+    {
+        Birth,
+        Life,
+        Death,
+        AfterDeath,
     }
 
     /// <summary>Gramps users often record a child's birth on the parents' family as well as on the child.</summary>
@@ -564,7 +589,7 @@ public sealed class PublishedSiteBuilder
 
         var shownText = published.Sources
             .SelectMany(source => source.Citations)
-            .Select(citation => citation.Page)
+            .Select(citation => citation.Title)
             .Prepend(published.Description)
             .OfType<string>()
             .Select(text => $"\"{text}\"")
@@ -574,12 +599,6 @@ public sealed class PublishedSiteBuilder
             $"{lifeEvent.Type} event {lifeEvent.GrampsId}",
             $"it does not mention {string.Join("; or ", unnamed)}{(shownText.Count == 0 ? "" : $". This text is still shown: {string.Join(", ", shownText)}")}");
     }
-
-    private void WithholdSharedEvent(Person person, LifeEvent lifeEvent, Person hiddenPerson) =>
-        WithholdEvent(person, lifeEvent, $"it is shared with {AttachmentPublisher.DescribeHiddenPerson(hiddenPerson)}");
-
-    private void WithholdEvent(Person person, LifeEvent lifeEvent, string reason) =>
-        attachments.Withhold(WithheldKind.SharedEvent, $"{lifeEvent.Type} event {lifeEvent.GrampsId} on the page of {person}", reason);
 
     private static EventDate? FindDeathDate(IEnumerable<PersonalEvent> events) => events.FirstOrDefault(entry => entry.IsOwn("Death"))?.Event.Date;
 

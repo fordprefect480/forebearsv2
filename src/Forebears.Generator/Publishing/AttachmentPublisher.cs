@@ -6,18 +6,33 @@ namespace Forebears.Generator.Publishing;
 /// Checks text, notes, photos and sources against the privacy rules, whichever page they are for.
 /// It lists everything it holds back.
 /// </summary>
-internal sealed class AttachmentPublisher(
-    FamilyTree tree,
-    IReadOnlySet<Person> livingPeople,
-    IReadOnlyCollection<Person> hiddenPeople,
-    MediaFolder? mediaFolder,
-    Func<Person, PersonLink?> findLinkInNote)
+internal sealed class AttachmentPublisher
 {
-    private readonly Dictionary<string, Person> peopleByHandle = tree.People.Where(person => person.Handle.Length > 0).ToDictionary(person => person.Handle);
-    private readonly IReadOnlyDictionary<string, string> hiddenAttachments = FindHiddenAttachments(tree, livingPeople, hiddenPeople);
-    private readonly HiddenNameDetector hiddenNames = new(hiddenPeople, tree.People.Except(hiddenPeople));
+    private readonly FamilyTree tree;
+    private readonly MediaFolder? mediaFolder;
+    private readonly Func<Person, PersonLink?> findLinkInNote;
+    private readonly Dictionary<string, Person> peopleByHandle;
+    private readonly HiddenNameDetector hiddenNames;
+
+    /// <summary>Why each hidden photo, scan or note is hidden, by its handle.</summary>
+    private readonly IReadOnlyDictionary<string, string> hiddenAttachments;
     private readonly Dictionary<string, PublishedImage?> imagesByHandle = [];
     private readonly List<(Source Source, PublishedDocument Document, string? CitationId, PublishedCitation? Citation, PageLink Page)> sourceUses = [];
+
+    public AttachmentPublisher(
+        FamilyTree tree,
+        IReadOnlySet<Person> livingPeople,
+        IReadOnlyCollection<Person> hiddenPeople,
+        MediaFolder? mediaFolder,
+        Func<Person, PersonLink?> findLinkInNote)
+    {
+        this.tree = tree;
+        this.mediaFolder = mediaFolder;
+        this.findLinkInNote = findLinkInNote;
+        peopleByHandle = tree.People.Where(person => person.Handle.Length > 0).ToDictionary(person => person.Handle);
+        hiddenNames = new HiddenNameDetector(hiddenPeople, tree.People.Except(hiddenPeople));
+        hiddenAttachments = FindHiddenAttachments(tree, livingPeople, hiddenNames);
+    }
 
     public List<ImageToCopy> ImagesToCopy { get; } = [];
 
@@ -29,15 +44,14 @@ internal sealed class AttachmentPublisher(
     /// Adds the scans of any source whose title names someone hidden. The scan is probably about them, and it cannot be
     /// read to check. It is hidden everywhere, in case it is also attached to something else.
     /// </summary>
-    private static Dictionary<string, string> FindHiddenAttachments(FamilyTree tree, IReadOnlySet<Person> livingPeople, IReadOnlyCollection<Person> hiddenPeople)
+    private static Dictionary<string, string> FindHiddenAttachments(FamilyTree tree, IReadOnlySet<Person> livingPeople, HiddenNameDetector hiddenNames)
     {
         var reasonsByHandle = new Dictionary<string, string>(HiddenAttachmentFinder.Find(tree, livingPeople));
-        var names = new HiddenNameDetector(hiddenPeople, tree.People.Except(hiddenPeople));
         var mediaBySource = tree.Sources.Select(source => (Source: source, source.Attachments.Media))
             .Concat(tree.Citations.Select(citation => (citation.Source, citation.Attachments.Media)));
         foreach (var (source, media) in mediaBySource)
         {
-            if (source.Title is not null && names.FindIn(source.Title) is { } person)
+            if (source.Title is not null && hiddenNames.FindIn(source.Title) is { } person)
             {
                 foreach (var item in media)
                 {
@@ -132,26 +146,21 @@ internal sealed class AttachmentPublisher(
         {
             var source = group.First().Source;
             var name = $"source {source.GrampsId}";
-            var title = OneDriveLinks.RemoveFrom(source.Title) is { } recorded && !string.IsNullOrWhiteSpace(recorded) ? recorded : "Untitled source";
-            var namedPerson = hiddenNames.FindIn(title);
-            if (namedPerson is not null)
-            {
-                Withhold(WithheldKind.ShownSourceTitle, $"Source {source.GrampsId} \"{title}\"", DescribeMention(namedPerson));
-            }
+            var (title, namesHiddenPerson) = PublishTitle(source.Title, WithheldKind.ShownSourceTitle, $"Source {source.GrampsId}");
 
             var citationDetails = group
                 .Select(citation => (citation.GrampsId, Details: PublishCitation(citation)))
-                .Where(citation => citation.Details.Date is not null || citation.Details.Page is not null || citation.Details.Notes.Count > 0)
+                .Where(citation => citation.Details.Date is not null || citation.Details.Title is not null || citation.Details.Notes.Count > 0)
                 .ToList();
             var scans = PublishImages(group.SelectMany(citation => citation.Attachments.Media).Concat(source.Attachments.Media));
             var document = new PublishedDocument(
-                new PageLink(PageName.ForSource(source.GrampsId), title),
+                new PageLink(PageName.ForSource(source.GrampsId), title ?? "Untitled source"),
                 PublishText(source.Author, $"The author of {name}"),
                 PublishText(source.PublicationDetails, $"The publication details of {name}"),
                 citationDetails.Select(citation => citation.Details).ToList(),
                 scans)
             {
-                NamesHiddenPerson = namedPerson is not null,
+                NamesHiddenPerson = namesHiddenPerson,
             };
             if (page is not null)
             {
@@ -165,24 +174,36 @@ internal sealed class AttachmentPublisher(
         .ToList();
 
     /// <summary>
-    /// The title, which Gramps calls the page, is shown even if it names someone living or private, as a source's title
-    /// is. The date and notes are still checked.
+    /// The title of a source or citation is shown even if it names someone living or private, and the report lists it.
+    /// Returns null if nothing is left without any OneDrive links.
     /// </summary>
-    private PublishedCitation PublishCitation(Citation citation)
+    private (string? Title, bool NamesHiddenPerson) PublishTitle(string? recorded, WithheldKind kind, string item)
     {
-        var title = OneDriveLinks.RemoveFrom(citation.Page) is { } recorded && !string.IsNullOrWhiteSpace(recorded) ? recorded : null;
-        var namedPerson = title is null ? null : hiddenNames.FindIn(title);
-        if (namedPerson is not null)
+        var title = OneDriveLinks.RemoveFrom(recorded);
+        if (string.IsNullOrWhiteSpace(title))
         {
-            Withhold(WithheldKind.ShownCitationTitle, $"Citation {citation.GrampsId} \"{title}\"", DescribeMention(namedPerson));
+            return (null, false);
         }
 
+        if (hiddenNames.FindIn(title) is not { } person)
+        {
+            return (title, false);
+        }
+
+        Withhold(kind, $"{item} \"{title}\"", DescribeMention(person));
+        return (title, true);
+    }
+
+    /// <summary>Only the title may name someone living or private. The date and notes are still checked.</summary>
+    private PublishedCitation PublishCitation(Citation citation)
+    {
+        var (title, namesHiddenPerson) = PublishTitle(citation.Page, WithheldKind.ShownCitationTitle, $"Citation {citation.GrampsId}");
         return new PublishedCitation(
             PublishText(TextFormat.CapitaliseFirst(citation.Date?.Text), $"The date of citation {citation.GrampsId}"),
             title,
             PublishNotes(citation.Attachments.Notes))
         {
-            NamesHiddenPerson = namedPerson is not null,
+            NamesHiddenPerson = namesHiddenPerson,
         };
     }
 

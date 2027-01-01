@@ -1,5 +1,7 @@
 // Works out how two people are related. The tree and people's pages use it, and so do the tests.
 
+// TreeData.cs writes the data that these first types describe, so change both together.
+
 interface TreeRelative {
   readonly id: string;
   /** Set only when it is not the usual one, such as "stepparent". */
@@ -53,6 +55,7 @@ interface Ancestor {
   readonly links: readonly string[];
 }
 
+/** Compares against the RelationshipWords in PublishedSite.cs. */
 function isStepOrFoster(relative: TreeRelative): boolean {
   return relative.relationship === "stepparent" || relative.relationship === "foster parent";
 }

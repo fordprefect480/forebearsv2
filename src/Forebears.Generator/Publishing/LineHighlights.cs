@@ -78,15 +78,11 @@ public sealed record LineHighlights(
     private static TItem? FirstOfSeveral<TItem>(IEnumerable<TItem> items)
         where TItem : class => items.Take(2).ToList() is [var first, _] ? first : null;
 
-    private static LargestFamily? FindLargestFamily(PublishedSite site, FamilyLine line)
-    {
-        var livingIds = site.People.Where(person => person.IsTreatedAsLiving).Select(person => person.Link.GrampsId).ToHashSet();
-        return site.Families
-            .Where(family => family.Line == line && !family.Partners.Any(partner => livingIds.Contains(partner.GrampsId)))
-            .Select(family => new LargestFamily(family.Children.Count(child => child.Relationship is null), family.Page))
-            .Where(family => family.ChildCount >= FewestChildren)
-            .MaxBy(family => family.ChildCount);
-    }
+    private static LargestFamily? FindLargestFamily(PublishedSite site, FamilyLine line) => site.Families
+        .Where(family => family.Line == line && !family.HasLivingPartner)
+        .Select(family => new LargestFamily(family.Children.Count(child => child.Relationship is null), family.Page))
+        .Where(family => family.ChildCount >= FewestChildren)
+        .MaxBy(family => family.ChildCount);
 
     private static List<NameCount> FindFirstNames(IEnumerable<PublishedPerson> people) => people
         .Where(person => person.Surname is null || !person.Link.Name.StartsWith(person.Surname, StringComparison.OrdinalIgnoreCase))

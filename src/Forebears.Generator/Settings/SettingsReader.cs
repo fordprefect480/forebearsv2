@@ -6,9 +6,6 @@ namespace Forebears.Generator.Settings;
 
 public static class SettingsReader
 {
-    /// <summary>The site has a colour, and styles for choosing a side, for this many.</summary>
-    private const int MostBranches = 4;
-
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -79,9 +76,9 @@ public static class SettingsReader
         {
             problems.Add("\"branches\" must list at least one branch.");
         }
-        else if (settings.Branches.Count > MostBranches)
+        else if (settings.Branches.Count > LineColours.Count)
         {
-            problems.Add($"\"branches\" can list at most {MostBranches} branches.");
+            problems.Add($"\"branches\" can list at most {LineColours.Count} branches.");
         }
         else
         {

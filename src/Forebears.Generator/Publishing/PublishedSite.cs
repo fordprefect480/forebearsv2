@@ -26,6 +26,9 @@ public sealed record PublishedSite(
     /// <summary>Shown in place of the name of someone private.</summary>
     public const string NameWithheld = "Name withheld";
 
+    /// <summary>The life dates of someone who has died without any recorded. The tree's cards leave these words out, so tree.ts has them too.</summary>
+    public const string DatesNotKnown = "Dates not known";
+
     /// <summary>The person the tree opens on for readers who have not chosen a side, or chose everyone.</summary>
     public required PersonLink TreeStart { get; init; }
 
@@ -35,8 +38,9 @@ public sealed record PublishedSite(
     public IReadOnlyList<PublishedSurname> Surnames { get; } = PublishedSurname.GroupPeople(People);
 
     /// <summary>Always null for a living person, because their own page has no portrait.</summary>
-    public PublishedPortrait? FindPortrait(PersonLink person) =>
-        People.FirstOrDefault(other => other.Link.GrampsId == person.GrampsId)?.Portrait;
+    public PublishedPortrait? FindPortrait(PersonLink person) => FindPerson(person)?.Portrait;
+
+    public PublishedPerson? FindPerson(PersonLink person) => People.FirstOrDefault(other => other.Link.GrampsId == person.GrampsId);
 }
 
 /// <param name="Path">The page's path from the top of the site, such as "places/P0001.html".</param>
@@ -104,13 +108,30 @@ public sealed record FamilyNotes(string Family, IReadOnlyList<PublishedNote> Not
 
 /// <param name="Dates">Null for a living person.</param>
 /// <param name="Line">The person's main line, or null if they have none.</param>
-/// <param name="Relationship">Set only when it is not the usual one, such as "stepchild".</param>
+/// <param name="Relationship">One of the <see cref="RelationshipWords"/>, or a phrase with more detail. Null for the usual relationship, by birth.</param>
 public sealed record PersonLink(string GrampsId, string Name, string? Dates, FamilyLine? Line, string? Relationship = null)
 {
     public PageLink Page => new(PageName.ForPerson(GrampsId), Name);
 
     /// <summary>Every branch the person belongs to, not only their main line.</summary>
     public BranchNumbers Branches { get; init; }
+
+    /// <summary>By birth or adoption. Step and foster relatives are left out of brief lists, because their place in the family takes more explaining.</summary>
+    public bool IsOwnFamily => Relationship is null or RelationshipWords.Adopted or RelationshipWords.AdoptiveParent;
+}
+
+/// <summary>
+/// The words for a relationship that is not by birth. Pages show them, and the tree's scripts compare against them
+/// (relationship.ts and tree-view.ts), so change them in both places.
+/// </summary>
+public static class RelationshipWords
+{
+    public const string Adopted = "adopted";
+    public const string AdoptiveParent = "adoptive parent";
+    public const string Stepchild = "stepchild";
+    public const string Stepparent = "stepparent";
+    public const string FosterChild = "foster child";
+    public const string FosterParent = "foster parent";
 }
 
 /// <summary>One side of the family.</summary>
@@ -171,7 +192,6 @@ public sealed record PublishedMarriage(string? Year, string? Town);
 public sealed record PublishedPlace(
     string GrampsId,
     PageLink Page,
-    string Name,
     IReadOnlyList<PageLink> EnclosedBy,
     IReadOnlyList<PageLink> PlacesWithin,
     IReadOnlyList<PublishedPlaceEvent> Events,
@@ -179,6 +199,8 @@ public sealed record PublishedPlace(
     IReadOnlyList<PublishedNote> Notes,
     IReadOnlyList<PublishedDocument> Documents)
 {
+    public string Name => Page.Title;
+
     /// <summary>Where it goes on a map, which may be the town around it. Null if it is known only roughly.</summary>
     public MapPin? Pin { get; init; }
 
@@ -244,6 +266,9 @@ public sealed record PublishedEvent(string Title, PersonLink? Partner, string? D
 
     public bool IsPeriod => End is not null;
 
+    /// <summary>The marriage of the person or couple whose page it is on, and not of a child.</summary>
+    public bool IsMarriage => Title == "Marriage" && Child is null;
+
     /// <summary>The birth or death of the person whose page it is on, and only if it has a date.</summary>
     public bool IsBirth { get; init; }
 
@@ -302,8 +327,8 @@ public sealed record PublishedDocument(PageLink Source, string? Author, string? 
     public bool NamesHiddenPerson { get; init; }
 }
 
-/// <param name="Page">The citation's title, such as "Page 3" or "Interview with Beatrice Birch".</param>
-public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList<PublishedNote> Notes)
+/// <param name="Title">Such as "Page 3" or "Interview with Beatrice Birch". Gramps calls it the page.</param>
+public sealed record PublishedCitation(string? Date, string? Title, IReadOnlyList<PublishedNote> Notes)
 {
     /// <summary>Whether the title names someone living or private, so that the page can say so.</summary>
     public bool NamesHiddenPerson { get; init; }
@@ -340,4 +365,9 @@ public enum WithheldKind
     ShownCitationTitle,
 }
 
-public sealed record WithheldItem(WithheldKind Kind, string Item, string Reason);
+/// <summary>Something for the owner to check, because it was left out or because it mentions someone living or private.</summary>
+public sealed record WithheldItem(WithheldKind Kind, string Item, string Reason)
+{
+    /// <summary>False for the kinds that are on the website all the same.</summary>
+    public bool IsLeftOut => Kind is WithheldKind.PhotoOrScan or WithheldKind.Text or WithheldKind.SharedEvent;
+}

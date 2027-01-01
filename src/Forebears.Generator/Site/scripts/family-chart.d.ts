@@ -46,7 +46,6 @@ declare namespace d3 {
     selectAll(selector: string): Selection;
     filter(test: (link: F3Link) => boolean): Selection;
     each(action: (link: F3Link) => void): Selection;
-    classed(name: string, test: (link: F3Link) => boolean): Selection;
     transition(name?: string): Selection;
     duration(milliseconds: number): Selection;
     style(name: string, value: string | number): Selection;
@@ -67,7 +66,6 @@ declare namespace d3 {
   interface Zoom {
     transform(selection: Selection, transform: Transform): void;
     scaleBy(selection: Selection, amount: number): void;
-    translateBy(selection: Selection, x: number, y: number): void;
     constrain(limit: (transform: Transform) => Transform): Zoom;
     on(type: string, listener: (event: { readonly sourceEvent: Event | null }) => void): Zoom;
     scaleExtent(extent: readonly [number, number]): Zoom;

@@ -30,7 +30,7 @@ public static class ReportWriter
         summary.AppendLine($"In no branch: {data.PeopleWithoutBranch.Count()}");
         summary.AppendLine($"Treated as living: {data.LivingPeople.Count()}");
         summary.AppendLine($"Likely tagging gaps: {data.TaggingGaps.Likely.Count}. Worth checking: {data.TaggingGaps.WorthChecking.Count}.");
-        summary.AppendLine($"Left out of the website: {data.Site.Withheld.Count(item => item.Kind is not (WithheldKind.UnnamedAtSharedEvent or WithheldKind.ShownSourceTitle or WithheldKind.ShownCitationTitle))} photos, notes and shared events");
+        summary.AppendLine($"Left out of the website: {data.Site.Withheld.Count(item => item.IsLeftOut)} photos, notes and shared events");
         summary.AppendLine($"Shared events that leave someone unnamed: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.UnnamedAtSharedEvent)}");
         summary.AppendLine($"Sources shown that name someone living or private: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.ShownSourceTitle)}");
         summary.AppendLine($"Citations shown that name someone living or private: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.ShownCitationTitle)}");

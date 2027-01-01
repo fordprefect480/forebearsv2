@@ -42,10 +42,11 @@ public sealed class DailyPersonTests
     public void A_side_with_one_person_introduces_nobody()
     {
         var person = Everyone[0].Person;
+        var line = person.Link.Line!;
         var small = Site with { People = [person] };
 
-        Assert.Empty(DailyPeople.Find(small, person.Link.Line));
-        Assert.True(DailyPersonParts.RenderPlace(small, person.Link.Line).IsEmpty);
+        Assert.Empty(DailyPeople.Find(small, line));
+        Assert.True(DailyPersonParts.RenderPlace(small, line).IsEmpty);
     }
 
     [Fact]
@@ -106,13 +107,6 @@ public sealed class DailyPersonTests
               { name: "d", sides: ["2", "everyone"], turns: ["2"], days: ["6-9"] }
             ]
             """;
-        var code = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Site", "assets", "scripts", "daily-choice.js"));
-        var start = new ProcessStartInfo("node", ["-p", $"{code}\nconst people = {People};\n{expression}"]) { RedirectStandardOutput = true, RedirectStandardError = true };
-        using var node = Process.Start(start)!;
-        var output = node.StandardOutput.ReadToEnd().TrimEnd('\n');
-        var errors = node.StandardError.ReadToEnd();
-        node.WaitForExit();
-        Assert.True(node.ExitCode == 0, errors);
-        return output;
+        return BrowserScript.Run(["daily-choice.js"], $"const people = {People};\n{expression}");
     }
 }

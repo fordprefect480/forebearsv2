@@ -1,22 +1,14 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
 
 /// <summary>
-/// The people and families in the tree. Like the search data, it is a script because browsers do not let a page opened
-/// from a folder load data files, and it sees only what may be published.
+/// The people and families in the tree. Like the templates, it sees only what may be published. relationship.ts describes the
+/// same data for the browser's code, so change both together.
 /// </summary>
 public static class TreeData
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
-
     public static string Create(PublishedSite site)
     {
         var data = new
@@ -50,7 +42,7 @@ public static class TreeData
                 Children = family.Children.Select(CreateRelative),
             }),
         };
-        return $"const treeData = {JsonSerializer.Serialize(data, SerializerOptions)};\n";
+        return DataScript.Create("treeData", data);
     }
 
     private static object CreateRelative(PersonLink relative) => new { Id = relative.GrampsId, relative.Relationship };

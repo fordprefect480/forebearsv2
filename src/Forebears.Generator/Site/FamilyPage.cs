@@ -15,7 +15,7 @@ public static class FamilyPage
         family.Line,
         Html.Of($"{RenderOpening(family, site)}{RenderChildren(family, site)}"),
         [
-            new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(family.Events, family.Page)),
+            new PageSection("timeline", "Timeline", "Timeline", TimelineParts.Render(family.Events, family.Page)),
             new PageSection("notes", "Notes", "Notes", PageParts.RenderNotes(family.Notes)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(family.Photos, family.Page)),
             new PageSection("evidence", "Evidence", "Evidence", PageParts.RenderDocuments(family.Documents)),
@@ -59,7 +59,7 @@ public static class FamilyPage
     /// <summary>Given names are small and the surname large, so that a long name and a short one have the same shape.</summary>
     private static Html RenderPartner(PersonLink partner, PublishedPortrait? portrait, PublishedSite site)
     {
-        var (givenNames, surname, letters) = SplitName(partner.Name, site.People.FirstOrDefault(other => other.Link.GrampsId == partner.GrampsId)?.Surname);
+        var (givenNames, surname, letters) = SplitName(partner.Name, site.FindPerson(partner)?.Surname);
         var isLong = surname.Split(' ', '-').Max(word => word.Length) > LongestLargeWord;
         return Html.Of($"""
             <a class="partner" href="{PageParts.PathToRoot}{partner.Page.Path}">
@@ -121,15 +121,14 @@ public static class FamilyPage
             return Html.Empty;
         }
 
-        var children = family.Children.Select(child => (Link: child, Portrait: site.FindPortrait(child))).ToList();
-        var livingIds = site.People.Where(person => person.IsTreatedAsLiving).Select(person => person.Link.GrampsId).ToHashSet();
-        var hasFaces = children.Any(child => child.Portrait is not null || livingIds.Contains(child.Link.GrampsId));
+        var children = family.Children.Select(child => (Link: child, Person: site.FindPerson(child))).ToList();
+        var hasFaces = children.Any(child => child.Person is { Portrait: not null } or { IsTreatedAsLiving: true });
         return Html.Of($"""
             <section class="children" id="children">
             <h2>{DescribeChildren(family)}</h2>
             <ul>
             {Html.Each(children, child => Html.Of($"""
-            <li><a href="{PageParts.PathToRoot}{child.Link.Page.Path}">{(hasFaces ? RenderFace(child.Link, child.Portrait) : Html.Empty)}<span><span class="child-name">{child.Link.Name}</span>{PageParts.RenderHiddenLineName(child.Link, family.Line)}{RenderDetail(child.Link.Dates, RenderDates)}{RenderDetail(child.Link.Relationship, text => Html.Of($"{text}"))}</span></a></li>
+            <li><a href="{PageParts.PathToRoot}{child.Link.Page.Path}">{(hasFaces ? RenderFace(child.Link, child.Person?.Portrait) : Html.Empty)}<span><span class="child-name">{child.Link.Name}</span>{PageParts.RenderHiddenLineName(child.Link, family.Line)}{RenderDetail(child.Link.Dates, RenderDates)}{RenderDetail(child.Link.Relationship, text => Html.Of($"{text}"))}</span></a></li>
 
             """))}
             </ul>

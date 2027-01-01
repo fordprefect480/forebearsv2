@@ -47,10 +47,11 @@ function isTooShort(typedWords: string[]): boolean {
   return typedWords.join("").length < 2;
 }
 
-/** Every word typed must be found. Returns 0 for the best match, higher for weaker ones, or null for none. */
-function rankMatch(typedWords: string[], mainName: string, otherText: string): number | null {
-  const mainWords = splitIntoWords(mainName);
-  const allWords = mainWords.concat(splitIntoWords(otherText));
+/**
+ * Every word typed must be found. Returns 0 for the best match, higher for weaker ones, or null for none.
+ */
+function rankMatch(typedWords: string[], mainWords: string[], otherWords: string[]): number | null {
+  const allWords = mainWords.concat(otherWords);
   const isFoundIn = (words: string[], test: (word: string, typed: string) => boolean): boolean =>
     typedWords.every(typed => words.some(word => test(word, typed)));
 
@@ -68,10 +69,13 @@ function findMatches(data: SearchData, typedText: string): SearchResults {
   }
 
   return {
-    people: keepMatches(data.people, person => rankMatch(typedWords, person.name, (person.otherNames ?? []).join(" "))),
+    people: keepMatches(data.people, person => rankMatch(typedWords, splitIntoWords(person.name), splitIntoWords((person.otherNames ?? []).join(" ")))),
     // Without this, the name of a country would find every place in it.
-    places: keepMatches(data.places, place =>
-      typedWords.some(typed => rankMatch([typed], place.name, "") !== null) ? rankMatch(typedWords, place.name, place.within ?? "") : null),
+    places: keepMatches(data.places, place => {
+      const nameWords = splitIntoWords(place.name);
+      const isNamed = typedWords.some(typed => nameWords.some(word => word.includes(typed)));
+      return isNamed ? rankMatch(typedWords, nameWords, splitIntoWords(place.within ?? "")) : null;
+    }),
   };
 }
 

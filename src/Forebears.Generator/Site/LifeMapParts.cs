@@ -107,7 +107,7 @@ public static class LifeMapParts
 
     private static Html RenderEvent(PublishedEvent lifeEvent, MapPin pin)
     {
-        var title = PageParts.RenderEventTitle(lifeEvent, person => Html.Of($"{person.Name}"));
+        var title = TimelineParts.RenderEventTitle(lifeEvent, person => Html.Of($"{person.Name}"));
         var facts = DescribeFacts(lifeEvent, pin);
         var separator = title.ToString().TrimEnd().EndsWith('.') ? " " : ", ";
         return Html.Of($"""

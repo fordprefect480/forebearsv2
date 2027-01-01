@@ -127,7 +127,6 @@ public sealed class GrampsXmlReader
                 Handle(element),
                 GrampsId(element),
                 (string?)file?.Attribute("src") ?? "",
-                (string?)file?.Attribute("mime") ?? "",
                 TrimToNull((string?)file?.Attribute("description")));
         }
 
