@@ -73,7 +73,7 @@ public sealed record PublishedPerson
 
     public IReadOnlyList<PublishedImage> Photos { get; init; } = [];
 
-    public IReadOnlyList<string> Notes { get; init; } = [];
+    public IReadOnlyList<PublishedNote> Notes { get; init; } = [];
 
     public IReadOnlyList<FamilyNotes> NotesAboutFamilies { get; init; } = [];
 
@@ -90,7 +90,7 @@ public sealed record NextPerson(PersonLink Person, string Connection);
 public sealed record HalfSiblingGroup(string Parents, IReadOnlyList<PersonLink> People);
 
 /// <param name="Family">The couple's names.</param>
-public sealed record FamilyNotes(string Family, IReadOnlyList<string> Notes);
+public sealed record FamilyNotes(string Family, IReadOnlyList<PublishedNote> Notes);
 
 /// <param name="Dates">Null for a living person.</param>
 /// <param name="Line">The person's main line, or null if they have none.</param>
@@ -115,7 +115,7 @@ public sealed record FamilyLine(int Number, string Name)
 /// <param name="FamilyPage">Null if the family's page has nothing more to show than names.</param>
 public sealed record PublishedCouple(PersonLink? Partner, IReadOnlyList<PersonLink> Children, PageLink? FamilyPage);
 
-/// <summary>A couple, or a single parent, and their children. If a partner is living, everything after the children is empty.</summary>
+/// <summary>A couple, or a single parent, and their children. If a partner is living, all it has after the children is the years of births, adoptions and marriages.</summary>
 public sealed record PublishedFamily
 {
     public required string GrampsId { get; init; }
@@ -141,7 +141,7 @@ public sealed record PublishedFamily
 
     public IReadOnlyList<PublishedImage> Photos { get; init; } = [];
 
-    public IReadOnlyList<string> Notes { get; init; } = [];
+    public IReadOnlyList<PublishedNote> Notes { get; init; } = [];
 
     public IReadOnlyList<PublishedDocument> Documents { get; init; } = [];
 
@@ -164,7 +164,7 @@ public sealed record PublishedPlace(
     IReadOnlyList<PageLink> PlacesWithin,
     IReadOnlyList<PublishedPlaceEvent> Events,
     IReadOnlyList<PublishedImage> Photos,
-    IReadOnlyList<string> Notes,
+    IReadOnlyList<PublishedNote> Notes,
     IReadOnlyList<PublishedDocument> Documents)
 {
     /// <summary>The branches of everyone with an event here, or in a smaller place within it.</summary>
@@ -181,7 +181,7 @@ public sealed record PublishedSource(
     string? PublicationDetails,
     IReadOnlyList<PublishedMention> Mentions,
     IReadOnlyList<PublishedImage> Scans,
-    IReadOnlyList<string> Notes)
+    IReadOnlyList<PublishedNote> Notes)
 {
     /// <summary>Whether the title names someone living or private, so that the page can say so.</summary>
     public bool NamesHiddenPerson { get; init; }
@@ -192,7 +192,7 @@ public sealed record PublishedSource(
 public sealed record PublishedMention(PublishedCitation? Citation, IReadOnlyList<PageLink> Pages);
 
 /// <param name="Partner">For an event the person shared with a partner, such as a marriage.</param>
-public sealed record PublishedEvent(string Title, PersonLink? Partner, string? Date, PageLink? Place, string? Description, IReadOnlyList<string> Notes)
+public sealed record PublishedEvent(string Title, PersonLink? Partner, string? Date, PageLink? Place, string? Description, IReadOnlyList<PublishedNote> Notes)
 {
     /// <summary>The child it happened to, for an event such as a birth on a parent's or family's page.</summary>
     public PersonLink? Child { get; init; }
@@ -273,7 +273,7 @@ public sealed record PublishedDocument(PageLink Source, string? Author, string? 
 }
 
 /// <param name="Page">The citation's title, such as "Page 3" or "Interview with Beatrice Birch".</param>
-public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList<string> Notes)
+public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList<PublishedNote> Notes)
 {
     /// <summary>Whether the title names someone living or private, so that the page can say so.</summary>
     public bool NamesHiddenPerson { get; init; }

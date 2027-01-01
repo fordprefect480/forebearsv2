@@ -100,7 +100,7 @@ public static class ReportWriter
     {
         report.AppendLine("## People treated as living");
         report.AppendLine();
-        report.AppendLine("Only their names and family links will be published. If someone here has died, add a death record in Gramps.");
+        report.AppendLine("Only their names and family links will be published, and the years of births, adoptions and marriages on family pages. If someone here has died, add a death record in Gramps.");
         report.AppendLine();
         foreach (var (reason, heading) in LivingHeadings)
         {
@@ -135,7 +135,7 @@ public static class ReportWriter
         WriteGroup(
             "### Births, marriages and family events shared with someone living or private",
             WithheldKind.SharedEvent,
-            "These are left out completely, because their dates belong to that person too.");
+            "These are left out of people's own pages, because their dates belong to that person too. The family's page shows births, adoptions and marriages of living people, with only the year. To hide one there too, mark the event as private in Gramps.");
         WriteGroup(
             "### Other shared events, shown without someone living or private",
             WithheldKind.UnnamedAtSharedEvent,

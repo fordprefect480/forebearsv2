@@ -223,7 +223,7 @@ public sealed class WebsiteTests : IDisposable
 
         Assert.Equal("Arthur Ashford and Beatrice Birch", family.Page.Title);
         Assert.Equal(["Frank Ashford"], family.Children.Select(child => child.Name));
-        Assert.Equal(["Marriage"], family.Events.Select(familyEvent => familyEvent.Title));
+        Assert.Equal([("Marriage", "9 April 1927"), ("Birth", "1932")], family.Events.Select(familyEvent => (familyEvent.Title, familyEvent.Date)));
         Assert.Equal("Ashford Line", family.Line!.Name);
     }
 
@@ -265,7 +265,7 @@ public sealed class WebsiteTests : IDisposable
         Assert.Contains("<span class=\"surname long-surname\">Featherstonehaugh-Cholmondeley</span>", ReadFamilyPage("F0013"));
 
     [Fact]
-    public void Children_have_faces_or_initials_only_if_one_of_them_has_a_portrait()
+    public void Children_who_have_died_have_faces_or_initials_only_if_one_of_them_has_a_portrait()
     {
         var page = ReadFamilyPage("F0001");
 
@@ -273,6 +273,20 @@ public sealed class WebsiteTests : IDisposable
         Assert.Contains("<img class=\"face\" src=\"../media/O0501-portrait-I0001.jpg\"", page);
         Assert.Equal(15, page.Split("class=\"face initial\"").Length - 1);
         Assert.DoesNotContain("class=\"face", ReadFamilyPage("F0013"));
+    }
+
+    [Fact]
+    public void Living_children_have_initials_even_if_nobody_has_a_portrait()
+    {
+        var site = Samples.ReadWebsiteFamily().Site;
+        var children = site.Families.Single(family => family.GrampsId == "F0006").Children;
+        Assert.Contains(children, child => site.FindPerson(child.GrampsId).IsTreatedAsLiving);
+        Assert.All(children, child => Assert.Null(site.FindPortrait(child)));
+
+        var page = ReadFamilyPage("F0006");
+
+        Assert.Equal(children.Count, page.Split("class=\"face initial\"").Length - 1);
+        Assert.DoesNotContain("<img class=\"face\"", page);
     }
 
     [Fact]
@@ -295,9 +309,8 @@ public sealed class WebsiteTests : IDisposable
             Assert.Equal(hasLivingPartner, page.Contains("class=\"privacy-strip\""));
             if (hasLivingPartner)
             {
-                Assert.Null(family.Marriage);
+                Assert.Null(family.Marriage?.Town);
                 Assert.DoesNotContain("partner-photo", page);
-                Assert.DoesNotContain("Married", page);
             }
         });
     }
@@ -305,14 +318,21 @@ public sealed class WebsiteTests : IDisposable
     private string ReadFamilyPage(string grampsId) => File.ReadAllText(Path.Combine(outputPath, "families", $"{grampsId}.html"));
 
     [Fact]
-    public void A_family_with_a_living_partner_shows_only_names()
+    public void A_family_with_a_living_partner_shows_only_names_and_the_years_of_births_adoptions_and_marriages()
     {
         var family = data.Site.Families.Single(family => family.GrampsId == "F0009");
 
         Assert.Equal(["stepchild of Frank Ashford", null], family.Children.Select(child => child.Relationship));
         Assert.All(data.Site.Families.Where(candidate => candidate.Partners.Any(partner => partner.Dates is null)), candidate =>
         {
-            Assert.Empty(candidate.Events);
+            Assert.All(candidate.Events, lifeEvent =>
+            {
+                Assert.Contains(lifeEvent.Title, new[] { "Birth", "Adopted", "Marriage" });
+                Assert.Matches(@"^\d{4}$", lifeEvent.Date);
+                Assert.Null(lifeEvent.Place);
+                Assert.Null(lifeEvent.Description);
+                Assert.Empty(lifeEvent.Sources);
+            });
             Assert.Empty(candidate.Photos);
             Assert.Empty(candidate.Notes);
             Assert.Empty(candidate.Documents);
@@ -520,7 +540,8 @@ public sealed class WebsiteTests : IDisposable
     public void Family_pages_are_linked_only_when_they_show_more_than_names()
     {
         Assert.Contains("More about this family: Arthur Ashford and Beatrice Birch", ReadPage("I0001"));
-        Assert.DoesNotContain("More about this family", ReadPage("I0006").Replace("More about this family: Arthur Ashford and Beatrice Birch\">More about this family", ""));
+        Assert.Contains("More about this family: Frank Ashford and Grace Calder", ReadPage("I0006"));
+        Assert.DoesNotContain("families/F0009.html", ReadPage("I0006"));
     }
 
     [Fact]

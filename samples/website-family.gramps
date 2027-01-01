@@ -1504,6 +1504,9 @@
 He opened his own workshop on Mill Street in 1919. People remembered him as quiet and exact: he would plane a drawer until it closed on its own breath of air.
 
 He taught all of his nieces and nephews to use a chisel, and kept a jar of boiled sweets behind the glue pots for anyone who swept the floor.</text>
+      <style name="link" value="gramps://Person/handle/p0008">
+        <range start="42" end="52"/>
+      </style>
     </note>
     <note handle="_nw0004" change="1" id="N0504" type="Person Note">
       <text>Frank Ashford remembers the workshop closing. Living memory detail.</text>
@@ -1513,6 +1516,9 @@ He taught all of his nieces and nephews to use a chisel, and kept a jar of boile
     </note>
     <note handle="_nw0006" change="1" id="N0506" type="Person Note">
       <text>They met at a church dance, where Beatrice was playing the piano.</text>
+      <style name="link" value="gramps://Person/handle/p0002">
+        <range start="34" end="42"/>
+      </style>
     </note>
     <note handle="_nw0007" change="1" id="N0507" type="Person Note">
       <text>Living note about him.</text>
@@ -1531,6 +1537,9 @@ He taught all of his nieces and nephews to use a chisel, and kept a jar of boile
     </note>
     <note handle="_nw0012" change="1" id="N0512" type="Citation">
       <text>The informant was his wife, Beatrice.</text>
+      <style name="link" value="gramps://Person/handle/p0002">
+        <range start="28" end="36"/>
+      </style>
     </note>
     <note handle="_nw0013" change="1" id="N0513" type="Event Note">
       <text>Hidden cottage note: there were four of them.</text>
@@ -1546,6 +1555,12 @@ His uncle met them at the station in Little Marlow. They stayed for six weeks, a
 What they packed:
 Two trunks............................clothes and gifts
 One toolbox.........................Arthur would not leave it</text>
+      <style name="link" value="gramps://Person/handle/p0001">
+        <range start="73" end="79"/>
+      </style>
+      <style name="link" value="gramps://Person/handle/p0002">
+        <range start="440" end="448"/>
+      </style>
     </note>
   </notes>
 </database>

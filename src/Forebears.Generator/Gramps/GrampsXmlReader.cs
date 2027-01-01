@@ -114,7 +114,10 @@ public sealed class GrampsXmlReader
     {
         foreach (var element in Records("notes", "note"))
         {
-            notesByHandle[Handle(element)] = new Note(Handle(element), GrampsId(element), TextOf(element, "text") ?? "", IsPrivate(element));
+            notesByHandle[Handle(element)] = new Note(Handle(element), GrampsId(element), TextOf(element, "text") ?? "", IsPrivate(element))
+            {
+                LinksToPeople = ReadLinksToPeople(element),
+            };
         }
 
         foreach (var element in Records("objects", "object"))
@@ -152,6 +155,69 @@ public sealed class GrampsXmlReader
                     IsPrivate(element),
                     ReadAttachments(element, owner));
             }
+        }
+    }
+
+    /// <summary>Gramps counts whole characters, so an emoji is one, and includes any space that is trimmed from the start of the text.</summary>
+    private List<NoteLink> ReadLinksToPeople(XElement note)
+    {
+        const string addressOfPerson = "gramps://Person/handle/";
+        var recorded = Child(note, "text")?.Value ?? "";
+        var trimmedFromStart = recorded.Length - recorded.TrimStart().Length;
+        var links = new List<NoteLink>();
+        foreach (var style in Children(note, "style").Where(style => (string?)style.Attribute("name") == "link"))
+        {
+            if ((string?)style.Attribute("value") is not { } address || !address.StartsWith(addressOfPerson, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            foreach (var range in Children(style, "range"))
+            {
+                if (FindPosition("start", range) is not { } start || FindPosition("end", range) is not { } end || start >= end)
+                {
+                    continue;
+                }
+
+                var words = recorded[start..end];
+                var linked = words.Trim();
+                if (linked.Length > 0)
+                {
+                    // Gramps puts an underscore before each handle in an export, but not in these addresses.
+                    links.Add(new NoteLink(
+                        start + words.Length - words.TrimStart().Length - trimmedFromStart,
+                        linked.Length,
+                        $"_{address[addressOfPerson.Length..]}"));
+                }
+            }
+        }
+
+        // Words can only lead to one place, so the first of any overlapping links is used.
+        var separate = new List<NoteLink>();
+        foreach (var link in links.OrderBy(link => link.Start))
+        {
+            if (separate.Count == 0 || separate[^1].Start + separate[^1].Length <= link.Start)
+            {
+                separate.Add(link);
+            }
+        }
+
+        return separate;
+
+        int? FindPosition(string attribute, XElement range)
+        {
+            if (!int.TryParse((string?)range.Attribute(attribute), NumberStyles.None, CultureInfo.InvariantCulture, out var characters))
+            {
+                return null;
+            }
+
+            var position = 0;
+            for (; characters > 0 && position < recorded.Length; characters--)
+            {
+                position += char.IsSurrogatePair(recorded, position) ? 2 : 1;
+            }
+
+            return characters == 0 ? position : null;
         }
     }
 

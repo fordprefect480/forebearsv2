@@ -10,8 +10,10 @@ internal sealed class AttachmentPublisher(
     FamilyTree tree,
     IReadOnlySet<Person> livingPeople,
     IReadOnlyCollection<Person> hiddenPeople,
-    MediaFolder? mediaFolder)
+    MediaFolder? mediaFolder,
+    Func<Person, PersonLink?> findLinkInNote)
 {
+    private readonly Dictionary<string, Person> peopleByHandle = tree.People.Where(person => person.Handle.Length > 0).ToDictionary(person => person.Handle);
     private readonly IReadOnlyDictionary<string, string> hiddenAttachments = FindHiddenAttachments(tree, livingPeople, hiddenPeople);
     private readonly HiddenNameDetector hiddenNames = new(hiddenPeople, tree.People.Except(hiddenPeople));
     private readonly Dictionary<string, PublishedImage?> imagesByHandle = [];
@@ -47,9 +49,9 @@ internal sealed class AttachmentPublisher(
         return reasonsByHandle;
     }
 
-    public List<string> PublishNotes(IEnumerable<Note> notes)
+    public List<PublishedNote> PublishNotes(IEnumerable<Note> notes)
     {
-        var texts = new List<string>();
+        var published = new List<PublishedNote>();
         foreach (var note in notes.DistinctBy(note => note.Handle).Where(note => !note.IsPrivate))
         {
             if (hiddenAttachments.TryGetValue(note.Handle, out var reason))
@@ -58,11 +60,53 @@ internal sealed class AttachmentPublisher(
             }
             else if (PublishText(note.Text, $"Note {note.GrampsId}") is { } text)
             {
-                texts.Add(text);
+                published.Add(new PublishedNote(text, FindPeople(note, text)));
             }
         }
 
-        return texts;
+        return published;
+    }
+
+    /// <param name="shown">The note's text, which is shorter than it was if a OneDrive link was left out.</param>
+    private List<PersonMention> FindPeople(Note note, string shown)
+    {
+        var mentions = new List<PersonMention>();
+        foreach (var link in note.LinksToPeople)
+        {
+            if (peopleByHandle.TryGetValue(link.PersonHandle, out var person)
+                && findLinkInNote(person) is { } personLink
+                && FindSamePlace(link) is { } start)
+            {
+                mentions.Add(new PersonMention(start, link.Length, personLink));
+            }
+        }
+
+        return mentions;
+
+        // The same words can appear more than once, so count which of them is linked.
+        int? FindSamePlace(NoteLink link)
+        {
+            if (shown == note.Text)
+            {
+                return link.Start;
+            }
+
+            var words = note.Text.Substring(link.Start, link.Length);
+            var before = FindAll(note.Text, words);
+            var after = FindAll(shown, words);
+            return before.Count == after.Count && before.IndexOf(link.Start) is >= 0 and var index ? after[index] : null;
+        }
+    }
+
+    private static List<int> FindAll(string text, string words)
+    {
+        var positions = new List<int>();
+        for (var start = text.IndexOf(words, StringComparison.Ordinal); start >= 0; start = text.IndexOf(words, start + words.Length, StringComparison.Ordinal))
+        {
+            positions.Add(start);
+        }
+
+        return positions;
     }
 
     /// <summary>

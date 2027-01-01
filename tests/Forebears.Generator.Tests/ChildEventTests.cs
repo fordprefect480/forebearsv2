@@ -57,11 +57,12 @@ public sealed class ChildEventTests
     }
 
     [Fact]
-    public void Births_of_living_and_private_children_are_left_out_of_their_parents_pages()
+    public void Births_of_living_children_are_only_on_the_family_page_and_private_ones_are_nowhere()
     {
-        PublishedEvent[] events = [.. site.FindPerson("I0001").Events, .. site.FindPerson("I0002").Events, .. site.Families.Single(family => family.GrampsId == "F0006").Events];
+        PublishedEvent[] events = [.. site.FindPerson("I0001").Events, .. site.FindPerson("I0002").Events];
 
         Assert.All(events, lifeEvent => Assert.Null(lifeEvent.Child));
+        Assert.Equal(["Frank Ashford"], site.Families.Single(family => family.GrampsId == "F0006").Events.Select(lifeEvent => lifeEvent.Child?.Name).OfType<string>());
     }
 
     [Theory]

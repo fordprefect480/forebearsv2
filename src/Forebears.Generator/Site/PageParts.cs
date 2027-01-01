@@ -87,8 +87,9 @@ public static class PageParts
     public static Html RenderLink(PageLink page, string pathToRoot) => Html.Of($"""<a href="{pathToRoot}{page.Path}">{page.Title}</a>""");
 
     /// <summary>People stand out from other links by a soft tab in the colour of their line.</summary>
-    public static Html RenderPersonLink(PersonLink person, string pathToRoot = PathToRoot, string partOfPage = "") =>
-        Html.Of($"""<a class="person {PageLayout.LineClass(person.Line)}" href="{pathToRoot}{person.Page.Path}{partOfPage}">{person.Name}</a>""");
+    /// <param name="words">What a note calls them, or null for their name.</param>
+    public static Html RenderPersonLink(PersonLink person, string pathToRoot = PathToRoot, string partOfPage = "", string? words = null) =>
+        Html.Of($"""<a class="person {PageLayout.LineClass(person.Line)}" href="{pathToRoot}{person.Page.Path}{partOfPage}">{words ?? person.Name}</a>""");
 
     /// <summary>For lists that mix people with families and places.</summary>
     /// <param name="partOfPage">The part of the page to go to, such as "#photos", or nothing for the top.</param>
@@ -232,7 +233,7 @@ public static class PageParts
     {
         var words = Html.Of($"""
             <{headingTag} class="event-title">{RenderEventTitle(lifeEvent)}</{headingTag}>
-            {RenderEventDetails(lifeEvent, date)}
+            {RenderEventDetails(lifeEvent, date, page)}
             """);
 
         // Only the first photo, to keep the timeline moving. Any others are with the page's photos.
@@ -246,7 +247,7 @@ public static class PageParts
             """);
     }
 
-    private static Html RenderEventDetails(PublishedEvent lifeEvent, string? date)
+    private static Html RenderEventDetails(PublishedEvent lifeEvent, string? date, PageLink? page)
     {
         var isNamedByDescription = IsNamedByDescription(lifeEvent);
         var typeAndDate = !isNamedByDescription ? date ?? ""
@@ -257,7 +258,7 @@ public static class PageParts
             {Html.IfAny(isNamedByDescription ? null : lifeEvent.Description, description => Html.Of($"<p>{description}</p>"))}
             {Html.IfAny(lifeEvent.Place, place => Html.Of($"""<p class="event-place">{RenderLink(place)}</p>"""))}
             {RenderSharedWith(lifeEvent)}
-            {Html.Each(lifeEvent.Notes, RenderEventNote)}
+            {Html.Each(lifeEvent.Notes, note => RenderEventNote(note, page))}
             {RenderEventSources(lifeEvent)}
             """);
     }
@@ -265,16 +266,16 @@ public static class PageParts
     private const int LongestShortNote = 280;
 
     /// <summary>A long note shows how it starts, and a link opens the rest in place. Line breaks here would show on the page.</summary>
-    private static Html RenderEventNote(string note)
+    private static Html RenderEventNote(PublishedNote note, PageLink? page)
     {
-        note = note.Trim();
-        var (start, rest) = ExternalLinks.MeasureShown(note) <= LongestShortNote ? (note, "") : NoteStart.Split(note);
-        if (string.IsNullOrWhiteSpace(rest))
+        note = note.Slice(0, note.Text.TrimEnd().Length);
+        var (start, rest) = ExternalLinks.MeasureShown(note.Text) <= LongestShortNote ? (note, null) : NoteText.Split(note);
+        if (string.IsNullOrWhiteSpace(rest?.Text))
         {
-            return Html.Of($"""<div class="note">{ExternalLinks.Render(note)}</div>""");
+            return Html.Of($"""<div class="note">{NoteText.Render(note, page)}</div>""");
         }
 
-        return Html.Of($"""<div class="note"><span class="note-start">{ExternalLinks.Render(start)}</span><details class="rest-of-note"><summary><span class="when-closed">Show more</span><span class="when-open">Show less</span><span class="for-screen-readers"> of this note</span></summary>{ExternalLinks.Render(rest)}</details></div>""");
+        return Html.Of($"""<div class="note"><span class="note-start">{NoteText.Render(start, page)}</span><details class="rest-of-note"><summary><span class="when-closed">Show more</span><span class="when-open">Show less</span><span class="for-screen-readers"> of this note</span></summary>{NoteText.Render(rest, page)}</details></div>""");
     }
 
     private static Html RenderEventPhoto(PublishedImage photo, string eventTitle, PageLink? page) => Html.Of($"""
@@ -399,7 +400,9 @@ public static class PageParts
         ? Html.Empty
         : Html.Of($"""<div class="scans">{Html.Each(scans, scan => RenderFigure(scan, SmallImagePath(scan), $"See larger scan: {scan.Caption ?? $"Scan from {sourceTitle}"}", scan.Caption))}</div>""");
 
-    public static Html RenderNotes(IReadOnlyList<string> notes) => Html.Each(notes, text => Html.Of($"""<div class="note">{ExternalLinks.Render(text)}</div>"""));
+    /// <param name="page">A person's page, so that their name in their own notes does not link back to it.</param>
+    public static Html RenderNotes(IReadOnlyList<PublishedNote> notes, PageLink? page = null) =>
+        Html.Each(notes, note => Html.Of($"""<div class="note">{NoteText.Render(note, page)}</div>"""));
 
     public static Html RenderDocuments(IReadOnlyList<PublishedDocument> documents) => Html.Each(documents, document => Html.Of($"""
         <article class="document">

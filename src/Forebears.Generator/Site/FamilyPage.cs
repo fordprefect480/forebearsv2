@@ -110,7 +110,10 @@ public static class FamilyPage
             Html.Of($"""<span class="unbroken">{part}{(index < marriage.Town!.Split(", ").Length - 1 ? "," : "")}</span>""");
     }
 
-    /// <summary>If any child has a photo, the others have their initial, so that the names line up.</summary>
+    /// <summary>
+    /// If any child has a photo or is treated as living, everyone without a photo has their initial. The names then
+    /// line up, and no brother or sister is singled out as living.
+    /// </summary>
     private static Html RenderChildren(PublishedFamily family, PublishedSite site)
     {
         if (family.Children.Count == 0)
@@ -119,7 +122,8 @@ public static class FamilyPage
         }
 
         var children = family.Children.Select(child => (Link: child, Portrait: site.FindPortrait(child))).ToList();
-        var hasFaces = children.Any(child => child.Portrait is not null);
+        var livingIds = site.People.Where(person => person.IsTreatedAsLiving).Select(person => person.Link.GrampsId).ToHashSet();
+        var hasFaces = children.Any(child => child.Portrait is not null || livingIds.Contains(child.Link.GrampsId));
         return Html.Of($"""
             <section class="children" id="children">
             <h2>{DescribeChildren(family)}</h2>

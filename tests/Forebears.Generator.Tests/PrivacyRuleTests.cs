@@ -39,7 +39,7 @@ public class PrivacyRuleTests
     {
         var site = Build(person: """<noteref hlink="_n"/>""", other: Note(text));
 
-        Assert.Equal([text], Dead(site).Notes);
+        Assert.Equal([text], Dead(site).Notes.Select(note => note.Text));
     }
 
     /// <summary>Zoë Quick is living. Zoë Mary Quick and Anna Zoë Quick have died.</summary>
@@ -56,7 +56,7 @@ public class PrivacyRuleTests
     {
         var site = BuildWithNamesakes(text);
 
-        Assert.Equal(isShown ? [text] : [], Dead(site).Notes);
+        Assert.Equal(isShown ? [text] : [], Dead(site).Notes.Select(note => note.Text));
         Assert.Equal(isShown ? 1 : 0, site.Images.Count);
     }
 

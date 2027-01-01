@@ -16,6 +16,18 @@ public static partial class YearText
         return MonthName().IsMatch(years) ? dates : years;
     }
 
+    /// <summary>Returns only years and words such as "about" or "before". Null if anything else, such as a day or month, would be left.</summary>
+    public static string? ShortenSafely(string? date)
+    {
+        if (date is null || Shorten(date).Trim() is var years && !OnlyYears().IsMatch(years))
+        {
+            return null;
+        }
+
+        // "After 14 March 1990" could still be in 1990, so "after 1990" would be wrong.
+        return years != date.Trim() && BeforeOrAfter().IsMatch(years) ? $"in or {char.ToLowerInvariant(years[0])}{years[1..]}" : years;
+    }
+
     /// <summary>Returns, for example, "in 1927" or "in about 1927". Null if the date is anything less simple.</summary>
     public static string? DescribeWhen(string? date) => FindSingleYear(date) is { } year ? $"in {year}" : null;
 
@@ -29,6 +41,12 @@ public static partial class YearText
 
     [GeneratedRegex($@"\b(\d{{1,2}} )?({MonthNames}) (?=\d{{3,4}}\b)")]
     private static partial Regex DayAndMonthBeforeYear();
+
+    [GeneratedRegex(@"^(?=.*\d)(\b(about|before|after|between|and|from|to|estimated|calculated|est|calc|\d{4})\b|[ .,()])+$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyYears();
+
+    [GeneratedRegex("^(before|after) ", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BeforeOrAfter();
 
     [GeneratedRegex($@"\b({MonthNames})\b")]
     private static partial Regex MonthName();

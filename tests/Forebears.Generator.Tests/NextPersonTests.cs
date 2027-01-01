@@ -108,7 +108,7 @@ public sealed class NextPersonTests
         var family = Family([Dan, Amy], [Evan, fay]) with { Marriage = new PublishedMarriage("about 1927", null) };
         var quiet = Someone(Evan) with { Summary = null };
 
-        Assert.Equal(new NextPerson(fay, "Dan and Amy’s daughter"), ChooseFor(family, Someone(Dan), Someone(Amy), Someone(Evan), Someone(fay) with { Notes = ["A note"] }));
+        Assert.Equal(new NextPerson(fay, "Dan and Amy’s daughter"), ChooseFor(family, Someone(Dan), Someone(Amy), Someone(Evan), Someone(fay) with { Notes = [new PublishedNote("A note", [])] }));
         Assert.Equal(new NextPerson(Amy, "who married Dan in about 1927"), ChooseFor(family, Someone(Dan) with { IsTreatedAsLiving = true }, Someone(Amy), quiet, quiet with { Link = fay }));
         Assert.Null(ChooseFor(family, Someone(Dan) with { Summary = null }, Someone(Amy) with { Summary = null }, quiet, quiet with { Link = fay }));
     }

@@ -134,10 +134,10 @@ public static class PersonPage
     }
 
     private static Html RenderNotes(PublishedPerson person) => Html.Of($"""
-        {PageParts.RenderNotes(person.Notes)}
+        {PageParts.RenderNotes(person.Notes, person.Link.Page)}
         {Html.Each(person.NotesAboutFamilies, family => Html.Of($"""
         <h3 class="notes-heading">About {family.Family}</h3>
-        {PageParts.RenderNotes(family.Notes)}
+        {PageParts.RenderNotes(family.Notes, person.Link.Page)}
 
         """))}
         """);

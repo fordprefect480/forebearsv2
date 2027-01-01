@@ -64,9 +64,9 @@ In Gramps, each person in a line has a tag. Descendants are tagged too, but take
 
 - Leave out every record marked private in Gramps, and every reference to it.
 - Treat a person as living unless they have a death or burial record, or were born longer ago than the setting allows. With no birth date, estimate from relatives. If still unsure, treat them as living.
-- For living people, publish only their name and family links: no dates, places, events, notes or photos.
+- For living people, publish only their name and family links: no dates, places, events, notes or photos. The exception is a family's page, which shows their births, adoptions and marriages with only the year.
 - When several people share an event, such as a census, and one of them is living or private, keep it on the pages of those who have died. Never name, count or hint at the living or private person. Leave out the event's notes and scans, and list the event in the report.
-- That does not apply to births, baptisms, marriages and similar events, or to events recorded on a family with a living or private partner. Leave those out.
+- That does not apply to births, baptisms, marriages and similar events, or to events recorded on a family with a living or private partner. Leave those out, apart from the years above.
 - If only someone's link to an event is private, treat them the same way: never name or count them there.
 - List every source of a published event, even if its title names someone living or private. Say so in a short message on its own page, leave out its scans and any hidden notes and other text, and list it in the report. Treat the titles of citations the same way. Leave out sources and citations that are themselves marked private.
 - Apply these rules before writing any output, including search and tree data files. Hiding data in the browser is not enough.

@@ -19,7 +19,14 @@ public sealed record MediaItem(string Handle, string GrampsId, string Path, stri
 /// <summary>Part of a photo that is the right way up. Each side is a fraction of its width or height, from the top left.</summary>
 public sealed record PhotoCrop(double Left, double Top, double Right, double Bottom);
 
-public sealed record Note(string Handle, string GrampsId, string Text, bool IsPrivate);
+public sealed record Note(string Handle, string GrampsId, string Text, bool IsPrivate)
+{
+    /// <summary>The words the owner linked to people in Gramps. Links to anything else are left out.</summary>
+    public IReadOnlyList<NoteLink> LinksToPeople { get; init; } = [];
+}
+
+/// <param name="Start">Where the linked words start in the note's text.</param>
+public sealed record NoteLink(int Start, int Length, string PersonHandle);
 
 public sealed record Source(string GrampsId, string? Title, string? Author, string? PublicationDetails, bool IsPrivate, Attachments Attachments);
 

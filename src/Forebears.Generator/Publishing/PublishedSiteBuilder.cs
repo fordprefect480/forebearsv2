@@ -45,7 +45,7 @@ public sealed class PublishedSiteBuilder
             .ToDictionary(entry => entry.branch, entry => entry.Line);
         livingPeople = tree.People.Where(person => livingStatuses[person].IsLiving).ToHashSet();
         hiddenPeople = tree.People.Where(person => person.IsPrivate || livingPeople.Contains(person)).ToHashSet();
-        attachments = new AttachmentPublisher(tree, livingPeople, hiddenPeople, mediaFolder);
+        attachments = new AttachmentPublisher(tree, livingPeople, hiddenPeople, mediaFolder, FindLinkInNote);
         places = new PlacePublisher(attachments);
         hiddenPeopleByEventId = hiddenPeople
             .SelectMany(person => person.OwnEvents.Select(lifeEvent => (person, lifeEvent.GrampsId)))
@@ -207,7 +207,7 @@ public sealed class PublishedSiteBuilder
         };
         if (HiddenPartner(family) is not null)
         {
-            return namesOnly;
+            return AddEventsOfLivingPeople(namesOnly, family, []);
         }
 
         var events = family.Events
@@ -223,7 +223,55 @@ public sealed class PublishedSiteBuilder
                 family.Attachments.Citations.Concat(events.SelectMany(lifeEvent => lifeEvent.Attachments.Citations)),
                 namesOnly.Page),
         };
-        return published with { Marriage = FindMarriage(events, published.Events) };
+        return AddEventsOfLivingPeople(published with { Marriage = FindMarriage(events, published.Events) }, family, events);
+    }
+
+    /// <summary>
+    /// Adds births, adoptions and marriages of living people, with only the year. They come after the year's other events, in an
+    /// order of their own, so that their place in the list does not hint at the day or month.
+    /// </summary>
+    /// <param name="shownEvents">The events already on the page, which are in the same order as the published ones.</param>
+    private PublishedFamily AddEventsOfLivingPeople(PublishedFamily published, Family family, List<LifeEvent> shownEvents)
+    {
+        var added = family.Events
+            .Except(shownEvents)
+            .Where(lifeEvent => MayShowYear(family, lifeEvent))
+            .Select(lifeEvent => PublishYearOnly(lifeEvent, FindChildOf(family, lifeEvent)))
+            .OrderBy(lifeEvent => lifeEvent.Child is null ? 0 : 1)
+            .ThenBy(lifeEvent => published.Children.Select(child => child.GrampsId).ToList().IndexOf(lifeEvent.Child?.GrampsId ?? ""))
+            .ThenBy(lifeEvent => lifeEvent.Title == "Birth" ? 0 : 1)
+            .ToList();
+        var marriage = added.FirstOrDefault(lifeEvent => lifeEvent.Child is null);
+        return published with
+        {
+            Events = published.Events.Concat(added).OrderBy(lifeEvent => lifeEvent.Year ?? int.MaxValue).ToList(),
+            Marriage = published.Marriage ?? (marriage is null ? null : new PublishedMarriage(YearText.FindSingleYear(marriage.Date), Town: null)),
+        };
+    }
+
+    /// <summary>
+    /// Only births and adoptions of named children, and marriages. Engagements, separations and divorces are for living
+    /// people to share themselves. Nothing is shown if anyone in the family or the event is private, or has a private link to it.
+    /// </summary>
+    private bool MayShowYear(Family family, LifeEvent lifeEvent)
+    {
+        var child = FindChildOf(family, lifeEvent);
+        return !lifeEvent.IsPrivate
+            && (child is null ? lifeEvent.Type == "Marriage" : lifeEvent.Type is "Birth" or "Adopted" && child.PublicName is not null)
+            && !IsForPrivateChild(family, lifeEvent)
+            && !family.Partners.Any(partner => partner.IsPrivate)
+            && !participantsByEventId[lifeEvent.GrampsId].Any(participant => participant.IsLinkPrivate || participant.Person.IsPrivate);
+    }
+
+    /// <summary>Leaves out the day, month, place, description, notes, photos and sources, and does not list the event on the place's page.</summary>
+    private PublishedEvent PublishYearOnly(LifeEvent lifeEvent, Person? child)
+    {
+        var date = YearText.ShortenSafely(lifeEvent.Date?.Text);
+        return new PublishedEvent(lifeEvent.Type, Partner: null, TextFormat.CapitaliseFirst(date), Place: null, Description: null, Notes: [])
+        {
+            Child = child is null ? null : links[child],
+            Year = date is null ? null : lifeEvent.Date!.Year,
+        };
     }
 
     /// <param name="events">In the same order as the published events.</param>
@@ -254,6 +302,13 @@ public sealed class PublishedSiteBuilder
             .ToList();
         return differences.Count == 0 ? null : string.Join(", ", differences);
     }
+
+    /// <summary>
+    /// Returns null for anyone living or private, and anyone whose names are all private. The note may call them "Annie",
+    /// and a link would say who that is.
+    /// </summary>
+    private PersonLink? FindLinkInNote(Person person) =>
+        hiddenPeople.Contains(person) || person.PublicName is null ? null : links[person];
 
     private PersonLink CreateLink(Person person)
     {

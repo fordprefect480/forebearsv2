@@ -137,7 +137,7 @@ public class TimelineTests
     [Fact]
     public void Only_a_long_note_has_more_to_show()
     {
-        var html = PageParts.RenderTimeline([Event("Travel", 1929) with { Notes = ["He loved the sea.\n\n", new string('a', 300)] }]).ToString();
+        var html = PageParts.RenderTimeline([Event("Travel", 1929) with { Notes = [new PublishedNote("He loved the sea.\n\n", []), new PublishedNote(new string('a', 300), [])] }]).ToString();
 
         Assert.Contains("<div class=\"note\">He loved the sea.</div>", html);
         Assert.Contains("<div class=\"note\"><span class=\"note-start\">aaa", html);
