@@ -64,6 +64,27 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
             : new MapPin(Publish(path[index])!, path[index].Coordinates!);
     }
 
+    /// <summary>The name in parts. A house number always keeps its street, because it means nothing without it.</summary>
+    public PlaceName? DescribeName(Place? place)
+    {
+        var path = FindVisiblePath(place);
+        if (path.Count == 0)
+        {
+            return null;
+        }
+
+        var isHouseNumber = path[0].Type == "Number" && path.Count > 1;
+        var own = isHouseNumber ? $"{path[0].Name} {path[1].Name}" : path[0].Name;
+        var around = path.Skip(isHouseNumber ? 2 : 1).ToList();
+        var larger = around.Where(candidate => candidate.Name != own).ToList();
+        var town = TownTypes.Contains(path[0].Type) ? null : larger.FirstOrDefault(candidate => TownTypes.Contains(candidate.Type));
+        return new PlaceName(
+            own,
+            (town ?? larger.FirstOrDefault())?.Name,
+            around.Count == 0 ? null : string.Join(", ", around.Select(candidate => candidate.Name)),
+            FindCountry(place));
+    }
+
     public string? FindCountry(Place? place) => FindVisiblePath(place).FirstOrDefault(IsCountry)?.Name;
 
     private static bool IsCountry(Place place) => place.Type == "Country";

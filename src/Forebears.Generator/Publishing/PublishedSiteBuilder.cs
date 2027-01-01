@@ -592,6 +592,7 @@ public sealed class PublishedSiteBuilder
             isAutomaticDescription ? null : attachments.PublishText(lifeEvent.Description, $"The description of event {lifeEvent.GrampsId}"),
             attachments.PublishNotes(lifeEvent.Attachments.Notes))
         {
+            PlaceName = places.DescribeName(lifeEvent.Place),
             Pin = places.FindPin(lifeEvent.Place),
             Child = child is null ? null : links[child],
             Photos = attachments.PublishImages(lifeEvent.Attachments.Media),

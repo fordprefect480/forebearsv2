@@ -194,9 +194,21 @@ public sealed record PublishedSource(
 /// <param name="Citation">Null if Gramps does not say which part of the source was used.</param>
 public sealed record PublishedMention(PublishedCitation? Citation, IReadOnlyList<PageLink> Pages);
 
+/// <param name="Own">The place itself, with the street if it is a house number, such as "8 Nut Street".</param>
+/// <param name="Town">The town around it or, for a town, the next larger place. Null if nothing is around it.</param>
+/// <param name="Around">Every larger place after <paramref name="Own"/>, such as "Gorton, Manchester, England".</param>
+/// <param name="Country">Null if it is not known.</param>
+public sealed record PlaceName(string Own, string? Town, string? Around, string? Country)
+{
+    public string Short => Town is null ? Own : $"{Own}, {Town}";
+}
+
 /// <param name="Partner">For an event the person shared with a partner, such as a marriage.</param>
 public sealed record PublishedEvent(string Title, PersonLink? Partner, string? Date, PageLink? Place, string? Description, IReadOnlyList<PublishedNote> Notes)
 {
+    /// <summary>The name of its place in parts, for where the full name is too long. Null if there is no place.</summary>
+    public PlaceName? PlaceName { get; init; }
+
     /// <summary>Where it goes on a map. Null if there is no place, or it is known only roughly.</summary>
     public MapPin? Pin { get; init; }
 

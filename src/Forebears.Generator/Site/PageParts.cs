@@ -141,6 +141,7 @@ public static class PageParts
         var laneCount = bars.SelectMany(pieces => pieces).Select(piece => piece.Lane).DefaultIfEmpty(0).Max();
         var endOfLine = dated.LastOrDefault(lifeEvent => !lifeEvent.IsAfterDeath);
         var runs = TimelineRuns.Find(dated);
+        var arrivals = FindArrivals(dated);
         return Html.Of($"""
             {(dated.Count == 0 ? Html.Empty : Html.Of($"""
             <ol class="timeline" style="--lanes: {laneCount}">
@@ -152,7 +153,7 @@ public static class PageParts
             <ul class="undated">
             {Html.Each(undated, lifeEvent => Html.Of($"""
             <li>
-            {RenderEvent("h4", lifeEvent, lifeEvent.Date, page)}
+            {RenderEvent("h4", lifeEvent, lifeEvent.Date, page, namesCountry: true)}
             </li>
 
             """))}
@@ -204,7 +205,7 @@ public static class PageParts
                 <li class="{classes}">
                 {RenderWhen(lifeEvent, previous)}
                 <div class="timeline-details">
-                {RenderEvent(headingTag, lifeEvent, isOnlyTheYearShown ? null : lifeEvent.Date, page, showsType: !isInRun)}
+                {RenderEvent(headingTag, lifeEvent, isOnlyTheYearShown ? null : lifeEvent.Date, page, namesCountry: arrivals.Contains(row), showsType: !isInRun)}
                 </div>
                 {Html.Each(pieces, RenderBarPiece)}
                 </li>
@@ -272,12 +273,14 @@ public static class PageParts
     };
 
     /// <param name="date">Null if the title already has it beside it.</param>
+    /// <param name="namesCountry">Whether a short place name needs its country, because the event before was in another.</param>
     /// <param name="showsType">False if a heading above it already gives the type of event.</param>
-    private static Html RenderEvent(string headingTag, PublishedEvent lifeEvent, string? date, PageLink? page, bool showsType = true)
+    private static Html RenderEvent(string headingTag, PublishedEvent lifeEvent, string? date, PageLink? page, bool namesCountry, bool showsType = true)
     {
+        var title = IsNamedByPlace(lifeEvent) ? RenderPlaceAsTitle(lifeEvent.Place!, lifeEvent.PlaceName!, namesCountry) : RenderEventTitle(lifeEvent);
         var words = Html.Of($"""
-            <{headingTag} class="event-title{(IsNamedByDescription(lifeEvent) && lifeEvent.Description!.Length > LongestLargeTitle ? " long-title" : "")}">{RenderEventTitle(lifeEvent)}</{headingTag}>
-            {RenderEventDetails(lifeEvent, date, page, showsType)}
+            <{headingTag} class="event-title{(IsNamedByDescription(lifeEvent) && lifeEvent.Description!.Length > LongestLargeTitle ? " long-title" : "")}">{title}</{headingTag}>
+            {RenderEventDetails(lifeEvent, date, page, namesCountry, showsType)}
             """);
 
         // Only the first photo, to keep the timeline moving. Any others are with the page's photos.
@@ -291,20 +294,57 @@ public static class PageParts
             """);
     }
 
-    private static Html RenderEventDetails(PublishedEvent lifeEvent, string? date, PageLink? page, bool showsType)
+    private static Html RenderEventDetails(PublishedEvent lifeEvent, string? date, PageLink? page, bool namesCountry, bool showsType)
     {
         var isNamedByDescription = IsNamedByDescription(lifeEvent);
-        var typeAndDate = !isNamedByDescription || !showsType ? date ?? ""
-            : date is null ? lifeEvent.Title
-            : $"{lifeEvent.Title}, {YearText.ContinueSentence(date)}";
+        var isNamedByPlace = IsNamedByPlace(lifeEvent);
+        var typeAndDate = (!isNamedByDescription && !isNamedByPlace) || !showsType ? Html.Of($"{date ?? ""}")
+            : date is null ? Html.Of($"""<span class="event-type">{lifeEvent.Title}</span>""")
+            : Html.Of($"""<span class="event-type">{lifeEvent.Title},</span> {YearText.ContinueSentence(date)}""");
         return Html.Of($"""
-            {(typeAndDate.Length == 0 ? Html.Empty : Html.Of($"""<p class="event-when">{typeAndDate}</p>"""))}
-            {Html.IfAny(isNamedByDescription ? null : lifeEvent.Description, description => Html.Of($"<p>{description}</p>"))}
-            {Html.IfAny(lifeEvent.Place, place => Html.Of($"""<p class="event-place">{RenderLink(place)}</p>"""))}
+            {Html.IfAny(isNamedByDescription ? null : lifeEvent.Description, description => Html.Of($"""<p class="event-about">{description}</p>"""))}
+            {(typeAndDate.IsEmpty ? Html.Empty : Html.Of($"""<p class="event-when">{typeAndDate}</p>"""))}
+            {Html.IfAny(isNamedByPlace ? null : lifeEvent.Place, place => Html.Of($"""<p class="event-place">{RenderEventPlace(place, lifeEvent.PlaceName, namesCountry)}</p>"""))}
             {RenderSharedWith(lifeEvent)}
             {Html.Each(lifeEvent.Notes, note => RenderEventNote(note, page))}
             {RenderEventSources(lifeEvent)}
             """);
+    }
+
+    /// <summary>A home with nothing else recorded is better named by where it was than by "Residence".</summary>
+    private static bool IsNamedByPlace(PublishedEvent lifeEvent) =>
+        lifeEvent is { Title: "Residence", Partner: null, Child: null, Description: null, Place: not null, PlaceName: not null };
+
+    /// <summary>The place itself is the title. Phones add only its town, and larger screens every place around it.</summary>
+    private static Html RenderPlaceAsTitle(PageLink place, PlaceName name, bool namesCountry)
+    {
+        var rest = DescribeShortName(name, namesCountry)[name.Own.Length..];
+        return Html.Of($"""<a href="{PathToRoot}{place.Path}">{name.Own}{(rest.Length == 0 ? Html.Empty : Html.Of($"""<span class="on-phones">{rest}</span>"""))}</a>{Html.IfAny(name.Around, around => Html.Of($""" <span class="title-around on-larger-screens">{around}</span>"""))}""");
+    }
+
+    private static Html RenderEventPlace(PageLink place, PlaceName? name, bool namesCountry) =>
+        name is null || DescribeShortName(name, namesCountry) is var shortName && shortName == place.Title
+            ? RenderLink(place)
+            : Html.Of($"""<a href="{PathToRoot}{place.Path}"><span class="on-larger-screens">{place.Title}</span><span class="on-phones">{shortName}</span></a>""");
+
+    private static string DescribeShortName(PlaceName name, bool namesCountry) =>
+        namesCountry && name.Country is { } country && country != name.Own && country != name.Town ? $"{name.Short}, {country}" : name.Short;
+
+    /// <summary>The rows whose country differs from the last one named, so that a move abroad is clear.</summary>
+    private static HashSet<int> FindArrivals(IReadOnlyList<PublishedEvent> events)
+    {
+        var arrivals = new HashSet<int>();
+        string? lastCountry = null;
+        for (var row = 0; row < events.Count; row++)
+        {
+            if (events[row].PlaceName?.Country is { } country && country != lastCountry)
+            {
+                arrivals.Add(row);
+                lastCountry = country;
+            }
+        }
+
+        return arrivals;
     }
 
     private const int LongestShortNote = 280;

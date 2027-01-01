@@ -624,10 +624,20 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .event-date { font-weight: var(--bold-weight); }
 .event-title { font-size: 1.25rem; }
 /* The title leads, and the facts under it are quieter, including the place's link. */
-.timeline .event-title, .undated .event-title { margin-bottom: 0.25rem; font-size: 1.5625rem; line-height: 1.25; }
+.timeline .event-title, .undated .event-title { font-size: 1.5625rem; line-height: 1.25; }
 .timeline .event-title:has(.person), .undated .event-title:has(.person) { line-height: 1.4; }
 .timeline .long-title, .undated .long-title { max-width: 60ch; font-size: 1.25rem; line-height: 1.35; }
-.event-when { color: #565e6c; }
+/*
+ * An event's lines are one even step apart, whatever they hold. What happened comes first, then when in ink, then where
+ * and how it is known in grey.
+ */
+.event-title ~ :is(.event-about, .event-when, .event-place, .shared-with) { margin-top: var(--line-gap, 0.3rem); line-height: 1.35; }
+.event-type, .shared-with > p { color: #565e6c; }
+/* Lighter than elsewhere, so that the names do not outrank what happened. */
+.shared-with .names a.person { font-weight: 500; }
+.title-around { color: #565e6c; font-size: 1.25rem; font-weight: 400; }
+@media screen and (max-width: 47.99rem) { .on-larger-screens { display: none; } }
+@media print, (min-width: 48rem) { .on-phones { display: none; } }
 .row .event-title { font-weight: var(--bold-weight); }
 
 .note {
@@ -718,7 +728,6 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .event-photo { --largest-height: 20rem; margin-block: 0.8rem 0.4rem; }
 .event-photo img { border-radius: 0.6rem; }
 
-.shared-with { margin-top: 0.2rem; }
 .names { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6rem; }
 .names li { max-width: 100%; }
 .more-people, .more-people details, .more-people ul, .more-people details[open]::details-content { display: contents; }
@@ -770,9 +779,10 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
  * sit in a grey panel. Their text is smaller than anywhere else on the site, so that the event still leads.
  */
 /* As high as the date and place above it. The rest of the area to tap is in the space around the line. */
-.event-sources { margin-block: -0.15rem -0.5rem; }
+/* The button reaches past its words, to be easier to tap, without moving the lines around it. */
+.event-sources { margin-block: -0.25rem -0.55rem; }
 .event-sources[open] { margin-bottom: 0; }
-:is(.note, .shared-with) + .event-sources { margin-top: 0.45rem; }
+.note + .event-sources { margin-top: 0.05rem; }
 
 .event-sources summary {
   position: relative;
@@ -780,26 +790,14 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   align-items: center;
   gap: 0.4rem;
   width: fit-content;
-  padding: 0.15rem 0.5rem 0.5rem 1.3rem;
+  padding: 0.55rem 0.5rem 0.55rem 0;
   color: #565e6c;
   cursor: pointer;
-  line-height: 1.5;
+  line-height: 1.35;
   list-style: none;
 }
 
 .event-sources summary::-webkit-details-marker { display: none; }
-
-/* A solid sheet of paper, to match the pin above it. */
-.event-sources summary::before {
-  content: "";
-  position: absolute;
-  top: 0.15rem;
-  left: 0;
-  width: 1rem;
-  height: 1.5em;
-  background: #666e7c;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 2 16 20'%3E%3Cpath fill-rule='evenodd' d='M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 11v2h8v-2zM8 15.5v2h8v-2z'/%3E%3C/svg%3E") center / contain no-repeat;
-}
 
 .event-sources[open] summary { color: var(--ink); }
 .event-sources summary:hover { color: var(--line); }
@@ -838,7 +836,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   --year-size: 1.9rem;
   --dot-size: 1rem;
   --age-spacing: 0;
-  --event-gap: 1.75rem;
+  --event-gap: 2.1rem;
   --lane-width: 1rem;
   --bar-width: 0.6rem;
   --marker-width: calc(var(--dot-size) + var(--lanes, 0) * var(--lane-width));
@@ -950,17 +948,17 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 .timeline > li:last-child { --event-gap: 0rem; }
 
 /* The pin is drawn here, so screen readers skip it. Long places wrap beside it, not under it. */
-.event-place { position: relative; padding-left: 1.3rem; }
+.event-place { position: relative; padding-left: 1.15rem; }
 
-.event-place a:not(:hover) { color: #565e6c; text-decoration: underline #a9afba 0.06em; }
+.event-place a:not(:hover) { color: #565e6c; text-decoration: underline #7d8592 0.06em; }
 
 .event-place::before {
   content: "";
   position: absolute;
   top: 0.2em;
   left: 0;
-  width: 0.8em;
-  height: 1.05em;
+  width: 0.7em;
+  height: 0.92em;
   background: #666e7c;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 1.5 16 21'%3E%3Cpath fill-rule='evenodd' d='M12 1.5a8 8 0 0 0-8 8c0 5.6 8 13 8 13s8-7.4 8-13a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'/%3E%3C/svg%3E") center / contain no-repeat;
   forced-color-adjust: none;
@@ -1006,7 +1004,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 /* The band starts beside the end of the event before it, where white sides would show. */
 .timeline > li:has(+ .event-run):not(:has(> .bar-link)) > .bar { box-shadow: none; }
 .event-run .timeline-age { color: #565e6c; }
-.run-events { isolation: auto; grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
+.run-events { --event-gap: 1.75rem; isolation: auto; grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
 .timeline > .event-run:not(:first-child) > .run-events > li:first-child::before { margin-top: 0; }
 .run-events > li:last-child { --event-gap: inherit; }
 .timeline > li:last-child > .run-events > li:last-child { --event-gap: 0rem; }
@@ -1213,7 +1211,8 @@ button.button { border: 0; cursor: pointer; }
   .row { display: grid; grid-template-columns: var(--heading-column) minmax(0, 1fr); column-gap: 1.5rem; }
   .relatives { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); column-gap: 1.5rem; }
   .row-heading { padding-top: 0.8rem; }
-  .timeline { --year-size: 2.5rem; --age-spacing: 0.12; --dot-size: 1.1rem; --event-gap: 2rem; }
+  .timeline { --year-size: 2.5rem; --age-spacing: 0.12; --dot-size: 1.1rem; --event-gap: 2.4rem; }
+  .run-events { --event-gap: 2rem; }
   .timeline > li { grid-template-columns: 6rem var(--marker-width) minmax(0, 1fr); column-gap: 1.1rem; }
   .timeline-details { padding-top: 0.2rem; }
   .timeline .event-title, .undated .event-title { font-size: 1.75rem; }
@@ -1226,7 +1225,7 @@ button.button { border: 0; cursor: pointer; }
   .event-photo { --largest-height: 18rem; flex: none; width: min(var(--width), 17rem); margin-block: 0.4rem 0; }
   .event-photo a:has(img) { width: 100%; }
   .shared-with { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; align-items: baseline; }
-  .event-sources ul { margin-left: 1.3rem; padding-inline: 1.1rem; }
+  .event-sources ul { padding-inline: 1.1rem; }
   .family-group { padding-block: 1.1rem; }
   .family-group .row + .row { margin-left: 0; padding-left: 0; border-left: 0; }
   .family-group .row + .row .relatives { margin-left: 0.3rem; padding-left: 1.1rem; border-left: 2px solid var(--rule); }
@@ -1453,7 +1452,6 @@ button.button { border: 0; cursor: pointer; }
   .button, .side-choice, .tabs a, .side-tabs a { border: 2px solid ButtonText; }
   .side-tabs a[aria-current] { border: 5px solid Highlight; }
   .line-label::before { border: 2px solid CanvasText; }
-  .event-sources summary::before { background: CanvasText; forced-color-adjust: none; }
   .event-sources summary::after, .rest-of-note summary::after, .external::after { background: CanvasText; }
 }
 

@@ -138,10 +138,10 @@ public class TimelineTests
 
     [Theory]
     [InlineData("Birth", null, "Born", "")]
-    [InlineData("Death", "After a short illness", "Died", "<p>After a short illness</p>")]
-    [InlineData("Occupation", "Carpenter", "Carpenter", "<p class=\"event-when\">Occupation</p>")]
+    [InlineData("Death", "After a short illness", "Died", "<p class=\"event-about\">After a short illness</p>")]
+    [InlineData("Occupation", "Carpenter", "Carpenter", "<p class=\"event-when\"><span class=\"event-type\">Occupation</span></p>")]
     [InlineData("Occupation", null, "Occupation", "")]
-    [InlineData("Burial", "Plot 14", "Burial", "<p>Plot 14</p>")]
+    [InlineData("Burial", "Plot 14", "Burial", "<p class=\"event-about\">Plot 14</p>")]
     public void Events_are_named_by_what_happened_if_that_is_clear(string type, string? description, string title, string details)
     {
         var html = PageParts.RenderTimeline([new PublishedEvent(type, null, "1927", null, description, []) { Year = 1927 }]).ToString();
@@ -158,13 +158,13 @@ public class TimelineTests
         var html = PageParts.RenderTimeline([new PublishedEvent("Travel", null, "1927", null, Description, []) { Year = 1927 }]).ToString();
 
         Assert.Contains($"<h3 class=\"event-title long-title\">{Description}</h3>", html);
-        Assert.Equal("<p class=\"event-when\">Travel</p>", html.Split("</h3>")[1].Split("</div>")[0].Trim());
+        Assert.Equal("<p class=\"event-when\"><span class=\"event-type\">Travel</span></p>", html.Split("</h3>")[1].Split("</div>")[0].Trim());
     }
 
     [Theory]
-    [InlineData("From 1907 to 1914", "Education, from 1907 to 1914")]
-    [InlineData("April 1907", "Education, April 1907")]
-    [InlineData("3 May 1907", "Education, 3 May 1907")]
+    [InlineData("From 1907 to 1914", "<span class=\"event-type\">Education,</span> from 1907 to 1914")]
+    [InlineData("April 1907", "<span class=\"event-type\">Education,</span> April 1907")]
+    [InlineData("3 May 1907", "<span class=\"event-type\">Education,</span> 3 May 1907")]
     public void The_type_and_date_read_as_one_line(string date, string expected) =>
         Assert.Contains($">{expected}</p>", PageParts.RenderTimeline([new PublishedEvent("Education", null, date, null, "Public School", []) { Year = 1907 }]).ToString());
 
