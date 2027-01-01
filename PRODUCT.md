@@ -16,7 +16,7 @@ web
 
 ## Users
 
-- **Primary: invited family members.** They mainly read, on phones and larger screens. Many are older relatives, so the site must be easy for them to use. They come from four grandparent lines, and may care about only one.
+- **Primary: invited family members.** They mainly read, on phones and larger screens. The site should be easy for everyone to use. Some are older, which is worth remembering but should not steer design decisions. They come from four grandparent lines, and may care about only one.
 - **Sole author: the site's owner.** Maintains the family tree in Gramps, runs the generator on their own machine and checks its reports.
 
 Only people the owner invites may see the site.
@@ -119,7 +119,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 
 ## Accessibility & Inclusion
 
-- Large readable text, strong contrast and little motion, with older relatives in mind.
+- Large readable text, strong contrast and little motion.
 - Must work well on phones.
 - Colour is never the only cue. Main lines are also named in text: at the top of each person's page, in search results and in surname lists. Links to people elsewhere show only the colour, which the owner chose to keep pages calm, and screen readers still hear the line's name in lists of relatives.
 - The tree supports keyboard use as well as drag and pinch, and person pages offer the same family links without it.

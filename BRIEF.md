@@ -80,7 +80,7 @@ In Gramps, each person in a line has a tag. Descendants are tagged too, but take
 - A link to someone outside the chosen branch still opens, with a small note.
 - Person pages list parents, partners, siblings and children as plain links, so nobody has to use the tree.
 - Each page has a "Suggest a correction" email link.
-- It must work well on phones and be easy for older relatives to use.
+- It must work well on phones and be easy for everyone to use.
 
 ## Interactive tree
 
@@ -124,7 +124,7 @@ Start with milestone 1. Ask me about anything unclear first.
 ## Design
 
 - Use Impeccable for all interface work. Read `PRODUCT.md` first, and `DESIGN.md` once it exists.
-- This brief wins if Impeccable's advice conflicts with it, especially on privacy, readability and ease of use for older relatives.
+- This brief wins if Impeccable's advice conflicts with it, especially on privacy, readability and ease of use.
 - Aim for a warm, quiet family archive: large readable text, strong contrast and little motion.
 - Shape and agree the person page first, then apply its style to the other pages.
 - Make design changes in the generator's templates and styles, never in the generated output.

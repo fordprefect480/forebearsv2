@@ -153,7 +153,7 @@ components:
 
 Each person has a white page in the family's address book, lying on a pale desk tinted with the colour of the reader's side. The page opens with them, on a block of their line's colour that holds their name, their photo and a sentence or two about their life. Below it, ruled rows hold the facts, and index tabs mark the sections. The Stationery colours give the page its personality: one strong line colour for the name, tabs and button, with everything else in ink, white and grey.
 
-The design serves relatives reading on phones and larger screens, many of them older. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.
+The design serves relatives reading on phones and larger screens. Text is large, contrast is strong, links look like links and nothing moves. The tabs are ordinary links to sections of one continuous page, so no content is hidden behind them.
 
 The person page came first. Family pages open the same way, with the couple. Place, source, photo and scan pages use the same parts, with a smaller title. The home page, surname lists and search are the ways in.
 
