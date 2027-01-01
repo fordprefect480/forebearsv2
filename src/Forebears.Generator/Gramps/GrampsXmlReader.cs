@@ -251,6 +251,9 @@ public sealed class GrampsXmlReader
                 enclosingHandle is null ? null : ReadPlace(enclosingHandle, placesInside))
             {
                 Type = (string?)element.Attribute("type"),
+                Coordinates = Child(element, "coord") is { } position
+                    ? Coordinates.Read((string?)position.Attribute("lat"), (string?)position.Attribute("long"))
+                    : null,
                 Attachments = ReadAttachments(element, $"Place {GrampsId(element)}"),
             };
             placesByHandle[handle] = place;

@@ -576,8 +576,7 @@
       "Don't hide sections behind the tabs. They only jump to content that is already on the page.",
       "Don't add shadows. The page is flat paper on a desk.",
       "Don't use Rule Grey (#cfd4dc) for text.",
-      "Don't crop scans or round their corners.",
-      "Don't make reading or moving around the person page depend on JavaScript."
+      "Don't crop scans or round their corners."
     ]
   },
   "designMdFingerprint": {

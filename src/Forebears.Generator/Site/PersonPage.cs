@@ -21,6 +21,7 @@ public static class PersonPage
         RenderIntroduction(person, site),
         [
             new PageSection("timeline", "Timeline", "Timeline", PageParts.RenderTimeline(person.Events, person.Link.Page)),
+            new PageSection("map", "Map", "Map", LifeMapParts.Render(person)),
             new PageSection("notes", "Notes", "Notes", RenderNotes(person)),
             new PageSection("photos", "Photos", "Photos", PageParts.RenderPhotos(person.Photos, person.Link.Page)),
             new PageSection("family", "Close family", "Family", RenderFamily(person, person.Link.Line)),

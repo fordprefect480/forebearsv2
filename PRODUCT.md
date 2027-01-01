@@ -55,6 +55,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 
 - An event that several people share, such as a census, names and links to the others on each person's page. Witnesses and other minor roles are not named.
 - Each event on a person or family page can show the sources that back it up, in place. The Evidence section remains the full list.
+- A person's page has a map of the places in their life, if Gramps has coordinates for at least two. It uses only events already on the page, so living people have none.
 - Search finds people and places. It knows nicknames and married names, if Gramps has them, of people who have died.
 - **Planned with the tree:** "This is me". A relative can choose themselves in the tree, and each person's page then says how they are related and names the ancestor they share. The tree opens on them. It is optional, can be changed, is stored only in their browser, and unlocks nothing private. No relationship is given when it runs through a private person. Step and foster links are named, and a living person's adoption is never mentioned.
 
@@ -73,6 +74,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 - Notes and other text, apart from source and citation titles, that contain a living or private person's full name are left out and listed in the report. First names alone cannot be recognised. A name that is only part of the longer name of someone who has died, such as "Owen Moss" in "Owen James Moss", is taken to be theirs. The same rule applies to photos, scans and source titles. If it could be either person, it is left out.
 - Words in a note that are linked to someone in Gramps become a link to their page, unless the person is living or private, or all their names are private. The words then stay as ordinary text, and nothing shows that they were linked.
 - The rules apply to every output file, including search and tree data. Hiding data in the browser is not enough.
+- The map pictures come from OpenStreetMap, which the owner accepted. It learns a reader's internet address, the area they look at and the site's address, but never whose page is open. Everything else comes from the site itself.
 - The branch choice is a convenience, not a security barrier. Cloudflare Access is the barrier.
 
 ### Working constraints

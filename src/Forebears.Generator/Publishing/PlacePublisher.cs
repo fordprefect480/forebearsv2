@@ -12,6 +12,9 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
 
     private static readonly HashSet<string?> SmallPlaceTypes = ["Building", "Farm", "Street", "Number", "Neighborhood", "Military Camp"];
 
+    /// <summary>Places too large for a pin, which would point at somewhere in the middle that nobody lived.</summary>
+    private static readonly HashSet<string?> PlaceTypesWithoutPin = ["Country", "State", "Region", "County", "Province", "Department", "District", "Federal Subject"];
+
     private readonly Dictionary<string, Place> publishedPlaces = [];
     private readonly Dictionary<string, List<(LifeEvent Event, PublishedEvent Published, List<PersonLink> People)>> eventsByPlace = [];
 
@@ -46,6 +49,19 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
             ?? around.FirstOrDefault(IsCountry)
             ?? around.FirstOrDefault(candidate => candidate.Type == "Province");
         return region is null ? town.Name : $"{town.Name}, {region.Name}";
+    }
+
+    /// <summary>
+    /// The pin for a place. A house or street without coordinates of its own uses those of the town around it. Nothing
+    /// beyond a place that may not be shown is used.
+    /// </summary>
+    public MapPin? FindPin(Place? place)
+    {
+        var path = FindVisiblePath(place);
+        var index = path.FindIndex(candidate => candidate.Coordinates is not null || PlaceTypesWithoutPin.Contains(candidate.Type));
+        return index < 0 || PlaceTypesWithoutPin.Contains(path[index].Type)
+            ? null
+            : new MapPin(Publish(path[index])!, path[index].Coordinates!);
     }
 
     public string? FindCountry(Place? place) => FindVisiblePath(place).FirstOrDefault(IsCountry)?.Name;

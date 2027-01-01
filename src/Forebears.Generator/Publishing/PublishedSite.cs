@@ -194,6 +194,9 @@ public sealed record PublishedMention(PublishedCitation? Citation, IReadOnlyList
 /// <param name="Partner">For an event the person shared with a partner, such as a marriage.</param>
 public sealed record PublishedEvent(string Title, PersonLink? Partner, string? Date, PageLink? Place, string? Description, IReadOnlyList<PublishedNote> Notes)
 {
+    /// <summary>Where it goes on a map. Null if there is no place, or it is known only roughly.</summary>
+    public MapPin? Pin { get; init; }
+
     /// <summary>The child it happened to, for an event such as a birth on a parent's or family's page.</summary>
     public PersonLink? Child { get; init; }
 

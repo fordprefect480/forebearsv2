@@ -201,20 +201,24 @@ public static class PageParts
     private static readonly HashSet<string> TypesThatNeedNaming =
         ["Birth", "Marriage", "Death", "Baptism", "Christening", "Burial", "Cremation", "Census", "Probate", "Will"];
 
-    private const int LongestDescriptionAsTitle = 60;
+    /// <summary>Longer titles are in smaller text, so that a sentence does not read as a headline.</summary>
+    private const int LongestLargeTitle = 60;
 
     /// <summary>
     /// Whether the event is better named by what happened, such as "Furniture maker", than by its type, "Occupation".
     /// </summary>
     private static bool IsNamedByDescription(PublishedEvent lifeEvent) =>
-        lifeEvent is { Partner: null, Child: null, Description.Length: <= LongestDescriptionAsTitle } && !TypesThatNeedNaming.Contains(lifeEvent.Title);
+        lifeEvent is { Partner: null, Child: null, Description: not null } && !TypesThatNeedNaming.Contains(lifeEvent.Title);
 
-    private static Html RenderEventTitle(PublishedEvent lifeEvent) => lifeEvent switch
+    private static Html RenderEventTitle(PublishedEvent lifeEvent) => RenderEventTitle(lifeEvent, person => RenderPersonLink(person));
+
+    /// <param name="renderPerson">How to show anyone it names, such as the other person in a marriage.</param>
+    public static Html RenderEventTitle(PublishedEvent lifeEvent, Func<PersonLink, Html> renderPerson) => lifeEvent switch
     {
-        { Child: { } child } => Html.Of($"{lifeEvent.Title} {(lifeEvent.Title == "Adopted" ? "" : "of ")}{RenderPersonLink(child)}"),
+        { Child: { } child } => Html.Of($"{lifeEvent.Title} {(lifeEvent.Title == "Adopted" ? "" : "of ")}{renderPerson(child)}"),
         { Title: "Marriage", Partner: null } => Html.Of($"Married"),
-        { Title: "Marriage", Partner: { } spouse } => Html.Of($"Married {RenderPersonLink(spouse)}"),
-        { Partner: { } partner } => Html.Of($"{lifeEvent.Title} {FindJoiningWord(lifeEvent.Title)} {RenderPersonLink(partner)}"),
+        { Title: "Marriage", Partner: { } spouse } => Html.Of($"Married {renderPerson(spouse)}"),
+        { Partner: { } partner } => Html.Of($"{lifeEvent.Title} {FindJoiningWord(lifeEvent.Title)} {renderPerson(partner)}"),
         { Title: "Birth" } => Html.Of($"Born"),
         { Title: "Death" } => Html.Of($"Died"),
         _ => Html.Of($"{(IsNamedByDescription(lifeEvent) ? lifeEvent.Description : lifeEvent.Title)}"),
@@ -232,7 +236,7 @@ public static class PageParts
     private static Html RenderEvent(string headingTag, PublishedEvent lifeEvent, string? date, PageLink? page)
     {
         var words = Html.Of($"""
-            <{headingTag} class="event-title">{RenderEventTitle(lifeEvent)}</{headingTag}>
+            <{headingTag} class="event-title{(IsNamedByDescription(lifeEvent) && lifeEvent.Description!.Length > LongestLargeTitle ? " long-title" : "")}">{RenderEventTitle(lifeEvent)}</{headingTag}>
             {RenderEventDetails(lifeEvent, date, page)}
             """);
 

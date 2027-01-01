@@ -626,6 +626,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 /* The title leads, and the facts under it are quieter, including the place's link. */
 .timeline .event-title, .undated .event-title { margin-bottom: 0.25rem; font-size: 1.5625rem; line-height: 1.25; }
 .timeline .event-title:has(.person), .undated .event-title:has(.person) { line-height: 1.4; }
+.timeline .long-title, .undated .long-title { max-width: 60ch; font-size: 1.25rem; line-height: 1.35; }
 .event-when { color: #565e6c; }
 .row .event-title { font-weight: var(--bold-weight); }
 
@@ -683,7 +684,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
 }
 
 /* An arrow, not an underline: it opens something here, while underlined words lead to another page. */
-.rest-of-note summary {
+.rest-of-note summary, .more-at-place summary {
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -699,7 +700,7 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   list-style: none;
 }
 
-.rest-of-note summary::after, .event-sources summary::after {
+.rest-of-note summary::after, .more-at-place summary::after, .event-sources summary::after {
   content: "";
   flex: none;
   width: 0.85em;
@@ -709,10 +710,10 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   forced-color-adjust: none;
 }
 
-.rest-of-note summary::-webkit-details-marker { display: none; }
-.rest-of-note summary:hover { color: var(--line); }
+.rest-of-note summary::-webkit-details-marker, .more-at-place summary::-webkit-details-marker { display: none; }
+.rest-of-note summary:hover, .more-at-place summary:hover { color: var(--line); }
 .rest-of-note[open] summary { position: absolute; bottom: 0.15rem; left: 1rem; margin: 0; }
-.rest-of-note[open] summary::after, .event-sources[open] summary::after { rotate: 180deg; }
+.rest-of-note[open] summary::after, .more-at-place[open] summary::after, .event-sources[open] summary::after { rotate: 180deg; }
 
 .event-photo { --largest-height: 20rem; margin-block: 0.8rem 0.4rem; }
 .event-photo img { border-radius: 0.6rem; }
@@ -984,6 +985,60 @@ a.person:hover { background-color: var(--line); color: var(--paper); }
   .timeline-details { grid-column: 2; grid-row: 2; }
 }
 
+/*
+ * The map of a life. Isolation keeps Leaflet's layers, which go up to
+ * 1000, beneath the rest of the page.
+ */
+.life-map { isolation: isolate; height: min(28rem, 70vh); border: 1px solid var(--rule); border-radius: 0.6rem; }
+.life-map[hidden] { display: none; }
+.life-map.leaflet-container { background: var(--note); font: inherit; }
+.life-map.leaflet-container a { color: var(--ink); }
+.life-map .leaflet-control-attribution { padding: 0.1rem 0.5rem; font-size: 0.875rem; }
+.life-map .leaflet-popup-content-wrapper { border: 1px solid var(--rule); border-radius: 0.6rem; box-shadow: none; }
+.life-map .leaflet-popup-tip { box-shadow: none; }
+.life-map .leaflet-popup-content { margin: 0.9rem 2.2rem 0.9rem 1.1rem; font-size: 1.0625rem; line-height: 1.35; }
+/* On a pin's card, each fact has a line of its own, so that lines break between facts and not within them. */
+.life-map .leaflet-popup-content p { margin: 0; font-size: 1.1875rem; }
+.life-map .leaflet-popup-content li { margin-top: 0.6rem; }
+.life-map .leaflet-popup-content :is(.life-place-around, .life-place-facts) { display: block; font-size: 1rem; }
+.life-map .leaflet-popup-content .life-place-separator { display: none; }
+.life-map.leaflet-container .leaflet-popup-close-button { width: 2.75rem; height: 2.75rem; color: var(--ink); font-size: 1.75rem; line-height: 2.75rem; }
+.life-map .leaflet-bar a { width: 2.75rem; height: 2.75rem; font-size: 1.75rem; line-height: 2.75rem; }
+
+/* Two copies of one shape: a white edge, so that pins stay clear of the map and each other, and the line's colour. */
+.life-pin::before, .life-pin::after, .life-places li[data-latitude]::before {
+  content: "";
+  background: var(--paper);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 48'%3E%3Cpath fill-rule='evenodd' d='M19 0a19 19 0 0 0-19 19c0 12 19 29 19 29s19-17 19-29a19 19 0 0 0-19-19z'/%3E%3C/svg%3E") center / contain no-repeat;
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+.life-pin::before, .life-pin::after { position: absolute; inset: 0; }
+.life-pin::after, .life-places li[data-latitude]::before {
+  background: var(--line);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 48'%3E%3Cpath fill-rule='evenodd' d='M19 0a19 19 0 0 0-19 19c0 12 19 29 19 29s19-17 19-29a19 19 0 0 0-19-19zm0 12a7 7 0 1 1 0 14 7 7 0 0 1 0-14z'/%3E%3C/svg%3E");
+}
+.life-pin::after { inset: 2.5px; }
+.life-places li[data-latitude]::before { flex: none; width: 1.2rem; height: 1.5rem; margin-top: 0.15rem; }
+
+/* Pins too close to tell apart. It is round and mostly white, so that it is not taken for a pin. */
+.life-pin-group { border: 5px solid var(--line); border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 2.5px var(--paper); }
+.life-pin-group span { display: block; color: var(--line); font-size: 26px; font-weight: var(--bold-weight); line-height: 54px; text-align: center; }
+
+.life-map:not([hidden]) + .life-places { margin-top: 1.25rem; }
+.life-places li[data-latitude] { display: flex; gap: 0.7rem; padding-block: 0.8rem; border-top: 2px solid var(--rule); }
+.life-places > ol > li:first-child { border-top: 0; }
+
+/* What a button opens joins the end of its list, and the button moves below it. */
+.life-places, .life-place { display: flex; flex-direction: column; align-items: stretch; }
+.more-places, .more-at-place, .more-places[open]::details-content, .more-at-place[open]::details-content { display: contents; }
+.more-places summary, .more-at-place summary { order: 1; }
+.more-places summary { width: fit-content; margin-top: 0.8rem; cursor: pointer; list-style: none; }
+.more-places summary::-webkit-details-marker { display: none; }
+.life-place { flex: 1; min-width: 0; }
+.life-place-name a { font-weight: var(--bold-weight); }
+.life-place-around, .life-place-facts { color: #565e6c; }
+
 /* Photos and scans */
 
 .photos, .scans {
@@ -1035,8 +1090,8 @@ figcaption { margin-top: 0.5rem; color: #565e6c; font-size: 1.125rem; line-heigh
 .photo-rows::before { content: ""; order: 1; flex: 0 0 100%; margin-top: -0.75rem; }
 .all-photos summary { order: 2; width: fit-content; cursor: pointer; list-style: none; }
 .all-photos summary::-webkit-details-marker { display: none; }
-:is(.all-photos, .rest-of-note) .when-open, :is(.all-photos, .rest-of-note)[open] .when-closed { display: none; }
-:is(.all-photos, .rest-of-note)[open] .when-open { display: inline; }
+:is(.all-photos, .rest-of-note, .more-places, .more-at-place) .when-open, :is(.all-photos, .rest-of-note, .more-places, .more-at-place)[open] > summary .when-closed { display: none; }
+:is(.all-photos, .rest-of-note, .more-places, .more-at-place)[open] > summary .when-open { display: inline; }
 
 /* Older browsers cannot join the rows, so the rest follow below the button. */
 @supports not selector(::details-content) {
@@ -1107,6 +1162,7 @@ button.button { border: 0; cursor: pointer; }
   .timeline > li { grid-template-columns: 6rem var(--marker-width) minmax(0, 1fr); column-gap: 1.1rem; }
   .timeline-details { padding-top: 0.2rem; }
   .timeline .event-title, .undated .event-title { font-size: 1.75rem; }
+  .timeline .long-title, .undated .long-title { font-size: 1.375rem; }
   .event-with-photo { display: flex; align-items: flex-start; gap: 1.75rem; }
   .event-with-photo > div { flex: 1; min-width: 0; }
   .event-photo { --largest-height: 18rem; flex: none; width: min(var(--width), 17rem); margin-block: 0.4rem 0; }
@@ -1297,7 +1353,7 @@ button.button { border: 0; cursor: pointer; }
 
 @media print {
   body { background: none; font-size: 12pt; }
-  .tabs, .above-page, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .outside-note, .skip-link, .next-person, .correction, .all-photos summary, .photo-steps:not([hidden]) { display: none; }
+  .tabs, .above-page, .side-tabs, .site-links, .chosen-side, .find-someone, .search-form, .more .button, .outside-note, .skip-link, .next-person, .correction, .all-photos summary, .photo-steps:not([hidden]), .life-map { display: none; }
   /* The Evidence section prints every source, so only lists that the reader opened are printed here. */
   .event-sources:not([open]) { display: none; }
   .event-sources ul, figcaption { font-size: 11pt; }
@@ -1306,6 +1362,8 @@ button.button { border: 0; cursor: pointer; }
     .more-people summary { display: none; }
     .rest-of-note, .rest-of-note::details-content { display: contents; content-visibility: visible; }
     .rest-of-note summary { display: none; }
+    .more-places::details-content, .more-at-place::details-content { display: contents; content-visibility: visible; }
+    .more-places summary, .more-at-place summary { display: none; }
     .note:has(> .rest-of-note[open]) { padding-bottom: 0.65rem; }
   }
   .external::after { content: none; }

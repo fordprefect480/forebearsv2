@@ -107,13 +107,23 @@ public class TimelineTests
     [InlineData("Occupation", "Carpenter", "Carpenter", "<p class=\"event-when\">Occupation</p>")]
     [InlineData("Occupation", null, "Occupation", "")]
     [InlineData("Burial", "Plot 14", "Burial", "<p>Plot 14</p>")]
-    [InlineData("Travel", "Sailed on a long voyage to visit an uncle, two cousins and a good many old friends", "Travel", "<p>Sailed on a long voyage to visit an uncle, two cousins and a good many old friends</p>")]
     public void Events_are_named_by_what_happened_if_that_is_clear(string type, string? description, string title, string details)
     {
         var html = PageParts.RenderTimeline([new PublishedEvent(type, null, "1927", null, description, []) { Year = 1927 }]).ToString();
 
         Assert.Contains($"<h3 class=\"event-title\">{title}</h3>", html);
         Assert.Equal(details, html.Split("</h3>")[1].Split("</div>")[0].Trim());
+    }
+
+    [Fact]
+    public void A_long_description_is_a_smaller_title()
+    {
+        const string Description = "Sailed on a long voyage to visit an uncle, two cousins and a good many old friends";
+
+        var html = PageParts.RenderTimeline([new PublishedEvent("Travel", null, "1927", null, Description, []) { Year = 1927 }]).ToString();
+
+        Assert.Contains($"<h3 class=\"event-title long-title\">{Description}</h3>", html);
+        Assert.Equal("<p class=\"event-when\">Travel</p>", html.Split("</h3>")[1].Split("</div>")[0].Trim());
     }
 
     [Theory]

@@ -1419,6 +1419,7 @@
     <placeobj handle="_pw0002" change="1" id="P0502" type="Town">
       <ptitle>Wattle Creek</ptitle>
       <pname value="Wattle Creek" />
+      <coord long="149.1012" lat="-33.2836" />
       <placeref hlink="_pw0001" />
     </placeobj>
     <placeobj handle="_pw0003" change="1" id="P0503" type="Building">
@@ -1432,24 +1433,29 @@
     <placeobj handle="_pw0004" change="1" id="P0504" type="Town">
       <ptitle>Port Larkin</ptitle>
       <pname value="Port Larkin" />
+      <coord long="151.7817" lat="-32.9283" />
       <placeref hlink="_pw0001" />
     </placeobj>
     <placeobj handle="_pw0005" change="1" id="P0505" type="Farm">
       <ptitle>Long Paddock</ptitle>
       <pname value="Long Paddock" />
+      <coord long="149.2174" lat="-33.3391" />
       <placeref hlink="_pw0002" />
     </placeobj>
     <placeobj handle="_pw0006" change="1" id="P0506" type="Place" priv="1">
       <ptitle>Secret Hideaway</ptitle>
       <pname value="Secret Hideaway" />
+      <coord long="150.431828" lat="-35.271828" />
     </placeobj>
     <placeobj handle="_pw0007" change="1" id="P0507" type="Village">
       <ptitle>Little Marlow, England</ptitle>
       <pname value="Little Marlow, England" />
+      <coord long="-0.7389" lat="51.5806" />
     </placeobj>
     <placeobj handle="_pw0008" change="1" id="P0508" type="Town">
       <ptitle>Living Only Town</ptitle>
       <pname value="Living Only Town" />
+      <coord long="150.961803" lat="-31.161803" />
       <placeref hlink="_pw0001" />
     </placeobj>
   </places>
