@@ -14,8 +14,6 @@
   const announcement = document.getElementById("tree-announcement")!;
   const repeatsNote = document.getElementById("tree-repeats")!;
   const startButton = document.getElementById("tree-start") as HTMLButtonElement;
-  const olderStrip = document.getElementById("tree-older")!;
-  const olderButton = olderStrip.querySelector("button")!;
   const unknownNotice = document.getElementById("tree-unknown")!;
   const youngerButton = document.getElementById("tree-younger") as HTMLButtonElement;
 
@@ -133,7 +131,7 @@
     if (data.kind !== "person") {
       card.className = `card tree-card ${data.kind === "stub" ? "tree-stub" : "tree-more"} ${line}`;
       card.append(createElement("span", "tree-stub-label", data.label!));
-      card.setAttribute("aria-label", data.kind === "stub" ? `${data.label}: show these relatives` : `Show ${data.label}`);
+      card.setAttribute("aria-label", data.child !== undefined ? `Show the ${data.label!.toLowerCase()} of ${index.people.get(data.child)!.name}` : data.kind === "stub" ? `${data.label}: show these relatives` : `Show ${data.label}`);
       return;
     }
 
@@ -295,11 +293,6 @@
     return movesLess.matches ? 0 : moveDuration;
   }
 
-  /** The space at the top of the tree that no card should be in, with the button for older generations. */
-  function findTopEdge(): number {
-    return olderStrip.hidden ? edge : olderStrip.offsetHeight + edge;
-  }
-
   /** Where the panel about the person is, measured from the corner of the tree. Null if the reader has closed it. */
   function findPanel(): { readonly top: number; readonly bottom: number; readonly left: number; readonly right: number } | null {
     const { offsetTop: top, offsetLeft: left, offsetWidth, offsetHeight } = personPanel;
@@ -313,7 +306,6 @@
     const centre = cards[0];
     const top = Math.min(...cards.map(card => card.y));
     const bottom = Math.max(...cards.map(card => card.y));
-    const above = findTopEdge();
     const partner = centre.spouses?.[0];
     const pairWidth = 2 * cardWidth + columnGap;
     // On a phone, someone and their partner only just fit side by side.
@@ -325,8 +317,8 @@
     const isBesidePanel = panel !== null && width - panel.right > cardWidth + 2 * edge;
     const clearFrom = isBesidePanel ? panel.right : 0;
     const below = panel !== null && !isBesidePanel ? height - panel.top + edge / 2 : edge;
-    const size = fitInto(height - above - below);
-    const space = height - above - below;
+    const space = height - edge - below;
+    const size = fitInto(space);
     const room = Math.max(0, (space / size - cardHeight) / 2);
     const middle = Math.min(centre.y + room, Math.max(centre.y - room, (top + bottom) / 2));
     const left = Math.min(...cards.map(card => card.x));
@@ -335,7 +327,7 @@
     const across = fitsBesidePanel ? (left + right) / 2
       : showsPair && pairWidth * size <= width + 1 ? (centre.x + partner.x) / 2
       : centre.x;
-    moveTo(d3.zoomIdentity.translate((clearFrom + width) / 2 - across * size, above + space / 2 - middle * size).scale(size), duration);
+    moveTo(d3.zoomIdentity.translate((clearFrom + width) / 2 - across * size, edge + space / 2 - middle * size).scale(size), duration);
   }
 
   function showPerson(person: TreePerson): void {
@@ -352,13 +344,20 @@
 
     const otherParents = (index.asChild.get(person.id) ?? []).slice(1)
       .map(family => family.partners.map(partner => index.people.get(partner)!.name).join(" and "));
-    if (otherParents.length > 0) {
-      words.append(createElement("p", "", `Also a child in the family of ${otherParents.join(", and of ")}`));
+    // These go below the photo, because beside it there is only room for a name.
+    const notes: HTMLElement[] = [];
+    // Their page also names the ancestors they share.
+    const kinship = me === null ? null : findRelationship(treeData, me, person.id);
+    if (kinship !== null) {
+      notes.push(createElement("p", "tree-person-kinship", `Your ${kinship.words}`));
     }
 
-    const relationship = me === null ? null : me === person.id ? "This is you." : describeRelationship(treeData, me, person.id);
-    if (relationship !== null) {
-      words.append(createElement("p", "", relationship));
+    if (person.summary !== undefined) {
+      notes.push(createElement("p", "tree-person-summary", person.summary));
+    }
+
+    if (otherParents.length > 0) {
+      notes.push(createElement("p", "", `Also a child in the family of ${otherParents.join(", and of ")}.`));
     }
 
     const pageLink = createElement("a", "button tree-person-open", "Open") as HTMLAnchorElement;
@@ -366,7 +365,7 @@
     pageLink.href = `../${person.page}`;
     const buttons = createElement("div", "buttons", pageLink);
     if (me === person.id) {
-      words.append(createElement("p", "", "Each person’s page now says how they are related to you. Only this browser knows who you are."));
+      notes.push(createElement("p", "", "Each person’s page now says how they are related to you. Only this browser knows who you are."));
     }
 
     if (me === null || !index.people.has(me)) {
@@ -395,8 +394,8 @@
     const closeButton = createButton("tree-person-close", "", closePanel);
     closeButton.setAttribute("aria-label", "Close details");
     personPanel.append(words);
-    if (person.summary !== undefined) {
-      personPanel.append(createElement("p", "tree-person-summary", person.summary));
+    if (notes.length > 0) {
+      personPanel.append(createElement("div", "tree-person-notes", ...notes));
     }
 
     personPanel.append(buttons, closeButton);
@@ -417,7 +416,7 @@
   function updateStartButton(): void {
     const view = readView();
     const usual = countUsualGenerations();
-    startButton.hidden = !hasMoved && view.person === findStart() && view.up === usual && view.down === usual && view.open.size === 0 && view.unfolded.size === 0;
+    startButton.disabled = !hasMoved && view.person === findStart() && view.up === usual && view.down === usual && view.open.size === 0 && view.unfolded.size === 0;
   }
 
   /** Returns the people who have joined the view, if it is still centred on the same person. */
@@ -441,7 +440,6 @@
     chart.setCardYSpacing(cardHeight + rowGap + Math.max(0, mostMarriages - 2) * 16 * scale);
     chart.updateData(chosen.nodes).updateMainId(chosen.nodes[0].id)
       .updateTree({ initial: false, tree_position: "inherit", transition_time: duration });
-    olderStrip.hidden = !chosen.hasOlder || view.up >= mostGenerations;
     youngerButton.hidden = !chosen.hasYounger || view.down >= mostGenerations;
     const linkedPerson = new URLSearchParams(location.hash.slice(1)).get("person");
     unknownNotice.hidden = linkedPerson === null || index.people.has(linkedPerson);
@@ -558,7 +556,7 @@
       return start < from ? from - start : end > to ? to - end : 0;
     };
     let x = transform.x + findShift(card.x, transform.x, cardWidth, edge, canvas.clientWidth - edge);
-    let y = transform.y + findShift(card.y, transform.y, cardHeight, findTopEdge(), canvas.clientHeight - edge);
+    let y = transform.y + findShift(card.y, transform.y, cardHeight, edge, canvas.clientHeight - edge);
     const panel = findPanel();
     const left = x + (card.x - cardWidth / 2) * transform.k;
     const right = left + cardWidth * transform.k;
@@ -584,11 +582,10 @@
 
   document.getElementById("tree-zoom-in")!.addEventListener("click", () => zoomBy(1.3));
   document.getElementById("tree-zoom-out")!.addEventListener("click", () => zoomBy(1 / 1.3));
-  olderButton.addEventListener("click", () => goTo({ up: readView().up + 1 }));
   youngerButton.addEventListener("click", () => goTo({ down: readView().down + 1 }));
   startButton.addEventListener("click", () => {
     hasMoved = false;
-    // The button is about to go, so a keyboard must not be left on it.
+    // The button is about to be turned off, so a keyboard must not be left on it.
     focusNext = findStart();
     const lastAddress = location.hash;
     goTo({ person: findStart(), up: countUsualGenerations(), down: countUsualGenerations(), open: new Set(), unfolded: new Set() });

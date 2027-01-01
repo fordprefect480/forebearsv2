@@ -224,7 +224,6 @@ public sealed class PublishedSiteBuilder
 
         var events = family.Events
             .Where(lifeEvent => !lifeEvent.IsPrivate && !hiddenPeopleByEventId[lifeEvent.GrampsId].Any() && !IsForPrivateChild(family, lifeEvent))
-            .OrderBy(lifeEvent => lifeEvent.Date?.RecordedOrder)
             .ToList();
         var published = namesOnly with
         {
@@ -256,7 +255,7 @@ public sealed class PublishedSiteBuilder
         var marriage = added.FirstOrDefault(lifeEvent => lifeEvent.Child is null);
         return published with
         {
-            Events = published.Events.Concat(added).OrderBy(lifeEvent => lifeEvent.Year ?? int.MaxValue).ToList(),
+            Events = EventOrder.Merge(published.Events, added, lifeEvent => lifeEvent.Year),
             Marriage = published.Marriage ?? (marriage is null ? null : new PublishedMarriage(YearText.FindSingleYear(marriage.Date), Town: null)),
         };
     }
@@ -497,7 +496,22 @@ public sealed class PublishedSiteBuilder
         }
 
         var deathDate = FindDeathDate(events);
-        return events.OrderBy(entry => OrderInLife(entry, deathDate)).ThenBy(entry => entry.Event.Date?.RecordedOrder).ToList();
+        // A life starts with birth, and its line on the page ends with death, wherever they are in Gramps. Between them, and
+        // after death, the person's own events keep their Gramps order.
+        // Such as the cause of death, which the owner may have put after it.
+        var partsOfDeath = events
+            .Where(entry => !entry.IsFromFamily)
+            .SkipWhile(entry => !entry.IsOwn("Death"))
+            .Where(entry => deathDate?.Start is { } day && entry.Event.Date?.Start == day)
+            .ToHashSet();
+        return events
+            .GroupBy(entry => entry.IsOwn("Birth") ? 0 : IsAfterDeath(entry, deathDate) ? 3 : entry.IsOwn("Death") || partsOfDeath.Contains(entry) ? 2 : 1)
+            .OrderBy(part => part.Key)
+            .SelectMany(part => EventOrder.Merge(
+                part.Where(entry => !entry.IsFromFamily).ToList(),
+                part.Where(entry => entry.IsFromFamily),
+                entry => entry.Event.Date is { Year: not null } date ? date.RecordedOrder : ((int, int, int)?)null))
+            .ToList();
 
         void AddUnlessShared(PersonalEvent entry)
         {
@@ -565,23 +579,11 @@ public sealed class PublishedSiteBuilder
     private void WithholdEvent(Person person, LifeEvent lifeEvent, string reason) =>
         attachments.Withhold(WithheldKind.SharedEvent, $"{lifeEvent.Type} event {lifeEvent.GrampsId} on the page of {person}", reason);
 
-    /// <summary>Keeps birth first and death last even when their dates are missing. Other undated events come just before death.</summary>
-    private static int OrderInLife(PersonalEvent entry, EventDate? deathDate) => entry.IsFromFamily ? OrderByDate(entry, deathDate) : entry.Event.Type switch
-    {
-        "Birth" => 0,
-        "Death" => 3,
-        "Burial" or "Cremation" => 4,
-        "Probate" => 5,
-        _ => OrderByDate(entry, deathDate),
-    };
-
-    private static int OrderByDate(PersonalEvent entry, EventDate? deathDate) =>
-        IsAfterDeath(entry, deathDate) ? 4 : entry.Event.Date?.Earliest is null && entry.Event.Date?.Latest is null ? 2 : 1;
-
     private static EventDate? FindDeathDate(IEnumerable<PersonalEvent> events) => events.FirstOrDefault(entry => entry.IsOwn("Death"))?.Event.Date;
 
     private static bool IsAfterDeath(PersonalEvent entry, EventDate? deathDate) =>
-        entry.IsOwn("Burial", "Cremation", "Probate") || (!entry.IsOwn("Birth", "Death") && entry.Event.Date?.Earliest > deathDate?.Latest);
+        // A probate from before they died was for someone else.
+        (entry.IsOwn("Burial", "Cremation", "Probate") && !(entry.Event.Date?.Latest < deathDate?.Earliest)) || (!entry.IsOwn("Birth", "Death") && entry.Event.Date?.Earliest > deathDate?.Latest);
 
     /// <param name="person">Whose page this is for, so that the place's page can list them.</param>
     private PublishedEvent PublishEvent(PersonalEvent entry, Person person)

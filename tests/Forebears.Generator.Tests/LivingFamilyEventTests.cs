@@ -63,8 +63,10 @@ public sealed class LivingFamilyEventTests
     {
         var family = Assert.Single(Build(parentsHaveDied: true, marriage: "1990-12-30").Families);
 
-        Assert.Equal(["30 December 1990", "1990"], family.Events.Select(lifeEvent => lifeEvent.Date).Take(2));
-        Assert.Equal("Nia Long", family.Events[1].Child?.Name);
+        var eventsOfYear = family.Events.Where(lifeEvent => lifeEvent.Year == 1990).ToList();
+        Assert.Equal(["30 December 1990", "1990"], eventsOfYear.Select(lifeEvent => lifeEvent.Date));
+        Assert.Equal("Nia Long", eventsOfYear[1].Child?.Name);
+        Assert.Equal(family.Events.ToList().IndexOf(eventsOfYear[0]) + 1, family.Events.ToList().IndexOf(eventsOfYear[1]));
     }
 
     [Theory]

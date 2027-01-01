@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using Forebears.Generator.Model;
 
 namespace Forebears.Generator.Publishing;
@@ -8,16 +7,10 @@ namespace Forebears.Generator.Publishing;
 /// Married Beatrice Birch in 1927 and died aged 69." It repeats only what their page already shows, and leaves out
 /// anything the records do not say. The sentences have no subject, so they never need a pronoun.
 /// </summary>
-public static partial class LifeSummary
+public static class LifeSummary
 {
-    private const int LongestOccupation = 45;
     private const int FewestChildrenToMention = 3;
     private const int MostMarriagesToName = 2;
-
-    /// <summary>What census takers and others wrote in place of an occupation.</summary>
-    private static readonly HashSet<string> NotOccupations = new(
-        ["Widow", "Widower", "Married", "Unmarried", "Single", "Spinster", "Bachelor", "Scholar", "Student", "Pupil", "Retired", "None", "Nil", "Unknown", "Unemployed", "No work"],
-        StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Returns null if there is nothing to say.</summary>
     /// <param name="person">Someone treated as having died, with their events.</param>
@@ -31,23 +24,13 @@ public static partial class LifeSummary
         var isWithMarriages = spouses.Count == 0 || person.Couples.Where(couple => couple.Children.Count > 0).All(couple => couple.Partner is { } partner && spouses.Contains(partner.GrampsId));
         var sentences = new[]
         {
-            FindOccupation(person.Events),
+            OccupationChooser.FindLongest(person.Events),
             DescribeBirth(person, gender, birthplace),
             isWithMarriages ? null : DescribeChildren(person),
             DescribeLife(person, isWithMarriages, arrival),
         }.OfType<string>().Select(sentence => $"{TextFormat.CapitaliseFirst(sentence).TrimEnd('.')}.").ToList();
         return sentences.Count == 0 ? null : string.Join(" ", sentences);
     }
-
-    /// <summary>The occupation recorded most often, then the one held for longest, then the first.</summary>
-    private static string? FindOccupation(IEnumerable<PublishedEvent> events) => events
-        .Where(lifeEvent => lifeEvent is { Title: "Occupation", Partner: null, Child: null, Description: not null })
-        .Select(lifeEvent => (Text: lifeEvent.Description!.Trim(), Days: lifeEvent.End?.Last.DayNumber - lifeEvent.Start?.First.DayNumber ?? 0))
-        .Where(entry => entry.Text.Length is > 0 and <= LongestOccupation && !NotOccupations.Contains(entry.Text) && !Doubt().IsMatch(entry.Text))
-        .GroupBy(entry => entry.Text, StringComparer.OrdinalIgnoreCase)
-        .OrderByDescending(group => group.Count())
-        .ThenByDescending(group => group.Sum(entry => entry.Days))
-        .FirstOrDefault()?.Key;
 
     private static string? DescribeBirth(PublishedPerson person, Gender gender, string? birthplace)
     {
@@ -134,7 +117,4 @@ public static partial class LifeSummary
 
     private static string AddWhen(string text, PublishedEvent lifeEvent) =>
         YearText.DescribeWhen(lifeEvent.Date) is { } when ? $"{text} {when}" : text;
-
-    [GeneratedRegex(@"\?|\b(maybe|possibly|perhaps|probably|unknown)\b", RegexOptions.IgnoreCase)]
-    private static partial Regex Doubt();
 }

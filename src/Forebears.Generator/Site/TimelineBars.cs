@@ -67,8 +67,10 @@ public static class TimelineBars
             return null;
         }
 
+        // The owner's order can go back in time, and an event from before the period did not happen during it.
+        var start = FindDays(events[firstRow]).First;
         var lastRow = firstRow;
-        while (lastRow + 1 < events.Count && FindDays(events[lastRow + 1]).Last < end.First)
+        while (lastRow + 1 < events.Count && FindDays(events[lastRow + 1]).Last >= start && FindDays(events[lastRow + 1]).Last < end.First)
         {
             lastRow++;
         }
@@ -80,7 +82,7 @@ public static class TimelineBars
 
         // An event in the same year as the end may have marked it, such as a retirement. A new period starts its own bar.
         var next = lastRow + 1 < events.Count ? events[lastRow + 1] : null;
-        return next is { IsPeriod: false } && FindDays(next).First <= end.Last
+        return next is { IsPeriod: false } && FindDays(next).Last >= start && FindDays(next).First <= end.Last
             ? new Bar(firstRow, lastRow + 1, BarPart.EndAtEvent)
             : new Bar(firstRow, lastRow, events[lastRow].IsDeath ? BarPart.EndAtEvent : BarPart.End);
     }

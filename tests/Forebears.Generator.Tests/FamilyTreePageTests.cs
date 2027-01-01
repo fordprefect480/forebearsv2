@@ -93,7 +93,7 @@ public sealed class FamilyTreePageTests
     [InlineData("side: 2", "Ashford Line, Calder Line")]
     [InlineData("side: null", "")]
     public void Stubs_stand_where_the_tree_leaves_the_reader_s_side(string options, string expected) =>
-        Assert.Equal(expected, RunView("I0005", options, "view.nodes.filter(node => node.data.kind === 'stub').map(node => node.data.label).sort().join(', ')"));
+        Assert.Equal(expected, RunView("I0005", options, "view.nodes.filter(node => node.data.kind === 'stub' && node.data.child === undefined).map(node => node.data.label).sort().join(', ')"));
 
     [Theory]
     [InlineData("mostChildren: 3", "I0001 I0013 I0014 I0046 I0047 I0048 more: 13 more children")]
@@ -107,12 +107,35 @@ public sealed class FamilyTreePageTests
             """));
 
     [Theory]
-    [InlineData("I0005", 0, 3, "true false")]
-    [InlineData("I0005", 3, 3, "true false")]
-    [InlineData("I0005", 4, 3, "false false")]
-    [InlineData("I0001", 3, 1, "false true")]
-    public void Each_view_knows_whether_there_is_more_to_show(string person, int up, int down, string expected) =>
-        Assert.Equal(expected, RunView(person, $"up: {up}, down: {down}", "`${view.hasOlder} ${view.hasYounger}`"));
+    [InlineData("I0005", 3, "false")]
+    [InlineData("I0001", 1, "true")]
+    public void Each_view_knows_whether_there_are_younger_people_to_show(string person, int down, string expected) =>
+        Assert.Equal(expected, RunView(person, $"down: {down}", "`${view.hasYounger}`"));
+
+    /// <summary>Each is given as the person below it, and whose parents it adds when it is opened.</summary>
+    [Theory]
+    [InlineData("I0005", "up: 0", "I0005")]
+    [InlineData("I0005", "up: 1", "I0006 I0007")]
+    [InlineData("I0005", "up: 1, side: 1", "I0006 I0007")]
+    [InlineData("I0005", "up: 3", "I0026")]
+    [InlineData("I0005", "up: 4", "")]
+    public void A_box_for_parents_stands_above_everyone_in_the_top_row_who_has_them(string person, string options, string expected) =>
+        Assert.Equal(expected, RunView(person, options, """
+            const boxes = view.nodes.filter(node => node.data.child !== undefined);
+            if (boxes.some(box => !view.nodes.some(node => node.id === box.rels.children[0] && node.data.person === box.data.child))) throw new Error("A box is above the wrong person");
+            boxes.map(box => box.data.child).sort().join(' ')
+            """));
+
+    [Theory]
+    [InlineData("side: null")]
+    [InlineData("side: 1")]
+    public void Opening_a_box_adds_only_those_parents_with_boxes_of_their_own(string side) =>
+        Assert.Equal("I0003 I0004 I0005 I0006 I0007, boxes: I0003 I0004 I0006", RunView("I0005", $"up: 1, {side}", $$"""
+            const { opens } = view.nodes.find(node => node.data.child === 'I0007').data;
+            const opened = createTreeView(createTreeIndex(data), data.lineNames, { person: 'I0005', up: 1, down: 3, {{side}}, open: new Set([opens]), unfolded: new Set(), mostChildren: 5, keep: null });
+            const list = key => opened.nodes.map(node => node.data[key]).filter(id => id !== undefined).sort().join(' ');
+            `${list('person')}, boxes: ${list('child')}`
+            """));
 
     [Theory]
     [InlineData("I0005", "I0006", "Frank Ashford is your parent.")]

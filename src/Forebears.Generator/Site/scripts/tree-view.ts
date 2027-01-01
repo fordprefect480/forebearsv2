@@ -4,12 +4,12 @@ declare const treeData: TreeData;
 
 interface TreeViewOptions {
   readonly person: string;
-  /** How many generations to show above and below. */
+  /** How many generations to show above and below. Opened families come on top of these. */
   readonly up: number;
   readonly down: number;
   /** The reader's side of the family, or null for everyone. */
   readonly side: number | null;
-  /** What the reader has opened from stubs: the numbers of lines, and the IDs of families without one. */
+  /** What the reader has opened from stubs: the numbers of lines, and the IDs of families. */
   readonly open: ReadonlySet<string>;
   /** Families whose children are all shown. */
   readonly unfolded: ReadonlySet<string>;
@@ -27,6 +27,8 @@ interface TreeCard {
   readonly family?: string;
   /** Set for a stub: what opening it adds to the view. */
   readonly opens?: string;
+  /** Set for a stub that stands for someone's parents. */
+  readonly child?: string;
   readonly line?: number;
   readonly label?: string;
   readonly relationship?: string;
@@ -45,7 +47,6 @@ interface TreeNode {
 interface TreeView {
   /** The person at the centre comes first. */
   readonly nodes: readonly TreeNode[];
-  readonly hasOlder: boolean;
   readonly hasYounger: boolean;
   /** How often each person is in the view. */
   readonly counts: ReadonlyMap<string, number>;
@@ -88,7 +89,6 @@ function createTreeView(index: TreeIndex, lineNames: readonly string[], options:
   const nodes: TreeNode[] = [];
   const usedIds = new Map<string, number>();
   const counts = new Map<string, number>();
-  let hasOlder = false;
   let hasYounger = false;
 
   // Each appearance has an ID of its own. The first keeps the person's, so that their card moves from view to view.
@@ -112,17 +112,18 @@ function createTreeView(index: TreeIndex, lineNames: readonly string[], options:
 
   function addParents(child: TreeNode, id: string, depth: number): void {
     const family = index.asChild.get(id)?.[0];
-    if (family === undefined) {
+    if (family === undefined || family.partners.length === 0) {
       return;
     }
 
-    if (depth === options.up) {
-      hasOlder = true;
+    const line = family.partners.map(partner => index.people.get(partner)!.line).find(number => number !== undefined);
+    if (depth >= options.up && !options.open.has(family.id)) {
+      const label = family.partners.length === 1 ? "Parent" : "Parents";
+      join(addNode(`stub-${family.id}`, { kind: "stub", family: family.id, opens: family.id, child: id, line, label }), child);
       return;
     }
 
     if (!family.partners.some(isInView) && !options.open.has(family.id)) {
-      const line = family.partners.map(partner => index.people.get(partner)!.line).find(number => number !== undefined);
       const stub = addNode(`stub-${family.id}`, { kind: "stub", family: family.id, opens: String(line ?? family.id), line, label: line === undefined ? "More relatives" : lineNames[line - 1] });
       join(stub, child);
       return;
@@ -198,5 +199,5 @@ function createTreeView(index: TreeIndex, lineNames: readonly string[], options:
   const centre = addPerson(options.person);
   addParents(centre, options.person, 0);
   addFamilies(centre, options.person, 0);
-  return { nodes, hasOlder, hasYounger, counts };
+  return { nodes, hasYounger, counts };
 }

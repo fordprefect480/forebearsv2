@@ -151,13 +151,13 @@ public class TimelineTests
     }
 
     [Fact]
-    public void A_long_description_is_a_smaller_title()
+    public void A_long_description_is_a_title_like_any_other()
     {
         const string Description = "Sailed on a long voyage to visit an uncle, two cousins and a good many old friends";
 
         var html = PageParts.RenderTimeline([new PublishedEvent("Travel", null, "1927", null, Description, []) { Year = 1927 }]).ToString();
 
-        Assert.Contains($"<h3 class=\"event-title long-title\">{Description}</h3>", html);
+        Assert.Contains($"<h3 class=\"event-title\">{Description}</h3>", html);
         Assert.Equal("<p class=\"event-when\"><span class=\"event-type\">Travel</span></p>", html.Split("</h3>")[1].Split("</div>")[0].Trim());
     }
 
@@ -272,6 +272,11 @@ public class TimelineTests
     public void Periods_with_nothing_during_them_have_no_bar() => Assert.Equal(
         ["", "", "", ""],
         ArrangeBars(Period("Lived", 1900, 1905), Period("Lived", 1905, 1910), Event("Married", 1910), Event("Died", 1950)));
+
+    [Fact]
+    public void Nothing_from_before_a_period_is_beside_its_bar_when_the_order_goes_back() => Assert.Equal(
+        ["", "", "1 Start", "1 End"],
+        ArrangeBars(Period("Worked", 1919, 1964), Event("Lived", 1901), Period("Served", 1939, 1945), Event("Married", 1942)));
 
     [Fact]
     public void A_third_overlapping_period_has_no_bar() => Assert.Equal(

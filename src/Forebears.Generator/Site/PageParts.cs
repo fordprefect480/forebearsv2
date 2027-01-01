@@ -241,9 +241,6 @@ public static class PageParts
     private static readonly HashSet<string> TypesThatNeedNaming =
         ["Birth", "Marriage", "Death", "Baptism", "Christening", "Burial", "Cremation", "Census", "Probate", "Will"];
 
-    /// <summary>Longer titles are in smaller text, so that a sentence does not read as a headline.</summary>
-    private const int LongestLargeTitle = 60;
-
     /// <summary>
     /// Whether the event is better named by what happened, such as "Furniture maker", than by its type, "Occupation".
     /// </summary>
@@ -279,7 +276,7 @@ public static class PageParts
     {
         var title = IsNamedByPlace(lifeEvent) ? RenderPlaceAsTitle(lifeEvent.Place!, lifeEvent.PlaceName!, namesCountry) : RenderEventTitle(lifeEvent);
         var words = Html.Of($"""
-            <{headingTag} class="event-title{(IsNamedByDescription(lifeEvent) && lifeEvent.Description!.Length > LongestLargeTitle ? " long-title" : "")}">{title}</{headingTag}>
+            <{headingTag} class="event-title">{title}</{headingTag}>
             {RenderEventDetails(lifeEvent, date, page, namesCountry, showsType)}
             """);
 

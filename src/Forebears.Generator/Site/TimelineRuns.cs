@@ -41,7 +41,7 @@ public static class TimelineRuns
     /// <summary>Such as "1939 to 1941". Null if it all began and ended in the year beside its first event.</summary>
     public static string? DescribeYears(TimelineRun run)
     {
-        var first = run.Events[0].Year!.Value;
+        var first = run.Events.Min(lifeEvent => lifeEvent.Year!.Value);
         var last = run.Events.Max(FindLastYear);
         return last == first ? null : string.Create(CultureInfo.InvariantCulture, $"{first} to {last}");
     }
