@@ -1,6 +1,6 @@
 # forebearsv2
 
-Turns a Gramps XML export into a private family tree website. See [BRIEF.md](BRIEF.md) for the full specification.
+Turns a Gramps XML export into a private family tree website. See [BRIEF.md](BRIEF.md) for the full specification, and [DECISIONS.md](DECISIONS.md) for why things are the way they are.
 
 So far it writes a report, and a website with a home page, a choice of family side, an interactive tree, a surname list, search, and pages for people, families, places, sources, photos and scans. Publishing comes later.
 
