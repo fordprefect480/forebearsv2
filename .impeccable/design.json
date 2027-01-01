@@ -525,6 +525,13 @@
       "description": "The search box on the home and search pages, with its label above.",
       "html": "<div class=\"ds-search\"><label for=\"ds-search-input\">Type a name or a place</label><input class=\"ds-search-input\" id=\"ds-search-input\" type=\"search\"></div>",
       "css": ".ds-search { --line: #565e6c; font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.5; color: var(--ink, #22252b); display: grid; gap: 0.75rem; max-width: 44rem; } .ds-search-input { box-sizing: border-box; width: 100%; min-height: 3.5rem; padding: 0.5rem 1rem; border: 2px solid #7b8494; border-radius: 0.6rem; background: var(--paper, #ffffff); color: var(--ink, #22252b); font: inherit; } .ds-search-input:focus-visible { border-color: var(--line); outline: 0.2rem solid var(--line); }"
+    },
+    {
+      "name": "Tree Card",
+      "kind": "custom",
+      "description": "A person in the tree, in the tint of their line. The person at the centre has the full colour. A photo, if there is one, fills the round end.",
+      "html": "<div class=\"ds-tree-card\"><b>Arthur Ashford</b><span>1901 to 1970</span></div>",
+      "css": ".ds-tree-card { box-sizing: border-box; display: flex; flex-direction: column; width: 13rem; height: 5.5rem; padding: 0.45rem 0.7rem 0.4rem; border-radius: 0 0.8rem 0.8rem 0; background: #fbd4cc; color: var(--ink, #22252b); font-family: \"Gabarito\", system-ui, sans-serif; font-size: 1.25rem; line-height: 1.2; } .ds-tree-card span { font-size: 1.125rem; }"
     }
   ],
   "narrative": {

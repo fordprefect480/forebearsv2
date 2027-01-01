@@ -101,8 +101,19 @@ public sealed class PublishedSiteBuilder
             sourcePages,
             ImagePageBuilder.CreatePages(people, families, placePages, sourcePages),
             builder.attachments.ImagesToCopy,
-            builder.attachments.Withheld.Distinct().ToList());
+            builder.attachments.Withheld.Distinct().ToList())
+        {
+            TreeStart = builder.FindTreeStart(settings, tree),
+            TreeStartsByLine = settings.Branches.Select(branch => builder.FindLink(branch.StartingPersonGrampsId, tree)!).ToList(),
+        };
     }
+
+    /// <summary>The default person may be private. The report warns about that, and the tree opens on the first side's person instead.</summary>
+    private PersonLink FindTreeStart(SiteSettings settings, FamilyTree tree) =>
+        FindLink(settings.DefaultPersonGrampsId, tree) ?? FindLink(settings.Branches[0].StartingPersonGrampsId, tree)!;
+
+    private PersonLink? FindLink(string grampsId, FamilyTree tree) =>
+        links.GetValueOrDefault(tree.People.First(person => person.GrampsId == grampsId));
 
     private PublishedPerson PublishPerson(Person person)
     {
@@ -133,6 +144,7 @@ public sealed class PublishedSiteBuilder
         var openFamilies = familiesAsPartner[person].Where(family => HiddenPartner(family) is null).ToList();
         var published = familyOnly with
         {
+            Gender = person.Gender,
             OtherNames = person.OtherPublicNames
                 .Select(name => attachments.PublishText(name, $"Another name of person {person.GrampsId}"))
                 .OfType<string>()

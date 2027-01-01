@@ -25,6 +25,12 @@ public sealed record PublishedSite(
     /// <summary>Shown in place of the name of someone private.</summary>
     public const string NameWithheld = "Name withheld";
 
+    /// <summary>The person the tree opens on for readers who have not chosen a side, or chose everyone.</summary>
+    public required PersonLink TreeStart { get; init; }
+
+    /// <summary>The person the tree opens on for each side, in the same order as the lines.</summary>
+    public required IReadOnlyList<PersonLink> TreeStartsByLine { get; init; }
+
     public IReadOnlyList<PublishedSurname> Surnames { get; } = PublishedSurname.GroupPeople(People);
 
     /// <summary>Always null for a living person, because their own page has no portrait.</summary>
@@ -51,6 +57,9 @@ public sealed record PublishedPerson
 
     /// <summary>Nicknames and married names, for search. Empty for a living person.</summary>
     public IReadOnlyList<string> OtherNames { get; init; } = [];
+
+    /// <summary>For words such as "grandmother". Always unknown for a living person.</summary>
+    public Gender Gender { get; init; }
 
     public required IReadOnlyList<PersonLink> Parents { get; init; }
 
@@ -298,7 +307,8 @@ public sealed record PublishedCitation(string? Date, string? Page, IReadOnlyList
 }
 
 /// <param name="FileName">A file of its own if the owner chose part of a photo, or else the photo's small file.</param>
-public sealed record PublishedPortrait(string FileName, int Width, int Height, bool IsCropped);
+/// <param name="ThumbnailFileName">The same picture for places that show many faces at once.</param>
+public sealed record PublishedPortrait(string FileName, string ThumbnailFileName, int Width, int Height, bool IsCropped);
 
 public sealed record ImageToCopy(string SourcePath, PublishedImage Image)
 {
@@ -306,7 +316,8 @@ public sealed record ImageToCopy(string SourcePath, PublishedImage Image)
     public List<PortraitToCut> Portraits { get; } = [];
 }
 
-public sealed record PortraitToCut(string FileName, PhotoCrop Crop);
+/// <param name="LongestSide">In pixels.</param>
+public sealed record PortraitToCut(string FileName, PhotoCrop Crop, int LongestSide);
 
 public enum WithheldKind
 {

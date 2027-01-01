@@ -9,6 +9,7 @@ public static class PageLayout
     public const string HomePath = "index.html";
     public const string SurnameListPath = "surnames/index.html";
     public const string SearchPath = "search/index.html";
+    public const string TreePath = "tree/index.html";
 
     /// <summary>
     /// Goes in "data-for" on parts of a page that are shown only to some readers. These are for "Everyone",
@@ -37,7 +38,7 @@ public static class PageLayout
         <a class="skip-link" href="#content">Skip to the page</a>
         <header class="site-header">
         <p class="site-name"><a href="{pathToRoot}{HomePath}">{site.SiteName}</a></p>
-        <nav class="site-links" aria-label="Site">{RenderSiteLink("Home", HomePath)} {RenderSiteLink("Surnames", SurnameListPath)} {RenderSiteLink("Search", SearchPath)}</nav>
+        <nav class="site-links" aria-label="Site">{RenderSiteLink("Home", HomePath)} {RenderSiteLink("Tree", TreePath)} {RenderSiteLink("Surnames", SurnameListPath)} {RenderSiteLink("Search", SearchPath)}</nav>
         {RenderChosenSide(site, pathToRoot)}
         </header>
         {content}

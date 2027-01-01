@@ -45,6 +45,14 @@ public static class PersonPage
         {Html.IfAny(person.Portrait, portrait => RenderPortrait(portrait, person.Link.Name, PageParts.PathToRoot))}
         </div>
         {(person.IsTreatedAsLiving ? Html.Empty : RenderNearestFamily(person, site))}
+        {RenderRelationship(person)}
+        """);
+
+    /// <summary>Filled in by the browser for a reader who has said who they are, and hidden for everyone else.</summary>
+    private static Html RenderRelationship(PublishedPerson person) => Html.Of($"""
+        <p class="relationship" id="relationship" data-person="{person.Link.GrampsId}" hidden></p>
+        <script src="{PageParts.PathToRoot}assets/scripts/relationship.js"></script>
+        <script src="{PageParts.PathToRoot}assets/scripts/this-is-me.js" data-tree="{PageParts.PathToRoot}{TreePage.DataPath}"></script>
         """);
 
     /// <summary>A photo with too few pixels to fill the space is shown at about its own size.</summary>
@@ -111,7 +119,10 @@ public static class PersonPage
         groups.AddRange(person.HalfSiblings.Select(group =>
             PageParts.RenderPeople("Half-brothers and half-sisters", group.People, pageLine, $"Children of {group.Parents}")));
         var content = Html.Join(groups);
-        return content.IsEmpty ? Html.Of($"<p>No close family is recorded.</p>") : content;
+        return content.IsEmpty ? Html.Of($"<p>No close family is recorded.</p>") : Html.Of($"""
+            {content}
+            <p class="see-tree needs-script"><a href="{PageParts.PathToRoot}{PageLayout.TreePath}#person={person.Link.GrampsId}">See {person.Link.Name} in the tree</a></p>
+            """);
     }
 
     private static Html RenderParents(PublishedPerson person, FamilyLine? pageLine) =>

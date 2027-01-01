@@ -102,8 +102,8 @@ public class PhotoTests
         var site = BuildSiteWithPhotos(2, photosOfSecondPerson: [1], firstRegion: region);
 
         var expected = width is null
-            ? new PublishedPortrait("O1.jpg", 800, 1000, IsCropped: false)
-            : new PublishedPortrait("O1-portrait-I1.jpg", width.Value, height!.Value, IsCropped: true);
+            ? new PublishedPortrait("O1.jpg", "O1-thumbnail.jpg", 800, 1000, IsCropped: false)
+            : new PublishedPortrait("O1-portrait-I1.jpg", "O1-portrait-I1-thumbnail.jpg", width.Value, height!.Value, IsCropped: true);
         Assert.Equal(expected, site.FindPerson("I1").Portrait);
         Assert.Contains($"src=\"../media/{expected.FileName}\" width=\"{expected.Width}\"", RenderPerson(site));
 

@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Text.Json;
 
 namespace Forebears.Generator.Tests;
@@ -71,15 +70,6 @@ public sealed class SearchMatchingTests
     public void Explains_why_someone_was_found_by_another_name(string typedText, string expectedName) =>
         Assert.Equal(expectedName, RunScript($"String(findMatchingOtherName(data.people[1], {JsonSerializer.Serialize(typedText)}))"));
 
-    private static string RunScript(string expression)
-    {
-        var matchingCode = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Site", "assets", "scripts", "search-matching.js"));
-        var start = new ProcessStartInfo("node", ["-p", $"{matchingCode}\nconst data = {Data};\n{expression}"]) { RedirectStandardOutput = true, RedirectStandardError = true };
-        using var node = Process.Start(start)!;
-        var output = node.StandardOutput.ReadToEnd().TrimEnd('\n');
-        var errors = node.StandardError.ReadToEnd();
-        node.WaitForExit();
-        Assert.True(node.ExitCode == 0, errors);
-        return output;
-    }
+    private static string RunScript(string expression) =>
+        BrowserScript.Run(["search-matching.js"], $"const data = {Data};\n{expression}");
 }

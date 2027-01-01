@@ -176,7 +176,7 @@ public sealed class FindingPeopleTests
     [Fact]
     public void The_pages_for_finding_people_offer_a_correction_link()
     {
-        Html[] pages = [HomePage.Render(Site), SurnameListPage.Render(Site), SurnamePage.Render(Site.Surnames[0], Site), SearchPage.Render(Site)];
+        Html[] pages = [HomePage.Render(Site), SurnameListPage.Render(Site), SurnamePage.Render(Site.Surnames[0], Site), SearchPage.Render(Site), TreePage.Render(Site)];
 
         Assert.All(pages, page => Assert.Contains($"mailto:{data.Settings.CorrectionsEmailAddress}", page.ToString()));
     }

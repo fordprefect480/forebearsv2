@@ -251,13 +251,22 @@ internal sealed class AttachmentPublisher(
 
             if (media.Crop is not { } crop)
             {
-                return new PublishedPortrait(image.SmallFileName, image.Width, image.Height, IsCropped: false);
+                return new PublishedPortrait(image.SmallFileName, image.ThumbnailFileName, image.Width, image.Height, IsCropped: false);
             }
 
-            var fileName = $"{Path.GetFileNameWithoutExtension(image.FileName)}-portrait-{PageName.MakeSafe(person.GrampsId)}.jpg";
+            var name = $"{Path.GetFileNameWithoutExtension(image.FileName)}-portrait-{PageName.MakeSafe(person.GrampsId)}";
+            var fileName = $"{name}.jpg";
             var (width, height) = SmallImageMaker.FindSize(image.Width, image.Height, SmallImageMaker.SmallSize, crop);
-            ImagesToCopy.Single(copy => copy.Image == image).Portraits.Add(new PortraitToCut(fileName, crop));
-            return new PublishedPortrait(fileName, width, height, IsCropped: true);
+            var portraits = ImagesToCopy.Single(copy => copy.Image == image).Portraits;
+            portraits.Add(new PortraitToCut(fileName, crop, SmallImageMaker.SmallSize));
+            var thumbnailFileName = fileName;
+            if (SmallImageMaker.IsNeeded(width, height, SmallImageMaker.ThumbnailSize))
+            {
+                thumbnailFileName = $"{name}-thumbnail.jpg";
+                portraits.Add(new PortraitToCut(thumbnailFileName, crop, SmallImageMaker.ThumbnailSize));
+            }
+
+            return new PublishedPortrait(fileName, thumbnailFileName, width, height, IsCropped: true);
         }
 
         return null;

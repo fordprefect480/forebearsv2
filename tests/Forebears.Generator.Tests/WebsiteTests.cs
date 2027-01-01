@@ -164,10 +164,20 @@ public sealed class WebsiteTests : IDisposable
     {
         var files = Directory.EnumerateFiles(Path.Combine(outputPath, "media")).Select(path => Path.GetFileName(path)).ToList();
         Assert.True(files.Remove("O0501-portrait-I0001.jpg"));
+        Assert.True(files.Remove("O0501-portrait-I0001-thumbnail.jpg"));
         var originals = files.Where(name => !name.EndsWith("-thumbnail.jpg", StringComparison.Ordinal)).Order().ToList();
 
         Assert.Equal(["O0501.jpg", "O0502.jpg", "O0503.jpg", "O0505.jpg", "O0506.jpg", "O0507.png", "O0508.png", "O0511.jpg"], originals);
         Assert.Equal(originals.Select(name => $"{Path.GetFileNameWithoutExtension(name)}-thumbnail.jpg"), files.Except(originals).Order());
+    }
+
+    [Fact]
+    public void Every_face_in_the_tree_is_a_small_copy_that_exists()
+    {
+        var faces = Regex.Matches(TreeData.Create(data.Site), "\"portrait\":\"([^\"]+)\"").Select(match => match.Groups[1].Value).ToList();
+
+        Assert.Equal(["O0501-portrait-I0001-thumbnail.jpg", "O0505-thumbnail.jpg", "O0506-thumbnail.jpg"], faces.Order());
+        Assert.All(faces, face => Assert.True(File.Exists(Path.Combine(outputPath, "media", face))));
     }
 
     [Fact]
@@ -201,7 +211,11 @@ public sealed class WebsiteTests : IDisposable
                 else if (!link.StartsWith("mailto:"))
                 {
                     Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(page)!, link.Split('?', '#')[0])), $"{page}: {link}");
-                    if (link.Split('#') is [var linkedPage, var part])
+                    if (link.Split("#person=") is [_, var personInTree])
+                    {
+                        Assert.Contains($"{{\"id\":\"{personInTree}\"", File.ReadAllText(Path.Combine(outputPath, TreePage.DataPath)));
+                    }
+                    else if (link.Split('#') is [var linkedPage, var part])
                     {
                         Assert.Contains($"id=\"{part}\"", File.ReadAllText(Path.Combine(Path.GetDirectoryName(page)!, linkedPage)));
                     }

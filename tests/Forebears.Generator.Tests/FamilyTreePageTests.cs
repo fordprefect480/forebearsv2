@@ -1,0 +1,195 @@
+using System.Text.Json;
+using Forebears.Generator.Publishing;
+using Forebears.Generator.Reporting;
+using Forebears.Generator.Site;
+
+namespace Forebears.Generator.Tests;
+
+/// <summary>The tree's data, who is in each view of it, and how relatives are described.</summary>
+public sealed class FamilyTreePageTests
+{
+    private static readonly ReportData Data = Samples.ReadWebsiteFamily();
+
+    private static readonly string Script = TreeData.Create(Data.Site);
+
+    [Fact]
+    public void Living_people_have_only_a_name_line_branches_page_and_parents_in_the_tree_data()
+    {
+        var livingPeople = Data.LivingStatuses.Where(entry => entry.Value.IsLiving).Select(entry => entry.Key.GrampsId).ToHashSet();
+        var entries = ReadTreeData().GetProperty("people").EnumerateArray().Where(person => livingPeople.Contains(person.GetProperty("id").GetString()!)).ToList();
+
+        Assert.NotEmpty(entries);
+        Assert.All(entries, person => Assert.Empty(person.EnumerateObject().Select(property => property.Name).Except(["id", "name", "line", "branches", "page", "parents"])));
+    }
+
+    [Fact]
+    public void The_tree_data_never_mentions_someone_private_or_a_living_persons_adoption()
+    {
+        Assert.DoesNotContain("I0029", Script);
+        Assert.DoesNotContain("adopt", Script);
+    }
+
+    [Fact]
+    public void Everyone_the_tree_data_refers_to_is_in_it()
+    {
+        var data = ReadTreeData();
+        var ids = data.GetProperty("people").EnumerateArray().Select(person => person.GetProperty("id").GetString()).ToHashSet();
+
+        Assert.All(data.GetProperty("families").EnumerateArray(), family =>
+        {
+            Assert.All(family.GetProperty("partners").EnumerateArray(), partner => Assert.Contains(partner.GetString(), ids));
+            Assert.All(family.GetProperty("children").EnumerateArray(), child => Assert.Contains(child.GetProperty("id").GetString(), ids));
+        });
+        Assert.Equal(["I0001", "I0002", "I0003", "I0004"], data.GetProperty("startsByLine").EnumerateArray().Select(id => id.GetString()));
+    }
+
+    [Fact]
+    public void The_tree_opens_on_the_first_side_s_person_if_the_default_person_is_private()
+    {
+        var site = ReportData.Create(Data.Tree, Data.Settings with { DefaultPersonGrampsId = "I0029" }, Samples.Today).Site;
+
+        Assert.Equal("I0001", site.TreeStart.GrampsId);
+    }
+
+    [Fact]
+    public void Children_are_joined_to_the_right_couple()
+    {
+        Assert.Equal("Emma: Frank + Grace; Ian: Frank + Helen; Jack: Frank + Helen", DescribeChildren("I0006"));
+        var children = DescribeChildren("I0008").Split("; ");
+        Assert.Contains("Arthur: William + Edith", children);
+        Assert.Contains("Reginald: William + Wilhelmina", children);
+
+        // Each child is listed with the parent and partner they are joined to.
+        static string DescribeChildren(string person) => RunView(person, "down: 1, mostChildren: 99", """
+            const names = new Map(view.nodes.map(node => [node.id, data.people.find(person => person.id === node.data.person).name.split(' ')[0]]));
+            view.nodes.filter(node => view.nodes[0].rels.children.includes(node.id)).map(node => `${names.get(node.id)}: ${node.rels.parents.map(id => names.get(id)).join(' + ')}`).join('; ')
+            """);
+    }
+
+    [Fact]
+    public void Cousins_who_married_make_their_ancestors_appear_twice() =>
+        Assert.Equal("I0008 I0009", RunView("I0019", "", "[...view.counts].filter(([, count]) => count === 2).map(([id]) => id).sort().join(' ')"));
+
+    [Fact]
+    public void Every_card_has_an_id_of_its_own_and_every_link_leads_to_a_card() =>
+        Assert.Equal("true", RunView("I0008", "down: 5, mostChildren: 99", """
+            const ids = new Set(view.nodes.map(node => node.id));
+            ids.size === view.nodes.length && view.nodes.every(node => [...node.rels.parents, ...node.rels.children, ...node.rels.spouses].every(id => ids.has(id)))
+            """));
+
+    [Theory]
+    [InlineData("side: 1", "Birch Line, Calder Line")]
+    [InlineData("side: 1, open: new Set(['3'])", "Birch Line, Dunmore Line")]
+    [InlineData("side: 2", "Ashford Line, Calder Line")]
+    [InlineData("side: null", "")]
+    public void Stubs_stand_where_the_tree_leaves_the_reader_s_side(string options, string expected) =>
+        Assert.Equal(expected, RunView("I0005", options, "view.nodes.filter(node => node.data.kind === 'stub').map(node => node.data.label).sort().join(', ')"));
+
+    [Theory]
+    [InlineData("mostChildren: 3", "I0001 I0013 I0014 I0046 I0047 I0048 more: 13 more children")]
+    [InlineData("mostChildren: 3, keep: 'I0040'", "I0001 I0013 I0040 I0046 I0047 I0048 more: 13 more children")]
+    [InlineData("mostChildren: 15", "all")]
+    public void Large_families_fold_but_keep_those_with_children_and_whoever_the_reader_came_from(string options, string expected) =>
+        Assert.Equal(expected, RunView("I0008", $"down: 1, {options}", """
+            const children = view.nodes.filter(node => view.nodes[0].rels.children.includes(node.id));
+            const folded = children.find(node => node.data.kind === 'more');
+            folded === undefined ? 'all' : `${children.filter(node => node !== folded).map(node => node.id).sort().join(' ')} more: ${folded.data.label}`
+            """));
+
+    [Theory]
+    [InlineData("I0005", 0, 3, "true false")]
+    [InlineData("I0005", 3, 3, "true false")]
+    [InlineData("I0005", 4, 3, "false false")]
+    [InlineData("I0001", 3, 1, "false true")]
+    public void Each_view_knows_whether_there_is_more_to_show(string person, int up, int down, string expected) =>
+        Assert.Equal(expected, RunView(person, $"up: {up}, down: {down}", "`${view.hasOlder} ${view.hasYounger}`"));
+
+    [Theory]
+    [InlineData("I0005", "I0006", "Frank Ashford is your parent.")]
+    [InlineData("I0005", "I0001", "Arthur Ashford is your grandfather.")]
+    [InlineData("I0005", "I0008", "William Ashford is your great-grandfather.")]
+    [InlineData("I0008", "I0005", "Emma Ashford is your great-grandchild.")]
+    [InlineData("I0005", "I0014", "Nora Ashford is your great-aunt. You both descend from William Ashford and Edith Moss.")]
+    [InlineData("I0014", "I0006", "Frank Ashford is your niece or nephew. You both descend from William Ashford and Edith Moss.")]
+    [InlineData("I0005", "I0016", "Peter Price is your first cousin once removed. You both descend from William Ashford and Edith Moss.")]
+    [InlineData("I0005", "I0019", "Thomas Price is your second cousin. You both descend from William Ashford and Edith Moss.")]
+    [InlineData("I0005", "I0023", "Jack Ashford is your half-brother or half-sister. You both descend from Frank Ashford.")]
+    [InlineData("I0001", "I0046", "Reginald Ashford is your half-brother. You both descend from William Ashford.")]
+    [InlineData("I0005", "I0015", "Owen Price is your great-aunt’s partner.")]
+    [InlineData("I0006", "I0007", "Grace Calder is your partner.")]
+    [InlineData("I0006", "I0003", "Charles Calder is your partner’s father.")]
+    [InlineData("I0022", "I0006", "Frank Ashford is your stepparent.")]
+    [InlineData("I0022", "I0001", "Arthur Ashford is your grandfather through a step family.")]
+    [InlineData("I0024", "I0003", "Charles Calder is your foster father.")]
+    public void Relationships_are_named_with_the_ancestors_shared(string me, string other, string expected) =>
+        Assert.Equal(expected, Describe(Script, me, other));
+
+    /// <summary>The same as for anyone unrelated, so that nothing hints at someone private.</summary>
+    [Fact]
+    public void No_relationship_is_given_through_someone_private()
+    {
+        const string people = """
+            <person handle="_a" id="I1"><gender>M</gender><name type="Birth Name"><first>Abe</first><surname>Old</surname></name></person>
+            <person handle="_b" id="I2" {0}><gender>M</gender><name type="Birth Name"><first>Bob</first><surname>Old</surname></name></person>
+            <person handle="_c" id="I3"><gender>M</gender><name type="Birth Name"><first>Cal</first><surname>Old</surname></name></person>
+            """;
+        const string families = """
+            <families>
+            <family handle="_f1" id="F1"><father hlink="_a"/><childref hlink="_b"/></family>
+            <family handle="_f2" id="F2"><father hlink="_b"/><childref hlink="_c"/></family>
+            </families>
+            """;
+        string DescribeWith(string privacy) =>
+            Describe(TreeData.Create(Samples.BuildSite($"<people>{people.Replace("{0}", privacy)}</people>{families}")), "I3", "I1");
+
+        Assert.Equal("Abe Old is your grandparent.", DescribeWith(""));
+        Assert.Equal("null", DescribeWith("priv=\"1\""));
+    }
+
+    /// <summary>In the places where family-chart puts someone with up to five partners, and their children.</summary>
+    [Fact]
+    public void Lines_from_different_marriages_never_cross() =>
+        Assert.Equal("0", BrowserScript.Run(["marriage-lines.js"], """
+            let worst = 0;
+            const tryAll = families => {
+              if (families.length > 1) {
+                const total = families.reduce((sum, count) => sum + count, 0);
+                let next = -(total - 1) / 2;
+                const marriages = families.map((count, position) => ({
+                  start: position - families.length / 2 + (position === 0 ? 0 : 0.5),
+                  children: Array.from({ length: count }, () => next++),
+                }));
+                worst = Math.max(worst, countCrossings(arrangeMarriages(marriages)));
+              }
+              if (families.length < 5) {
+                [1, 2, 7].forEach(count => tryAll([...families, count]));
+              }
+            };
+            tryAll([]);
+            worst
+            """));
+
+    [Fact]
+    public void Each_person_s_page_leads_to_them_in_the_tree()
+    {
+        var people = Data.Site.People.Where(person => person.Parents.Count + person.Couples.Count > 0).ToList();
+
+        Assert.NotEmpty(people);
+        Assert.All(people, person => Assert.Contains($"href=\"../tree/index.html#person={person.Link.GrampsId}\"", PersonPage.Render(person, Data.Site).ToString()));
+    }
+
+    private static string Describe(string script, string me, string other) =>
+        BrowserScript.Run(["relationship.js"], $"{script}\ndescribeRelationship(treeData, '{me}', '{other}')");
+
+    private static string RunView(string person, string options, string expression) => BrowserScript.Run(["tree-view.js"], $$"""
+        {{Script}}
+        const data = treeData;
+        const view = createTreeView(createTreeIndex(data), data.lineNames, {
+          person: '{{person}}', up: 3, down: 3, side: null, open: new Set(), unfolded: new Set(), mostChildren: 5, keep: null, {{options}}
+        });
+        {{expression}}
+        """);
+
+    private static JsonElement ReadTreeData() =>
+        JsonDocument.Parse(Script["const treeData = ".Length..].TrimEnd().TrimEnd(';')).RootElement;
+}

@@ -2,7 +2,7 @@
 
 Turns a Gramps XML export into a private family tree website. See [BRIEF.md](BRIEF.md) for the full specification.
 
-So far it writes a report, and a website with a home page, a choice of family side, a surname list, search, and pages for people, families, places, sources, photos and scans. The interactive tree and publishing come later.
+So far it writes a report, and a website with a home page, a choice of family side, an interactive tree, a surname list, search, and pages for people, families, places, sources, photos and scans. Publishing comes later.
 
 ## Run the report
 
@@ -45,7 +45,7 @@ Git ignores the `private` and `site` folders, `settings.json`, and all Gramps ex
 dotnet test
 ```
 
-The browser code is TypeScript, in `src/Forebears.Generator/Site/scripts`. The build compiles it, and any mistake in it stops the build. The search tests run it in [Node](https://nodejs.org), which must be installed for `dotnet test` but not for building the website.
+The browser code is TypeScript, in `src/Forebears.Generator/Site/scripts`. The build compiles it, and any mistake in it stops the build. The search and tree tests run it in [Node](https://nodejs.org), which must be installed for `dotnet test` but not for building the website.
 
 - `samples/invented-family.gramps` is an invented family that covers the branch, living and tagging rules.
 - `samples/website-family.gramps` adds photos, notes, sources and hidden details to that family. Build it with `samples/website-family.settings.json` and `samples/media`, whose pictures are drawings.

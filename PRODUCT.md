@@ -12,6 +12,7 @@ web
 
 - Generator: C# console app on the current .NET LTS release, producing a static site.
 - Browser code: a small amount of TypeScript. No server or database.
+- Tree library: `family-chart` 0.9.0 (MIT) with D3 7.9.2 (ISC), chosen by the owner after the trial for how it moves between views. Both are kept in the repository. It draws every marriage's lines at one height, which joins children to the wrong parent, so `marriage-lines.ts` moves them apart. Check that again before changing the version.
 - Hosting: Cloudflare Pages behind Cloudflare Access, with emailed one-time codes.
 
 ## Users
@@ -58,7 +59,7 @@ A private archive generated from the owner's own Gramps research. It is organise
 - A person's page has a map of the places in their life, if Gramps has coordinates for at least two. It uses only events already on the page, so living people have none.
 - A place's page has a map with a pin for that place, by the same rules. If only the town around it has coordinates, the page says that the map shows the town.
 - Search finds people and places. It knows nicknames and married names, if Gramps has them, of people who have died.
-- **Planned with the tree:** "This is me". A relative can choose themselves in the tree, and each person's page then says how they are related and names the ancestor they share. The tree opens on them. It is optional, can be changed, is stored only in their browser, and unlocks nothing private. No relationship is given when it runs through a private person. Step and foster links are named, and a living person's adoption is never mentioned.
+- **"This is me":** a relative can choose themselves in the tree, and each person's page then says how they are related and names the ancestor they share. The tree opens on them. It is optional, can be changed, is stored only in their browser, and unlocks nothing private. No relationship is given when it runs through a private person. Step and foster links are named, and a living person's adoption is never mentioned.
 
 ### Privacy constraints
 
@@ -95,7 +96,6 @@ A private archive generated from the owner's own Gramps research. It is organise
 ### Undecided
 
 - **Site name.** Keep it configurable, and do not treat "forebearsv2" as the public name.
-- **Tree library.** To be chosen by the owner after the trial in milestone 5.
 
 ## Brand Commitments
 

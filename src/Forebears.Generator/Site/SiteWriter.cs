@@ -24,6 +24,8 @@ public static class SiteWriter
         WriteFile(PageLayout.SurnameListPath, SurnameListPage.Render(site).ToString());
         WriteFile(PageLayout.SearchPath, SearchPage.Render(site).ToString());
         WriteFile(SearchPage.DataPath, SearchData.Create(site));
+        WriteFile(PageLayout.TreePath, TreePage.Render(site).ToString());
+        WriteFile(TreePage.DataPath, TreeData.Create(site));
         WriteFile(PageLayout.HomePath, HomePage.Render(site).ToString());
 
         WriteImages(site, Directory.CreateDirectory(Path.Combine(outputPath, "media")).FullName);
@@ -66,7 +68,7 @@ public static class SiteWriter
             // Portraits are cut from the full size, because a face may be a small part of a group photo.
             foreach (var portrait in imageToCopy.Portraits)
             {
-                File.WriteAllBytes(Path.Combine(mediaFolder, portrait.FileName), MakeCopy(cleanImage.Content, SmallImageMaker.SmallSize, portrait.Crop));
+                File.WriteAllBytes(Path.Combine(mediaFolder, portrait.FileName), MakeCopy(cleanImage.Content, portrait.LongestSide, portrait.Crop));
             }
 
             // Each copy is made from the one before it, because reading a large scan twice is slow.
