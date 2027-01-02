@@ -61,6 +61,7 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **Relationships:** each has a kind as well as its words. "Unknown" is now kept apart from birth when the export is read, and so are "None", "Sponsored" and relationships that a user added. Pages still show no label for them. The build also stops if a page would show that a living person was adopted.
 - **Dates:** each keeps its form, day, month, year, and whether it was estimated or calculated, and one class (`DateWords`) writes it in words. All the wording was compared for 130 forms of date, and for every pair of them as a birth and a death, and none changed. The events of living people carry only a year, and the build stops if they carry more.
 - **Dates with no year:** Gramps writes these as "????-03-02", and pages showed that as it was. They now say "2 March (year not known)".
+- **Places:** the map had split names at commas, which cut a place whose own name has one. The parts of a name now stay apart.
 - **Left alone:** hidden names in notes, links to OneDrive, and descriptions of occupations, because the text is the only source. Event types that a user added are still searched for words such as "Wedding" when deciding what to hide.
 
 ### List links to events that are not shown
@@ -338,6 +339,11 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **A town's pin stands in for a house without its own.** The page says so.
 - **Crowded pins are grouped,** with a count, and long lists fold. The owner asked for both after seeing a busy map.
 - **Pins have no numbers,** because they were confused with the counts on grouped pins.
+
+### Name places as they were at the time
+**2 Jan 2027.** Gramps can record when a place had a name, or was in a larger place. An event now uses the ones that fit its date, where the first in the list was always used before. The place's own page uses the most recent.
+
+- **Different from Gramps:** it takes a year such as "1941" to mean only 1 January, and shows no larger place for an event on any other day. Here the year covers every day in it. If nothing fits, the first in the list is still used.
 
 ### No "Jump to" list on place pages
 **1 Jan 2027.** The owner's reason: there is not much on them to jump to.

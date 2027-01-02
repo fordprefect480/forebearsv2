@@ -27,8 +27,17 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
             return null;
         }
 
-        path.ForEach(visiblePlace => publishedPlaces.TryAdd(visiblePlace.GrampsId, visiblePlace));
+        path.ForEach(visiblePlace => AddPage(visiblePlace.Latest));
         return new PageLink(PageName.ForPlace(path[0].GrampsId), string.Join(", ", NameParts(path)));
+    }
+
+    /// <summary>Its page says what is around it now, so those places need pages too.</summary>
+    private void AddPage(Place latest)
+    {
+        if (publishedPlaces.TryAdd(latest.GrampsId, latest))
+        {
+            FindVisiblePath(latest).ForEach(around => AddPage(around.Latest));
+        }
     }
 
     /// <summary>
@@ -61,7 +70,7 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
         var index = path.FindIndex(candidate => candidate.Coordinates is not null || PlaceTypesWithoutPin.Contains(candidate.Type));
         return index < 0 || PlaceTypesWithoutPin.Contains(path[index].Type)
             ? null
-            : new MapPin(Publish(path[index])!, path[index].Coordinates!);
+            : new MapPin(Publish(path[index])!, DescribeName(path[index])!, path[index].Coordinates!);
     }
 
     /// <summary>The name in parts.</summary>
@@ -175,7 +184,8 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
         var path = new List<Place>();
         for (var current = place; current is { IsPrivate: false }; current = current.EnclosedBy)
         {
-            if (attachments.PublishText(current.Name, $"The name of place {current.GrampsId}") is null)
+            // Its page has the latest name, so neither may name someone hidden.
+            if (new[] { current.Name, current.Latest.Name }.Distinct().Any(name => attachments.PublishText(name, $"The name of place {current.GrampsId}") is null))
             {
                 break;
             }

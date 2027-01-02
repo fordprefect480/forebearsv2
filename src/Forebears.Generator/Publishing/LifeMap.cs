@@ -4,7 +4,8 @@ namespace Forebears.Generator.Publishing;
 
 /// <summary>One pin on the map of someone's life.</summary>
 /// <param name="Place">The place at the pin, which may be the town around the place of an event.</param>
-public sealed record MapPin(PageLink Place, Coordinates Coordinates);
+/// <param name="Name">The name of that place in parts.</param>
+public sealed record MapPin(PageLink Place, PlaceName Name, Coordinates Coordinates);
 
 /// <summary>A pin, and what happened there.</summary>
 public sealed record MapStop(MapPin Pin, IReadOnlyList<PublishedEvent> Events);

@@ -17,7 +17,7 @@ public sealed class GrampsXmlReader
     private readonly Dictionary<string, MediaItem> mediaByHandle = [];
     private readonly Dictionary<string, Source> sourcesByHandle = [];
     private readonly Dictionary<string, Citation> citationsByHandle = [];
-    private readonly Dictionary<string, Place> placesByHandle = [];
+    private readonly Dictionary<string, DatedPlace> placesByHandle = [];
 
     private GrampsXmlReader(XElement root)
     {
@@ -105,7 +105,7 @@ public sealed class GrampsXmlReader
         var owner = $"Event {GrampsId(element)}";
         return new LifeEvent(GrampsId(element), type, date, IsPrivate(element))
         {
-            Place = Child(element, "place") is { } reference ? Find(reference, placesByHandle, owner, "place") : null,
+            Place = Child(element, "place") is { } reference ? FindPlace(reference, owner, date) : null,
             Description = TextOf(element, "description"),
             Attachments = ReadAttachments(element, owner),
         };
@@ -234,7 +234,7 @@ public sealed class GrampsXmlReader
         {
             if (placesByHandle.TryGetValue(handle, out var known))
             {
-                return known;
+                return known.Latest;
             }
 
             // A place recorded as being inside itself is treated as having no larger place.
@@ -243,13 +243,18 @@ public sealed class GrampsXmlReader
                 return null;
             }
 
-            var enclosingHandle = (string?)Child(element, "placeref")?.Attribute("hlink");
-            var name = (string?)Child(element, "pname")?.Attribute("value") ?? TextOf(element, "ptitle") ?? "Unnamed place";
+            var names = Children(element, "pname").Select(name => (Value: ((string?)name.Attribute("value") ?? "").Trim(), Date: GrampsDateReader.ReadFrom(name))).ToList();
+            if (names.Count == 0)
+            {
+                names.Add((TextOf(element, "ptitle") ?? "Unnamed place", null));
+            }
+
+            var enclosures = Children(element, "placeref").Select(reference => (Handle: (string?)reference.Attribute("hlink") ?? "", Date: GrampsDateReader.ReadFrom(reference))).ToList();
             var place = new Place(
                 GrampsId(element),
-                name.Trim(),
+                DatedPlace.Choose(names, day: null),
                 IsPrivate(element),
-                enclosingHandle is null ? null : ReadPlace(enclosingHandle, placesInside))
+                enclosures.Count == 0 ? null : ReadPlace(DatedPlace.Choose(enclosures, day: null), placesInside))
             {
                 Type = (string?)element.Attribute("type"),
                 Coordinates = Child(element, "coord") is { } position
@@ -257,8 +262,29 @@ public sealed class GrampsXmlReader
                     : null,
                 Attachments = ReadAttachments(element, $"Place {GrampsId(element)}"),
             };
-            placesByHandle[handle] = place;
+            placesByHandle[handle] = new DatedPlace(place, names, enclosures);
             return place;
+        }
+    }
+
+    /// <summary>The place as it was on the day of an event, with the larger places around it then.</summary>
+    private Place? FindPlace(XElement reference, string owner, EventDate? date)
+    {
+        if (Find(reference, placesByHandle, owner, "place") is not { } found)
+        {
+            return null;
+        }
+
+        var day = date?.WrittenStart?.First ?? date?.Earliest ?? date?.Latest;
+        return day is null ? found.Latest : FindOn(found, []);
+
+        Place FindOn(DatedPlace place, HashSet<DatedPlace> placesInside)
+        {
+            placesInside.Add(place);
+            var larger = place.Enclosures.Count > 0 && placesByHandle.TryGetValue(DatedPlace.Choose(place.Enclosures, day), out var enclosing) && !placesInside.Contains(enclosing)
+                ? FindOn(enclosing, placesInside)
+                : null;
+            return place.Latest with { Name = DatedPlace.Choose(place.Names, day), EnclosedBy = larger, Latest = place.Latest };
         }
     }
 

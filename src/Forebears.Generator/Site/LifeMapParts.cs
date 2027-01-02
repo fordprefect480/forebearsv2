@@ -87,7 +87,7 @@ public static class LifeMapParts
         return Html.Of($"""
             <li {RenderPosition(stop.Pin)}>
                         <div class="life-place">
-            <p class="life-place-name">{RenderName(stop.Pin.Place)}</p>
+            <p class="life-place-name">{RenderName(stop.Pin)}</p>
             <ul>
             {Html.Join(events.Take(shownCount))}
             </ul>
@@ -119,19 +119,13 @@ public static class LifeMapParts
     /// <summary>The date, then the house or other small place if the pin is for the town around it.</summary>
     private static string DescribeFacts(PublishedEvent lifeEvent, MapPin pin)
     {
-        var smallerPlace = lifeEvent.Place is { } place && place.Path != pin.Place.Path ? SplitName(place).Name : null;
+        var smallerPlace = lifeEvent.Place is { } place && place.Path != pin.Place.Path ? lifeEvent.PlaceName?.Own : null;
         return string.Join(", ", new[] { lifeEvent.Date?.Words, smallerPlace }.OfType<string>());
     }
 
     /// <summary>Puts the place itself first and the larger places around it, which repeat from pin to pin, in quieter text.</summary>
-    private static Html RenderName(PageLink place)
-    {
-        var (name, around) = SplitName(place);
-        return Html.Of($"""{PageParts.RenderLink(place with { Title = name })}{Html.IfAny(around, larger => Html.Of($""" <span class="life-place-around">{larger}</span>"""))}""");
-    }
-
-    private static (string Name, string? Around) SplitName(PageLink place) =>
-        place.Title.Split(", ", 2) is [var name, var around] ? (name, around) : (place.Title, null);
+    private static Html RenderName(MapPin pin) =>
+        Html.Of($"""{PageParts.RenderLink(pin.Place with { Title = pin.Name.Own })}{Html.IfAny(pin.Name.Around, larger => Html.Of($""" <span class="life-place-around">{larger}</span>"""))}""");
 
     private static string WriteDegrees(double degrees) => degrees.ToString("0.######", CultureInfo.InvariantCulture);
 }
