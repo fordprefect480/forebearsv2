@@ -112,8 +112,8 @@ public static class LifeSummary
     }
 
     private static bool IsPlainYear(PublishedEvent? lifeEvent) =>
-        YearText.DescribeWhen(lifeEvent?.Date) is { } when && !when.Contains("about");
+        lifeEvent?.Date?.Parts?.SingleYear is { IsAbout: false };
 
     private static string AddWhen(string text, PublishedEvent lifeEvent) =>
-        YearText.DescribeWhen(lifeEvent.Date) is { } when ? $"{text} {when}" : text;
+        lifeEvent.Date?.Parts?.SingleYear is { } year ? $"{text} in {year}" : text;
 }

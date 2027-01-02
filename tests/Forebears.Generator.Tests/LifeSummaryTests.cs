@@ -117,7 +117,7 @@ public sealed class LifeSummaryTests
 
     private static PersonLink Link(string id, string name) => new(id, name, null, null);
 
-    private static PublishedEvent Event(string title, string? date, PersonLink? partner = null, string? description = null) => new(EventKinds.Find(title), title, partner, date, null, description, []);
+    private static PublishedEvent Event(string title, string? date, PersonLink? partner = null, string? description = null) => new(EventKinds.Find(title), title, partner, date is null ? null : SampleDates.Publish(date), null, description, []);
 
     private static PublishedEvent Birth(string date) => Event("Birth", date) with { IsBirth = true };
 

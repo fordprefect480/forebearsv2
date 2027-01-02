@@ -1,3 +1,4 @@
+using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 using Forebears.Generator.Site;
 
@@ -14,8 +15,8 @@ public sealed class LivingFamilyEventTests
 
         Assert.Equal(
             [("Marriage", null, 1985, "1985"), ("Birth", "Nia Long", 1990, "1990"), ("Adopted", "Nia Long", 1999, "In or after 1999")],
-            family.Events.Select(lifeEvent => (lifeEvent.Title, lifeEvent.Child?.Name, lifeEvent.Year!.Value, lifeEvent.Date!)));
-        Assert.Equal(new PublishedMarriage("1985", Town: null), family.Marriage);
+            family.Events.Select(lifeEvent => (lifeEvent.Title, lifeEvent.Child?.Name, lifeEvent.Year!.Value, lifeEvent.Date!.Capitalised)));
+        Assert.Equal(new PublishedMarriage(new SingleYear(1985, IsAbout: false), Town: null), family.Marriage);
 
         var page = FamilyPage.Render(family, site).ToString();
         foreach (var hidden in new[] { "March", "June", "Secret", "Register", "July", "Divorce", "2001" })
@@ -64,7 +65,7 @@ public sealed class LivingFamilyEventTests
         var family = Assert.Single(Build(parentsHaveDied: true, marriage: "1990-12-30").Families);
 
         var eventsOfYear = family.Events.Where(lifeEvent => lifeEvent.Year == 1990).ToList();
-        Assert.Equal(["30 December 1990", "1990"], eventsOfYear.Select(lifeEvent => lifeEvent.Date));
+        Assert.Equal(["30 December 1990", "1990"], eventsOfYear.Select(lifeEvent => lifeEvent.Date!.Words));
         Assert.Equal("Nia Long", eventsOfYear[1].Child?.Name);
         Assert.Equal(family.Events.ToList().IndexOf(eventsOfYear[0]) + 1, family.Events.ToList().IndexOf(eventsOfYear[1]));
     }
@@ -81,8 +82,7 @@ public sealed class LivingFamilyEventTests
     [InlineData("14th Mar 1990", null)]
     [InlineData("Easter 1990", null)]
     [InlineData("before", null)]
-    [InlineData(null, null)]
-    public void A_day_or_month_never_remains(string? date, string? expected) => Assert.Equal(expected, YearText.ShortenSafely(date));
+    public void A_day_or_month_never_remains(string date, string? expected) => Assert.Equal(expected, PublishedDate.OfYearOnly(SampleDates.ReadFromGramps(date))?.Words);
 
     private static PublishedSite Build(string whatIsPrivate = "", bool parentsHaveDied = false, string marriage = "1985-06-08")
     {

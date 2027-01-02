@@ -9,6 +9,8 @@ interface TreeRelative {
   readonly id: string;
   /** Words for readers, such as "stepparent". Set only when it is not by birth, as is the kind. */
   readonly relationship?: string;
+  /** For where there is little room, such as "stepchild" for "stepchild of Frank Ashford". Left out if it is the same. */
+  readonly shortRelationship?: string;
   readonly kind?: RelationshipKind;
 }
 
@@ -17,7 +19,12 @@ interface TreePerson {
   readonly name: string;
   /** Part of the name. Left out if none is recorded. */
   readonly surname?: string;
+  /** Left out only for someone living. */
   readonly dates?: string;
+  /** The same in fewer letters, for where there is little room. Left out if it is the same. */
+  readonly shortDates?: string;
+  /** Set if the dates only say that none are known. */
+  readonly hasNoDates?: true;
   readonly line?: number;
   readonly branches: readonly number[];
   readonly page: string;

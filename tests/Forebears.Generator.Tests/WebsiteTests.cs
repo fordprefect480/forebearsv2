@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 using Forebears.Generator.Reporting;
 using Forebears.Generator.Site;
@@ -251,7 +252,7 @@ public sealed class WebsiteTests : IDisposable
 
         Assert.Equal("Arthur Ashford and Beatrice Birch", family.Page.Title);
         Assert.Equal(["Frank Ashford"], family.Children.Select(child => child.Name));
-        Assert.Equal([("Marriage", "9 April 1927"), ("Birth", "1932")], family.Events.Select(familyEvent => (familyEvent.Title, familyEvent.Date)));
+        Assert.Equal([("Marriage", "9 April 1927"), ("Birth", "1932")], family.Events.Select(familyEvent => (familyEvent.Title, familyEvent.Date!.Words)));
         Assert.Equal("Ashford Line", family.Line!.Name);
     }
 
@@ -272,10 +273,8 @@ public sealed class WebsiteTests : IDisposable
     [Fact]
     public void A_marriage_has_only_a_clear_year()
     {
-        Assert.Equal(new PublishedMarriage("1927", "Wattle Creek, New South Wales, Australia"), data.Site.Families.Single(family => family.GrampsId == "F0006").Marriage);
+        Assert.Equal(new PublishedMarriage(new SingleYear(1927, IsAbout: false), "Wattle Creek, New South Wales, Australia"), data.Site.Families.Single(family => family.GrampsId == "F0006").Marriage);
         Assert.Null(data.Site.Families.Single(family => family.GrampsId == "F0001").Marriage);
-        Assert.Equal("about 1927", YearText.FindSingleYear("About 1927"));
-        Assert.Null(YearText.FindSingleYear("Between 1925 and 1927"));
     }
 
     [Theory]
@@ -356,7 +355,7 @@ public sealed class WebsiteTests : IDisposable
             Assert.All(candidate.Events, lifeEvent =>
             {
                 Assert.Contains(lifeEvent.Title, new[] { "Birth", "Adopted", "Marriage" });
-                Assert.Matches(@"^\d{4}$", lifeEvent.Date);
+                Assert.Matches(@"^\d{4}$", lifeEvent.Date!.Words);
                 Assert.Null(lifeEvent.Place);
                 Assert.Null(lifeEvent.Description);
                 Assert.Empty(lifeEvent.Sources);

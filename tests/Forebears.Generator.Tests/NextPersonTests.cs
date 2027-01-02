@@ -18,7 +18,7 @@ public sealed class NextPersonTests
     [InlineData(null, "who married Dan")]
     public void A_marriage_has_only_a_clear_year(string? date, string expected)
     {
-        var dan = Someone(Dan) with { Couples = [new PublishedCouple(Amy, [], null)], Events = [new PublishedEvent(EventKind.Marriage, "Marriage", Amy, date, null, null, [])] };
+        var dan = Someone(Dan) with { Couples = [new PublishedCouple(Amy, [], null)], Events = [new PublishedEvent(EventKind.Marriage, "Marriage", Amy, date is null ? null : SampleDates.Publish(date), null, null, [])] };
 
         Assert.Equal(new NextPerson(Amy, expected), Choose(dan, Someone(Amy))[0].Next);
     }
@@ -105,7 +105,7 @@ public sealed class NextPersonTests
     public void A_family_leads_to_the_child_with_the_most_to_show_and_then_to_the_couple()
     {
         var fay = Link("I4", "Fay Ashford");
-        var family = Family([Dan, Amy], [Evan, fay]) with { Marriage = new PublishedMarriage("about 1927", null) };
+        var family = Family([Dan, Amy], [Evan, fay]) with { Marriage = new PublishedMarriage(new SingleYear(1927, IsAbout: true), null) };
         var quiet = Someone(Evan) with { Summary = null };
 
         Assert.Equal(new NextPerson(fay, "Dan and Amy’s daughter"), ChooseFor(family, Someone(Dan), Someone(Amy), Someone(Evan), Someone(fay) with { Notes = [new PublishedNote("A note", [])] }));

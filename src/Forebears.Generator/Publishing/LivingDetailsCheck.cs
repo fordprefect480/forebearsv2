@@ -1,10 +1,12 @@
+using System.Text.RegularExpressions;
+
 namespace Forebears.Generator.Publishing;
 
 /// <summary>
 /// A last check, after the privacy rules, that no page says more about someone living than it may. It stops the build, so that a
 /// mistake in <see cref="PublishedSiteBuilder"/> never reaches the website.
 /// </summary>
-public static class LivingDetailsCheck
+public static partial class LivingDetailsCheck
 {
     /// <param name="livingIds">The Gramps IDs of everyone who is or may be living.</param>
     public static void ThrowIfAnyAreShown(IReadOnlyCollection<PublishedPerson> people, IReadOnlyCollection<PublishedFamily> families, IReadOnlySet<string> livingIds)
@@ -66,10 +68,14 @@ public static class LivingDetailsCheck
     };
 
     private static bool HasOnlyYear(PublishedEvent lifeEvent) =>
-        (lifeEvent.Date is null || YearText.HasOnlyYears(lifeEvent.Date))
+        (lifeEvent.Date is null || (lifeEvent.Date.Parts?.HasOnlyYears == true && OnlyYears().IsMatch(lifeEvent.Date.Words)))
         && lifeEvent == new PublishedEvent(lifeEvent.Kind, lifeEvent.Title, Partner: null, lifeEvent.Date, Place: null, Description: null, Notes: [])
         {
             Child = lifeEvent.Child,
             Year = lifeEvent.Year,
         };
+
+    /// <summary>Reads the words as well as the parts, so that a mistake in the wording would also be caught.</summary>
+    [GeneratedRegex(@"^(in or )?(?=.*\d)(\b(about|before|after|between|and|from|to|est|\d{1,4})\b|[ .()])+$", RegexOptions.CultureInvariant)]
+    private static partial Regex OnlyYears();
 }

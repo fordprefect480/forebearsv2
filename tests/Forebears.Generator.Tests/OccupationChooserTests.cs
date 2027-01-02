@@ -58,12 +58,12 @@ public sealed class OccupationChooserTests
 
         var years = when.Split('-', '~').Select(int.Parse).ToList();
         var work = Event("Occupation", years[0]) with { Description = text };
-        return when.Contains('~') ? work with { Date = $"Between {years[0]} and {years[1]}", Start = new DayRange(YearOf(years[0]).First, YearOf(years[1]).Last) }
+        return when.Contains('~') ? work with { Date = SampleDates.Publish($"Between {years[0]} and {years[1]}"), Start = new DayRange(YearOf(years[0]).First, YearOf(years[1]).Last) }
             : years.Count > 1 ? work with { End = YearOf(years[1]) }
             : work;
     }
 
-    private static PublishedEvent Event(string title, int year) => new(EventKinds.Find(title), title, null, $"{year}", null, null, []) { Year = year, Start = YearOf(year) };
+    private static PublishedEvent Event(string title, int year) => new(EventKinds.Find(title), title, null, SampleDates.Publish($"{year}"), null, null, []) { Year = year, Start = YearOf(year) };
 
     private static DayRange YearOf(int year) => new(new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
 }

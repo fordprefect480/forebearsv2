@@ -1,10 +1,13 @@
 namespace Forebears.Generator.Model;
 
 /// <summary>The outer limits of a recorded date. A null limit means the record does not give one.</summary>
-/// <param name="Text">The date in words.</param>
+/// <param name="Text">The date in words, for readers.</param>
 /// <param name="Problem">Why the date could not be used, or null if it was understood.</param>
 public sealed record EventDate(string Text, DateOnly? Earliest, DateOnly? Latest, string? Problem = null)
 {
+    /// <summary>The date's own parts. Null if it is only text, or in another calendar.</summary>
+    public WrittenDate? Written { get; init; }
+
     /// <summary>The first year written in the record, or null if it has no usable year.</summary>
     public int? Year { get; init; }
 
@@ -14,12 +17,6 @@ public sealed record EventDate(string Text, DateOnly? Earliest, DateOnly? Latest
     /// </summary>
     public (int Year, int DayOfYear, int LongestFirst) RecordedOrder =>
         (Year ?? int.MaxValue, (Earliest ?? Latest)?.DayOfYear ?? 0, -(WrittenEnd?.Last.DayNumber ?? 0));
-
-    /// <summary>
-    /// The wording to use after "Born" or "died", such as "1881 to 1900 (est.)". Null if the usual text is clear
-    /// in a pair such as "1901 to 1970".
-    /// </summary>
-    public string? TextAfterBornOrDied { get; init; }
 
     /// <summary>When it happened or, for a period, when it began. Null if either limit is missing.</summary>
     public DayRange? Start { get; init; }

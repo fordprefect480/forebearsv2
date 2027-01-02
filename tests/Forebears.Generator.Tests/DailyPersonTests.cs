@@ -66,7 +66,7 @@ public sealed class DailyPersonTests
     public void Dates_without_a_certain_day_are_not_anniversaries(string date)
     {
         var arthur = Site.FindPerson("I0001");
-        var changed = arthur with { Events = arthur.Events.Where(lifeEvent => lifeEvent.IsBirth).Select(birth => birth with { Date = date }).ToList() };
+        var changed = arthur with { Events = arthur.Events.Where(lifeEvent => lifeEvent.IsBirth).Select(birth => birth with { Date = SampleDates.Publish(date) }).ToList() };
         var site = Site with { People = Site.People.Select(person => person == arthur ? changed : person).ToList() };
 
         Assert.Empty(DailyPeople.Find(site, null).Single(entry => entry.Person.Link.GrampsId == "I0001").Anniversaries);

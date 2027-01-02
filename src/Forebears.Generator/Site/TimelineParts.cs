@@ -91,7 +91,7 @@ public static class TimelineParts
             }.Where(name => name is not null));
             var repeatsYear = previous?.Year == lifeEvent.Year;
             // Other dates include the year, so that nobody has to scroll back up to find it.
-            var isOnlyTheYearShown = !repeatsYear && lifeEvent.Date == lifeEvent.Year!.Value.ToString(CultureInfo.InvariantCulture);
+            var isOnlyTheYearShown = !repeatsYear && lifeEvent.Date?.Parts?.IsPlainYear == true;
             return Html.Of($"""
                 <li class="{classes}">
                 {RenderWhen(lifeEvent, previous)}
@@ -159,7 +159,7 @@ public static class TimelineParts
     /// <param name="date">Null if the title already has it beside it.</param>
     /// <param name="namesCountry">Whether a short place name needs its country, because the event before was in another.</param>
     /// <param name="showsType">False if a heading above it already gives the type of event.</param>
-    private static Html RenderEvent(string headingTag, PublishedEvent lifeEvent, string? date, PageLink? page, bool namesCountry, bool showsType = true)
+    private static Html RenderEvent(string headingTag, PublishedEvent lifeEvent, PublishedDate? date, PageLink? page, bool namesCountry, bool showsType = true)
     {
         var title = IsNamedByPlace(lifeEvent) ? RenderPlaceAsTitle(lifeEvent.Place!, lifeEvent.PlaceName!, namesCountry) : RenderEventTitle(lifeEvent);
         var words = Html.Of($"""
@@ -178,13 +178,13 @@ public static class TimelineParts
             """);
     }
 
-    private static Html RenderEventDetails(PublishedEvent lifeEvent, string? date, PageLink? page, bool namesCountry, bool showsType)
+    private static Html RenderEventDetails(PublishedEvent lifeEvent, PublishedDate? date, PageLink? page, bool namesCountry, bool showsType)
     {
         var isNamedByDescription = IsNamedByDescription(lifeEvent);
         var isNamedByPlace = IsNamedByPlace(lifeEvent);
-        var typeAndDate = (!isNamedByDescription && !isNamedByPlace) || !showsType ? Html.Of($"{date ?? ""}")
+        var typeAndDate = (!isNamedByDescription && !isNamedByPlace) || !showsType ? Html.Of($"{date?.Capitalised ?? ""}")
             : date is null ? Html.Of($"""<span class="event-type">{lifeEvent.Title}</span>""")
-            : Html.Of($"""<span class="event-type">{lifeEvent.Title},</span> {YearText.ContinueSentence(date)}""");
+            : Html.Of($"""<span class="event-type">{lifeEvent.Title},</span> {date.Words}""");
         return Html.Of($"""
             {Html.IfAny(isNamedByDescription ? null : lifeEvent.Description, description => Html.Of($"""<p class="event-about">{description}</p>"""))}
             {(typeAndDate.IsEmpty ? Html.Empty : Html.Of($"""<p class="event-when">{typeAndDate}</p>"""))}

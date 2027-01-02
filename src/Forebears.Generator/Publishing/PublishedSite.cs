@@ -26,9 +26,6 @@ public sealed record PublishedSite(
     /// <summary>Shown in place of the name of someone private.</summary>
     public const string NameWithheld = "Name withheld";
 
-    /// <summary>The life dates of someone who has died without any recorded. The tree's cards leave these words out, so tree.ts has them too.</summary>
-    public const string DatesNotKnown = "Dates not known";
-
     /// <summary>The person the tree opens on for readers who have not chosen a side, or chose everyone.</summary>
     public required PersonLink TreeStart { get; init; }
 
@@ -109,7 +106,7 @@ public sealed record FamilyNotes(string Family, IReadOnlyList<PublishedNote> Not
 /// <param name="Dates">Null for a living person.</param>
 /// <param name="Line">The person's main line, or null if they have none.</param>
 /// <param name="Relationship">Null for the usual relationship, by birth, or if the site does not say.</param>
-public sealed record PersonLink(string GrampsId, string Name, string? Dates, FamilyLine? Line, Relationship? Relationship = null)
+public sealed record PersonLink(string GrampsId, string Name, LifeDates? Dates, FamilyLine? Line, Relationship? Relationship = null)
 {
     public PageLink Page => new(PageName.ForPerson(GrampsId), Name);
 
@@ -169,9 +166,9 @@ public sealed record PublishedFamily
 }
 
 /// <summary>A marriage in brief, for the top of the couple's page. Their timeline has it in full.</summary>
-/// <param name="Year">Such as "1927" or "about 1927". Null if the date is anything less simple.</param>
+/// <param name="Year">Null if the date is anything less simple.</param>
 /// <param name="Town">The town or larger place, such as "Wattle Creek, New South Wales".</param>
-public sealed record PublishedMarriage(string? Year, string? Town);
+public sealed record PublishedMarriage(SingleYear? Year, string? Town);
 
 /// <param name="EnclosedBy">The larger places it is in, nearest first.</param>
 /// <param name="PlacesWithin">Smaller places directly inside it that also have pages.</param>
@@ -225,7 +222,7 @@ public sealed record PlaceName(string Own, string? Town, string? Around, string?
 
 /// <param name="Kind">What it is. Use this to decide anything, because the title is only for readers.</param>
 /// <param name="Partner">For an event the person shared with a partner, such as a marriage.</param>
-public sealed record PublishedEvent(EventKind Kind, string Title, PersonLink? Partner, string? Date, PageLink? Place, string? Description, IReadOnlyList<PublishedNote> Notes)
+public sealed record PublishedEvent(EventKind Kind, string Title, PersonLink? Partner, PublishedDate? Date, PageLink? Place, string? Description, IReadOnlyList<PublishedNote> Notes)
 {
     /// <summary>The name of its place in parts, for where the full name is too long. Null if there is no place.</summary>
     public PlaceName? PlaceName { get; init; }

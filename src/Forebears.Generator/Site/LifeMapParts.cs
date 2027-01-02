@@ -120,7 +120,7 @@ public static class LifeMapParts
     private static string DescribeFacts(PublishedEvent lifeEvent, MapPin pin)
     {
         var smallerPlace = lifeEvent.Place is { } place && place.Path != pin.Place.Path ? SplitName(place).Name : null;
-        return string.Join(", ", new[] { lifeEvent.Date is null ? null : YearText.ContinueSentence(lifeEvent.Date), smallerPlace }.OfType<string>());
+        return string.Join(", ", new[] { lifeEvent.Date?.Words, smallerPlace }.OfType<string>());
     }
 
     /// <summary>Puts the place itself first and the larger places around it, which repeat from pin to pin, in quieter text.</summary>

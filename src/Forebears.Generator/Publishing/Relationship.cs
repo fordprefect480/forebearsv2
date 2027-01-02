@@ -29,6 +29,9 @@ public sealed record Relationship(RelationshipKind Kind, string Words)
     /// <summary>Whether a reader could tell from it that someone was adopted.</summary>
     public bool RevealsAdoption { get; private init; } = Kind == RelationshipKind.Adoption;
 
+    /// <summary>For where there is little room, such as "stepchild" for "stepchild of Frank Ashford".</summary>
+    public string ShortWords { get; private init; } = Words;
+
     public static Relationship OfChild(RelationshipKind kind) => Choose(kind, Adopted, Stepchild, FosterChild);
 
     public static Relationship OfParent(RelationshipKind kind) => Choose(kind, AdoptiveParent, Stepparent, FosterParent);
@@ -37,6 +40,7 @@ public sealed record Relationship(RelationshipKind Kind, string Words)
     public static Relationship OfChildToEach(IReadOnlyCollection<(Relationship Relationship, string ParentName)> differences) =>
         new(RelationshipKind.DiffersByParent, string.Join(", ", differences.Select(difference => $"{difference.Relationship.Words} of {difference.ParentName}")))
         {
+            ShortWords = differences.First().Relationship.Words,
             RevealsAdoption = differences.Any(difference => difference.Relationship.RevealsAdoption),
         };
 

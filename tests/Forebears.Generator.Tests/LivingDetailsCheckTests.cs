@@ -8,7 +8,7 @@ public sealed class LivingDetailsCheckTests
 {
     private static readonly PersonLink Amy = new("I1", "Amy Moss", null, null);
 
-    private static readonly PersonLink Beth = new("I2", "Beth Moss", "1901–1970", null);
+    private static readonly PersonLink Beth = new("I2", "Beth Moss", new LifeDates(SampleDates.Publish("1901"), SampleDates.Publish("1970")), null);
 
     private static readonly PublishedPerson Person = new()
     {
@@ -32,12 +32,12 @@ public sealed class LivingDetailsCheckTests
         Partners = [Amy],
         Children = [],
         HasLivingPartner = true,
-        Events = [Event("In or after 1990")],
+        Events = [YearOnly("after 14 March 1990")],
     };
 
     public static TheoryData<PublishedPerson> PeopleWithDetails =>
     [
-        Person with { Link = Amy with { Dates = "Born 1990" } },
+        Person with { Link = Amy with { Dates = new LifeDates(SampleDates.Publish("1990"), null) } },
         Person with { IsTreatedAsLiving = false },
         Person with { Summary = "Carpenter." },
         Person with { OtherNames = ["Annie"] },
@@ -52,8 +52,10 @@ public sealed class LivingDetailsCheckTests
         Family with { Notes = [new PublishedNote("A note", [])] },
         Family with { Children = [Amy with { Relationship = Relationship.OfChild(RelationshipKind.Adoption) }] },
         Family with { Children = [Amy with { Relationship = Relationship.OfChildToEach([(Relationship.OfChild(RelationshipKind.Adoption), "Beth")]) }] },
-        Family with { Marriage = new PublishedMarriage("1990", "Wattle Creek") },
+        Family with { Marriage = new PublishedMarriage(new SingleYear(1990, IsAbout: false), "Wattle Creek") },
         Family with { Events = [Event("14 March 1990")] },
+        Family with { Events = [Event("1990") with { Date = new PublishedDate("14 March 1990", SampleDates.Publish("1990").Parts) }] },
+        Family with { Events = [Event("1990") with { Date = new PublishedDate("1990", SampleDates.Publish("14 March 1990").Parts) }] },
         Family with { Events = [Event("1990") with { Description = "At home" }] },
         Family with { Events = [Event("1990") with { Place = new PageLink("places/P1.html", "Wattle Creek") }] },
         Family with { HasLivingPartner = false, Partners = [], Events = [Event("14 March 1990") with { Child = Amy }] },
@@ -84,5 +86,7 @@ public sealed class LivingDetailsCheckTests
     private static void Check(PublishedPerson[] people, PublishedFamily[] families) =>
         LivingDetailsCheck.ThrowIfAnyAreShown(people, families, new HashSet<string> { "I1" });
 
-    private static PublishedEvent Event(string date) => new(EventKind.Marriage, "Marriage", null, date, null, null, []) { Year = 1990 };
+    private static PublishedEvent YearOnly(string date) => Event("1990") with { Date = PublishedDate.OfYearOnly(SampleDates.ReadFromGramps(date)) };
+
+    private static PublishedEvent Event(string date) => new(EventKind.Marriage, "Marriage", null, SampleDates.Publish(date), null, null, []) { Year = 1990 };
 }

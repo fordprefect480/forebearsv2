@@ -66,7 +66,7 @@ public sealed record LineHighlights(
         .Where(entry => entry.Birth?.Year is not null)
         .OrderBy(entry => entry.Birth!.Year)
         .ThenBy(entry => entry.Birth!.Start?.First)
-        .Select(entry => new EarliestBirth(entry.Birth!.Date!, entry.Person.Link)));
+        .Select(entry => new EarliestBirth(entry.Birth!.Date!.Capitalised, entry.Person.Link)));
 
     /// <summary>Null unless there are at least two people to compare.</summary>
     private static LongestLife? FindLongestLife(IEnumerable<PublishedPerson> people) => FirstOfSeveral(people

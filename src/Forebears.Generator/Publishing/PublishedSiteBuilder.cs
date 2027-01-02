@@ -259,7 +259,7 @@ public sealed class PublishedSiteBuilder
         return published with
         {
             Events = EventOrder.Merge(published.Events, added, lifeEvent => lifeEvent.Year),
-            Marriage = published.Marriage ?? (marriage is null ? null : new PublishedMarriage(YearText.FindSingleYear(marriage.Date), Town: null)),
+            Marriage = published.Marriage ?? (marriage is null ? null : new PublishedMarriage(marriage.Date?.Parts?.SingleYear, Town: null)),
         };
     }
 
@@ -280,8 +280,8 @@ public sealed class PublishedSiteBuilder
     /// <summary>Leaves out the day, month, place, description, notes, photos and sources, and does not list the event on the place's page.</summary>
     private PublishedEvent PublishYearOnly(LifeEvent lifeEvent, Person? child)
     {
-        var date = YearText.ShortenSafely(lifeEvent.Date?.Text);
-        return new PublishedEvent(lifeEvent.Kind, lifeEvent.Type, Partner: null, TextFormat.CapitaliseFirst(date), Place: null, Description: null, Notes: [])
+        var date = PublishedDate.OfYearOnly(lifeEvent.Date);
+        return new PublishedEvent(lifeEvent.Kind, lifeEvent.Type, Partner: null, date, Place: null, Description: null, Notes: [])
         {
             Child = child is null ? null : links[child],
             Year = date is null ? null : lifeEvent.Date!.Year,
@@ -292,7 +292,7 @@ public sealed class PublishedSiteBuilder
     private PublishedMarriage? FindMarriage(List<LifeEvent> events, IReadOnlyList<PublishedEvent> publishedEvents) => events
         .Zip(publishedEvents, (lifeEvent, published) => (lifeEvent.Place, Event: published))
         .Where(entry => entry.Event.IsMarriage)
-        .Select(entry => new PublishedMarriage(YearText.FindSingleYear(entry.Event.Date), places.DescribeTown(entry.Place)))
+        .Select(entry => new PublishedMarriage(entry.Event.Date?.Parts?.SingleYear, places.DescribeTown(entry.Place)))
         .FirstOrDefault();
 
     private FamilyLine? FindOnlyLine(IEnumerable<Person> people) =>
@@ -330,32 +330,23 @@ public sealed class PublishedSiteBuilder
         return new PersonLink(
             person.GrampsId,
             person.PublicName ?? PublishedSite.NameWithheld,
-            livingPeople.Contains(person) ? null : DescribeLifeDates(person),
+            livingPeople.Contains(person) ? null : FindLifeDates(person),
             mainLine is null ? null : lines[mainLine])
         {
             Branches = BranchNumbers.Of(memberships[person].AllBranches.Select(branch => lines[branch].Number)),
         };
     }
 
-    private string DescribeLifeDates(Person person)
+    private LifeDates FindLifeDates(Person person)
     {
-        var birth = FindDate(EventKind.Birth);
-        var death = FindDate(EventKind.Death);
-        return (birth.Text, death.Text) switch
-        {
-            (null, null) => PublishedSite.DatesNotKnown,
-            (not null, null) => $"Born {birth.Text}",
-            (null, not null) => $"Died {death.Text}",
-            _ when birth == death => $"Born and died {birth.Text}",
-            _ when birth.NeedsWord || death.NeedsWord => $"Born {birth.Text}, died {death.Text}",
-            _ => YearText.JoinLifespan(TextFormat.CapitaliseFirst(birth.Text), death.Text),
-        };
+        return new LifeDates(FindDate(EventKind.Birth), FindDate(EventKind.Death));
 
-        (string? Text, bool NeedsWord) FindDate(EventKind kind) =>
-            FindPublicDatedEvent(person, kind) is { } dated
-                ? (attachments.PublishText(dated.Date!.TextAfterBornOrDied ?? dated.Date.Text, $"The date of event {dated.GrampsId}"), dated.Date.TextAfterBornOrDied is not null)
-                : (null, false);
+        PublishedDate? FindDate(EventKind kind) => FindPublicDatedEvent(person, kind) is { } dated ? PublishDate(dated) : null;
     }
+
+    /// <summary>Null if there is no date, or its text names someone hidden.</summary>
+    private PublishedDate? PublishDate(LifeEvent lifeEvent) =>
+        attachments.PublishText(lifeEvent.Date?.Text, $"The date of event {lifeEvent.GrampsId}") is { } words ? new PublishedDate(words, lifeEvent.Date!.Written) : null;
 
     private static LifeEvent? FindPublicDatedEvent(Person person, EventKind kind) =>
         person.OwnEvents.FirstOrDefault(lifeEvent => lifeEvent.Kind == kind && !lifeEvent.IsPrivate && lifeEvent.Date is not null);
@@ -613,7 +604,7 @@ public sealed class PublishedSiteBuilder
         var (lifeEvent, partner, child, _) = entry;
         var isAutomaticDescription = lifeEvent.Description?.StartsWith($"{lifeEvent.Type} of ", StringComparison.OrdinalIgnoreCase) == true;
         var (kind, title) = attachments.PublishText(lifeEvent.Type, $"The type of event {lifeEvent.GrampsId}") is { } type ? (lifeEvent.Kind, type) : (EventKind.Other, "Event");
-        var dateText = attachments.PublishText(TextFormat.CapitaliseFirst(lifeEvent.Date?.Text), $"The date of event {lifeEvent.GrampsId}");
+        var date = PublishDate(lifeEvent);
         if (entry.IsFromFamily && lifeEvent.Kind == EventKind.Birth && child is null)
         {
             // No child in Gramps has this event, so all we know is that one was born.
@@ -624,7 +615,7 @@ public sealed class PublishedSiteBuilder
             kind,
             title,
             partner is null ? null : links[partner],
-            dateText,
+            date,
             places.Publish(lifeEvent.Place),
             isAutomaticDescription ? null : attachments.PublishText(lifeEvent.Description, $"The description of event {lifeEvent.GrampsId}"),
             attachments.PublishNotes(lifeEvent.Attachments.Notes))
@@ -641,7 +632,7 @@ public sealed class PublishedSiteBuilder
             ReportUnnamedPeople(lifeEvent, published);
         }
 
-        if (dateText is not null)
+        if (date is not null)
         {
             published = published with
             {

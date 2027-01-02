@@ -24,29 +24,51 @@ public static partial class GrampsDateReader
 
     private static EventDate Read(XElement element)
     {
-        var text = Describe(element);
         if (element.Name.LocalName == "datestr")
         {
-            return new EventDate(text, null, null, "it is written as free text");
-        }
-
-        var calendar = (string?)element.Attribute("cformat") ?? "Gregorian";
-        if (calendar is not ("Gregorian" or "Julian"))
-        {
-            return new EventDate(text, null, null, $"it uses the {calendar} calendar");
+            return new EventDate((string?)element.Attribute("val") ?? "", null, null, "it is written as free text");
         }
 
         var isSingleDate = element.Name.LocalName == "dateval";
-        var startText = (string?)element.Attribute(isSingleDate ? "val" : "start");
-        var readStart = ReadDays(startText, calendar);
-        var readStop = isSingleDate ? readStart : ReadDays((string?)element.Attribute("stop"), calendar);
-        if (readStart is not { } start || readStop is not { } stop)
+        var startText = (string?)element.Attribute(isSingleDate ? "val" : "start") ?? "";
+        var stopText = isSingleDate ? null : (string?)element.Attribute("stop") ?? "";
+        var modifier = (string?)element.Attribute("type");
+        var quality = (string?)element.Attribute("quality") switch
         {
-            return new EventDate(text, null, null, "its year is missing or the date does not exist");
+            null => DateQuality.Recorded,
+            "calculated" => DateQuality.Calculated,
+            _ => DateQuality.Estimated,
+        };
+        if (FindForm(element.Name.LocalName, modifier) is not { } form)
+        {
+            return new EventDate($"{modifier} {startText}", null, null, $"\"{modifier}\" dates are not supported");
         }
 
-        var modifier = (string?)element.Attribute("type");
-        var isApproximate = modifier == "about" || IsEstimated(element);
+        var calendar = (string?)element.Attribute("cformat") ?? "Gregorian";
+        var isOtherCalendar = calendar is not ("Gregorian" or "Julian");
+        if (isOtherCalendar || ReadWrittenDay(startText) is not { } first || (stopText is not null && ReadWrittenDay(stopText) is null))
+        {
+            // Month names differ between calendars, so these keep the recorded numbers.
+            var recorded = DateWords.Join(form, startText, stopText ?? "", quality != DateQuality.Recorded);
+            var text = $"{recorded}{(isOtherCalendar ? $" ({calendar} calendar)" : "")}";
+            return new EventDate(text, null, null, isOtherCalendar ? $"it uses the {calendar} calendar" : "its year is missing or the date does not exist");
+        }
+
+        var writtenDate = new WrittenDate(form, first, stopText is null ? null : ReadWrittenDay(stopText), quality);
+        return FindLimits(element, writtenDate, startText, stopText, calendar);
+    }
+
+    private static EventDate FindLimits(XElement element, WrittenDate writtenDate, string startText, string? stopText, string calendar)
+    {
+        var text = DateWords.InFull(writtenDate);
+        var readStart = ReadDays(startText, calendar);
+        var readStop = stopText is null ? readStart : ReadDays(stopText, calendar);
+        if (readStart is not { } start || readStop is not { } stop)
+        {
+            return new EventDate(text, null, null, "its year is missing or the date does not exist") { Written = writtenDate };
+        }
+
+        var isApproximate = writtenDate.Form == DateForm.About || writtenDate.IsEstimated;
         // Old-style years and dual dates can differ from the modern year by one.
         var hasShiftedYear = (string?)element.Attribute("dualdated") == "1" || element.Attribute("newyear") is not null;
         var margin = (isApproximate ? MarginInYearsForApproximateDates : 0) + (hasShiftedYear ? 1 : 0);
@@ -54,38 +76,58 @@ public static partial class GrampsDateReader
         var written = new DayRange(start.First, stop.Last);
         var (earliest, latest) = written.Widen(margin);
 
-        var isPeriod = element.Name.LocalName == "datespan";
-        var date = modifier switch
+        var isPeriod = writtenDate.Form == DateForm.Period;
+        var date = writtenDate.Form switch
         {
-            null or "about" => new EventDate(text, earliest, latest)
+            DateForm.Before or DateForm.To => new EventDate(text, null, latest),
+            DateForm.After or DateForm.From => new EventDate(text, earliest, null),
+            _ => new EventDate(text, earliest, latest)
             {
                 Start = (isPeriod ? start : written).Widen(margin),
                 End = isPeriod ? stop.Widen(margin) : null,
                 WrittenStart = isPeriod ? start : written,
                 WrittenEnd = isPeriod ? stop : null,
             },
-            "before" or "to" => new EventDate(text, null, latest),
-            "after" or "from" => new EventDate(text, earliest, null),
-            _ => new EventDate(text, null, null, $"\"{modifier}\" dates are not supported"),
         };
-        return date.Problem is not null ? date : date with
-        {
-            Year = ReadYear(startText!),
-            TextAfterBornOrDied = DescribeAfterBornOrDied(element, text),
-        };
+        return date with { Written = writtenDate, Year = writtenDate.First.Year };
     }
 
-    private static int ReadYear(string value) => int.Parse(DatePattern().Match(value).Groups["year"].Value, CultureInfo.InvariantCulture);
+    /// <summary>Gramps also writes "from" and "to", although its definition of the format leaves them out.</summary>
+    private static DateForm? FindForm(string elementName, string? modifier) => (elementName, modifier) switch
+    {
+        ("daterange", _) => DateForm.Between,
+        ("datespan", _) => DateForm.Period,
+        (_, null) => DateForm.On,
+        (_, "about") => DateForm.About,
+        (_, "before") => DateForm.Before,
+        (_, "after") => DateForm.After,
+        (_, "from") => DateForm.From,
+        (_, "to") => DateForm.To,
+        _ => null,
+    };
 
-    private static string? DescribeAfterBornOrDied(XElement element, string text) =>
-        element.Name.LocalName == "daterange" ? $"{DescribeDay(element, "start")} to {DescribeDay(element, "stop")}{DescribeQuality(element)}"
-        : IsEstimated(element) ? text
-        : null;
+    /// <summary>
+    /// Returns null if it cannot be read. Gramps writes "????" for a year that is not known, as in "????-03-02", and nothing
+    /// at all for one end of a period that is not.
+    /// </summary>
+    private static WrittenDay? ReadWrittenDay(string value)
+    {
+        if (value.Length == 0)
+        {
+            return default(WrittenDay);
+        }
 
-    /// <summary>Readers need to know that a date is not certain, but not whether someone guessed it or worked it out.</summary>
-    private static string DescribeQuality(XElement element) => IsEstimated(element) ? " (est.)" : "";
+        var match = DatePattern().Match(value);
+        if (!match.Success)
+        {
+            return null;
+        }
 
-    private static bool IsEstimated(XElement element) => element.Attribute("quality") is not null;
+        var (year, month, day) = (ParseOptionalNumber(match.Groups["year"]), ParseOptionalNumber(match.Groups["month"]), ParseOptionalNumber(match.Groups["day"]));
+        return month is < 1 or > 12
+            ? new WrittenDay(year == 0 ? null : year, null, null)
+            : new WrittenDay(year == 0 ? null : year, month, day == 0 ? null : day);
+    }
 
     /// <summary>Returns the first and last modern-calendar days covered by a year, month or day.</summary>
     private static DayRange? ReadDays(string? value, string calendarName)
@@ -96,7 +138,7 @@ public static partial class GrampsDateReader
             return null;
         }
 
-        var year = int.Parse(match.Groups["year"].Value, CultureInfo.InvariantCulture);
+        var year = ParseOptionalNumber(match.Groups["year"]);
         var month = ParseOptionalNumber(match.Groups["month"]);
         var day = ParseOptionalNumber(match.Groups["day"]);
         if (month == 0 && day != 0)
@@ -120,46 +162,11 @@ public static partial class GrampsDateReader
     }
 
     private static int ParseOptionalNumber(Group group) =>
-        group.Success ? int.Parse(group.Value, CultureInfo.InvariantCulture) : 0;
+        int.TryParse(group.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : 0;
 
     private static DateOnly ToModernDate(Calendar calendar, int year, int month, int day) =>
         DateOnly.FromDateTime(calendar.ToDateTime(year, month, day, 0, 0, 0, 0));
 
-    private static string Describe(XElement element)
-    {
-        var words = element.Name.LocalName switch
-        {
-            "daterange" => $"between {DescribeDay(element, "start")} and {DescribeDay(element, "stop")}",
-            "datespan" => $"from {DescribeDay(element, "start")} to {DescribeDay(element, "stop")}",
-            _ => string.Join(" ", new[] { DescribeModifier(element), DescribeDay(element, "val") }.Where(word => !string.IsNullOrEmpty(word))),
-        };
-        return words + (IsOtherCalendar(element) ? $" ({(string?)element.Attribute("cformat")} calendar)" : "") + DescribeQuality(element);
-    }
-
-    /// <summary>Leaves "about" out of an estimated date, because "(est.)" already says it.</summary>
-    private static string? DescribeModifier(XElement element) =>
-        (string?)element.Attribute("type") is var modifier && modifier == "about" && IsEstimated(element) ? null : modifier;
-
-    private static string DescribeDay(XElement element, string attributeName)
-    {
-        var value = (string?)element.Attribute(attributeName) ?? "";
-        var match = DatePattern().Match(value);
-        // Month names differ between calendars, so other calendars keep the recorded numbers.
-        if (!match.Success || IsOtherCalendar(element) || element.Name.LocalName == "datestr")
-        {
-            return value;
-        }
-
-        var month = ParseOptionalNumber(match.Groups["month"]);
-        var day = ParseOptionalNumber(match.Groups["day"]);
-        var year = match.Groups["year"].Value.TrimStart('0');
-        return month is < 1 or > 12
-            ? year
-            : $"{(day == 0 ? "" : $"{day} ")}{CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(month)} {year}".Trim();
-    }
-
-    private static bool IsOtherCalendar(XElement element) => (string?)element.Attribute("cformat") is not (null or "Gregorian" or "Julian");
-
-    [GeneratedRegex(@"^(?<year>\d{1,4})(-(?<month>\d{1,2})(-(?<day>\d{1,2}))?)?$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?<year>\d{1,4}|\?{4})(-(?<month>\d{1,2}|\?\?)(-(?<day>\d{1,2}))?)?$", RegexOptions.CultureInvariant)]
     private static partial Regex DatePattern();
 }

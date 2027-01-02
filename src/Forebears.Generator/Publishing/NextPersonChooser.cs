@@ -119,7 +119,7 @@ public sealed class NextPersonChooser
     {
         var marriage = person.Events.FirstOrDefault(lifeEvent => lifeEvent.IsMarriage && lifeEvent.Partner?.GrampsId == partner.GrampsId);
         return marriage is null ? $"{owner} partner"
-            : YearText.DescribeWhen(marriage.Date) is { } when ? $"who married {DescribeAsObject(person)} {when}"
+            : marriage.Date?.Parts?.SingleYear is { } year ? $"who married {DescribeAsObject(person)} in {year}"
             : $"who married {DescribeAsObject(person)}";
     }
 

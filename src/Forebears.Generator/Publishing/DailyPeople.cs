@@ -1,5 +1,5 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
+using Forebears.Generator.Model;
 
 namespace Forebears.Generator.Publishing;
 
@@ -7,7 +7,7 @@ namespace Forebears.Generator.Publishing;
 /// The people a home page can introduce, one each day. The reader's browser chooses, because only it knows today's
 /// date. Everything comes from what the site already shows, and nobody treated as living is included.
 /// </summary>
-public static partial class DailyPeople
+public static class DailyPeople
 {
     /// <summary>People without photos join in only if there are too few faces for a new one each day for two weeks.</summary>
     private const int EnoughTurns = 14;
@@ -37,15 +37,12 @@ public static partial class DailyPeople
             .ToList();
     }
 
+    /// <summary>Leaves out "about 2 March 1901" and dates in other calendars, whose day may not be the true one.</summary>
     private static List<Anniversary> FindAnniversaries(PublishedPerson person) => person.Events
         .Where(lifeEvent => lifeEvent.IsBirth || lifeEvent.IsMarriage)
-        .Where(lifeEvent => lifeEvent.Date is not null && ExactDay().IsMatch(lifeEvent.Date) && lifeEvent.Start is { } start && start.First == start.Last)
+        .Where(lifeEvent => lifeEvent.Date?.Parts is { Form: DateForm.On, IsEstimated: false, First.Day: not null } && lifeEvent.Start is { } start && start.First == start.Last)
         .Select(lifeEvent => new Anniversary(lifeEvent.Start!.Value.First, lifeEvent.IsBirth ? "Born" : lifeEvent.Partner is null ? "Married" : $"Married {lifeEvent.Partner.Name}"))
         .ToList();
-
-    /// <summary>Leaves out "about 2 March 1901" and dates in other calendars, whose day may not be the true one.</summary>
-    [GeneratedRegex(@"^\d{1,2} \p{L}+ \d{3,4}$")]
-    private static partial Regex ExactDay();
 }
 
 /// <param name="TakesTurns">False for someone introduced only on their anniversaries.</param>

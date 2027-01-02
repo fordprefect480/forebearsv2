@@ -21,7 +21,7 @@ public static class SearchData
                 {
                     link.Name,
                     OtherNames = person.OtherNames.Count == 0 ? null : person.OtherNames,
-                    link.Dates,
+                    Dates = link.Dates?.InFull,
                     Line = link.Line?.Number,
                     Branches = link.Branches.ToList(),
                     Page = link.Page.Path,

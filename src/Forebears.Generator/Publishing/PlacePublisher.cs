@@ -157,7 +157,7 @@ internal sealed class PlacePublisher(AttachmentPublisher attachments)
             placesWithin.OrderBy(inner => inner.Name, StringComparer.OrdinalIgnoreCase).Select(LinkByShortName).ToList(),
             events
                 .OrderBy(entry => entry.Event.Date?.Earliest ?? entry.Event.Date?.Latest ?? DateOnly.MaxValue)
-                .Select(entry => new PublishedPlaceEvent(entry.Published.Title, entry.People, entry.Published.Date, entry.Published.Description))
+                .Select(entry => new PublishedPlaceEvent(entry.Published.Title, entry.People, entry.Published.Date?.Capitalised, entry.Published.Description))
                 .ToList(),
             attachments.PublishImages(place.Attachments.Media),
             attachments.PublishNotes(place.Attachments.Notes),

@@ -111,16 +111,16 @@
 
   let counts: ReadonlyMap<string, number> = new Map();
 
-  /** Shortens middle names, dates, and whose stepchild someone is, if there is no room for them. */
+  /** Shortens middle names and the line below the name if there is no room for them. */
   function fitWords(card: HTMLElement): void {
-    const shorten = (selector: string, change: (text: string) => string): void => {
+    const shorten = (selector: string, change: (words: HTMLElement) => string): void => {
       const words = card.querySelector<HTMLElement>(selector);
       if (words !== null && words.scrollWidth > words.clientWidth) {
-        words.textContent = change(words.textContent!);
+        words.textContent = change(words);
       }
     };
-    shorten(".tree-given", shortenMiddleNames);
-    shorten(".tree-facts", facts => shortenDates(facts).replace(/ of .*/, ""));
+    shorten(".tree-given", words => shortenMiddleNames(words.textContent!));
+    shorten(".tree-facts", words => words.dataset.short ?? words.textContent!);
   }
 
   function fillCard(card: HTMLElement, { data }: TreeNode): void {
@@ -164,11 +164,17 @@
       name.append(createElement("span", "tree-surname", surname));
     }
 
-    // The panel below the tree says when dates are not known. On every card it would be clutter. These words must match PublishedSite.DatesNotKnown.
-    const dates = person.dates === "Dates not known" ? undefined : person.dates;
+    // The panel below the tree says when dates are not known. On every card it would be clutter.
+    const dates = person.hasNoDates ? undefined : person.dates;
     const facts = dates ?? relationship;
     if (facts !== null) {
-      card.append(createElement("span", "tree-facts", facts));
+      const words = createElement("span", "tree-facts", facts);
+      const short = dates !== undefined ? person.shortDates : data.shortRelationship === undefined ? undefined : capitalise(data.shortRelationship);
+      if (short !== undefined) {
+        words.dataset.short = short;
+      }
+
+      card.append(words);
     }
 
     fitWords(card);

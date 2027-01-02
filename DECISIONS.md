@@ -59,6 +59,8 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **How:** each fact is recorded once, when the export is read, and the wording is made from it. This was checked against the definition of Gramps XML 1.7.2 and the code in Gramps 6.0 that writes it.
 - **Event types:** each event has a kind. Gramps always exports its own types under fixed English names. A type that a user added is only ever a name.
 - **Relationships:** each has a kind as well as its words. "Unknown" is now kept apart from birth when the export is read, and so are "None", "Sponsored" and relationships that a user added. Pages still show no label for them. The build also stops if a page would show that a living person was adopted.
+- **Dates:** each keeps its form, day, month, year, and whether it was estimated or calculated, and one class (`DateWords`) writes it in words. All the wording was compared for 130 forms of date, and for every pair of them as a birth and a death, and none changed. The events of living people carry only a year, and the build stops if they carry more.
+- **Dates with no year:** Gramps writes these as "????-03-02", and pages showed that as it was. They now say "2 March (year not known)".
 - **Left alone:** hidden names in notes, links to OneDrive, and descriptions of occupations, because the text is the only source. Event types that a user added are still searched for words such as "Wedding" when deciding what to hide.
 
 ### List links to events that are not shown

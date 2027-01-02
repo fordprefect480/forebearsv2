@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
 using Forebears.Generator.Model;
 
@@ -44,9 +43,8 @@ public static partial class OccupationChooser
     private static Record ReadRecord(PublishedEvent lifeEvent, double? beginning)
     {
         // "Between 1952 and 1967" is how someone who kept the same work for all those years is often recorded.
-        var isRange = YearsBetween().Match(lifeEvent.Date ?? "");
-        var (from, to) = isRange.Success
-            ? (FindDay(null, int.Parse(isRange.Groups["first"].Value, CultureInfo.InvariantCulture)), FindDay(null, int.Parse(isRange.Groups["last"].Value, CultureInfo.InvariantCulture)))
+        var (from, to) = lifeEvent.Date?.Parts is { Form: DateForm.Between, HasYears: true } range
+            ? (FindDay(null, range.First.Year), FindDay(null, range.Last!.Value.Year))
             : (FindDay(lifeEvent.Start, lifeEvent.Year), FindDay(lifeEvent.End, null));
 
         // A range that was worked out may begin at the person's birth.
@@ -117,9 +115,6 @@ public static partial class OccupationChooser
     /// <summary>Such as "Resigned as Assistant Mistress", "Retired" or "Received a letter of thanks".</summary>
     [GeneratedRegex(@"^(resigned|retired|received|dismissed|left)\b", RegexOptions.IgnoreCase)]
     private static partial Regex NewsAboutWork();
-
-    [GeneratedRegex(@"^between (.* )?(?<first>\d{3,4}) and (.* )?(?<last>\d{3,4})\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex YearsBetween();
 
     [GeneratedRegex(@"\?|\b(maybe|possibly|perhaps|probably|unknown)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Doubt();

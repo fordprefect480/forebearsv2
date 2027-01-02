@@ -18,7 +18,7 @@ public class FamilyListTests
     {
         var site = Build(Child("I3", "Ann", birth, death));
 
-        Assert.Equal(expected, site.FindPerson("I3").Link.Dates);
+        Assert.Equal(expected, site.FindPerson("I3").Link.Dates?.InFull);
     }
 
     [Fact]

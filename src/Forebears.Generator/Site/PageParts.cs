@@ -279,7 +279,7 @@ public static class PageParts
     {
         var details = new[]
         {
-            Html.IfAny(person.Dates, dates => Html.Of($"<span>{dates}</span>")),
+            Html.IfAny(person.Dates, dates => Html.Of($"<span>{dates.InFull}</span>")),
             Html.IfAny(person.Relationship?.Words, relationship => Html.Of($"<span>{relationship}</span>")),
             Html.IfAny(namesLine ? person.Line : null, PageLayout.LineLabel),
         }.Where(detail => !detail.IsEmpty).ToList();

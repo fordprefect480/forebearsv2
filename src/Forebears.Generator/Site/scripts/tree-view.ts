@@ -34,6 +34,7 @@ interface TreeCard {
   readonly line?: number;
   readonly label?: string;
   readonly relationship?: string;
+  readonly shortRelationship?: string;
   /** True if they have parents that this view has no room for, because they are here as a partner. */
   readonly hasParentsElsewhere?: boolean;
   /** family-chart puts partners on the right of a man. Everyone counts as one, so that the page need not know. */
@@ -167,7 +168,7 @@ function createTreeView(index: TreeIndex, lineNames: readonly string[], options:
 
       const shown = options.unfolded.has(family.id) ? children : foldChildren(children);
       for (const child of shown) {
-        const childNode = addPerson(child.id, { relationship: child.relationship });
+        const childNode = addPerson(child.id, { relationship: child.relationship, shortRelationship: child.shortRelationship });
         joinToBoth(childNode);
         addFamilies(childNode, child.id, depth + 1);
       }

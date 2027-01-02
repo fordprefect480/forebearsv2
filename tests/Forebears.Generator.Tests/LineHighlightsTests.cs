@@ -11,16 +11,6 @@ public sealed class LineHighlightsTests
 
     private static LineHighlights Ashford => LineHighlights.Find(Site, Site.Lines[0]);
 
-    [Theory]
-    [InlineData("25 November 1840 – 16 April 1900", "1840–1900")]
-    [InlineData("About May 1907 – 1975", "About 1907 – 1975")]
-    [InlineData("Born about May 1841, died 2 June 1900 (est.)", "Born about 1841, died 1900 (est.)")]
-    [InlineData("Born 1881 to 1900 (est.), died 1950", "Born 1881 to 1900 (est.), died 1950")]
-    [InlineData("Born 3 May to 5 May 1900", "Born 3 May to 5 May 1900")]
-    [InlineData("Dates not known", "Dates not known")]
-    public void Dates_are_shortened_to_years_but_keep_any_doubt(string dates, string expected) =>
-        Assert.Equal(expected, YearText.Shorten(dates));
-
     [Fact]
     public void Featured_people_have_died_and_carry_the_line()
     {

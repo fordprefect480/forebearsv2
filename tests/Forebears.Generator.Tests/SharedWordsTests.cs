@@ -15,11 +15,8 @@ public sealed class SharedWordsTests
         Assert.Equal(expected, BrowserScript.Run(["relationship.js"], $"String(isStepOrFoster({{ id: 'I1', kind: '{TreeData.NameKind(kind)}' }}))"));
 
     [Fact]
-    public void The_tree_uses_the_same_name_for_adoption_and_words_for_missing_dates()
-    {
+    public void The_tree_uses_the_same_name_for_adoption() =>
         Assert.Contains($"\"{TreeData.NameKind(RelationshipKind.Adoption)}\"", ReadAsset("scripts/tree-view.js"));
-        Assert.Contains($"\"{PublishedSite.DatesNotKnown}\"", ReadAsset("scripts/tree.js"));
-    }
 
     [Fact]
     public void Every_side_a_site_can_have_has_styles()

@@ -42,7 +42,7 @@ public static class FamilyPage
             partners.All(partner => partner.Portrait is null) ? "no-photos" : null,
             partners.Any(partner => partner.Portrait?.Width < PersonPage.FewestPixelsToFill) ? "small-photos" : null,
             // Both take two lines if either must, so that the two sides stay level.
-            partners.Any(partner => partner.Link.Dates?.Length > LongestDatesOnOneLine) ? "long-dates" : null,
+            partners.Any(partner => partner.Link.Dates?.InFull.Length > LongestDatesOnOneLine) ? "long-dates" : null,
         }.Where(name => name is not null));
         var sides = partners.Select(partner => RenderPartner(partner.Link, partner.Portrait, site)).ToList();
         return Html.Of($"""
@@ -81,14 +81,9 @@ public static class FamilyPage
     }
 
     /// <summary>Dates that need two lines break between the birth and the death.</summary>
-    private static Html RenderDates(string dates)
-    {
-        var isWorded = dates.StartsWith("Born ", StringComparison.Ordinal);
-        var breakAt = isWorded ? dates.IndexOf(", died ", StringComparison.Ordinal) + 1 : dates.IndexOf("– ", StringComparison.Ordinal) + 1;
-        return breakAt <= 0
-            ? Html.Of($"{dates}")
-            : Html.Of($"""<span class="unbroken">{dates[..breakAt]}</span> <span class="unbroken">{dates[(breakAt + 1)..]}</span>""");
-    }
+    private static Html RenderDates(LifeDates dates) => dates.InFullByLine is { Count: > 1 } lines
+        ? Html.Join(lines.Select(line => Html.Of($"""<span class="unbroken">{line}</span>""")), " ")
+        : Html.Of($"{dates.InFull}");
 
     private static Html RenderMarriage(PublishedMarriage? marriage)
     {
@@ -98,9 +93,8 @@ public static class FamilyPage
         }
 
         // On larger screens the year stands alone beneath "Married", which then needs no "in".
-        const string About = "about ";
-        var isAbout = marriage.Year?.StartsWith(About, StringComparison.Ordinal) == true;
-        var year = isAbout ? marriage.Year![About.Length..] : marriage.Year;
+        var isAbout = marriage.Year?.IsAbout == true;
+        var year = marriage.Year?.Year.ToString(CultureInfo.InvariantCulture);
         return Html.Of($"""
             <p class="marriage"><span class="marriage-when"><span>Married{(year is null ? Html.Empty : Html.Of($"""<span class="marriage-in"> in</span>{(isAbout ? " about" : "")}"""))}</span>{Html.IfAny(year, text => Html.Of($""" <span class="marriage-year">{text}</span>"""))}</span>{Html.IfAny(marriage.Town, town => Html.Of($""" <span class="marriage-place">{Html.Join(town.Split(", ").Select(RenderPlacePart), " ")}</span>"""))}</p>
 
@@ -135,7 +129,8 @@ public static class FamilyPage
             </section>
             """);
 
-        static Html RenderDetail(string? detail, Func<string, Html> render) =>
+        static Html RenderDetail<TDetail>(TDetail? detail, Func<TDetail, Html> render)
+            where TDetail : class =>
             Html.IfAny(detail, text => Html.Of($""" <span class="child-detail">{render(text)}</span>"""));
     }
 

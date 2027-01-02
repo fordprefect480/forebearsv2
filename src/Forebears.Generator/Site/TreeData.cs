@@ -21,7 +21,9 @@ public static class TreeData
                 Id = person.Link.GrampsId,
                 person.Link.Name,
                 person.Surname,
-                Dates = person.Link.Dates is { } dates ? YearText.Shorten(dates) : null,
+                Dates = person.Link.Dates?.InYears,
+                ShortDates = person.Link.Dates is { } dates && dates.InFewLetters != dates.InYears ? dates.InFewLetters : null,
+                HasNoDates = person.Link.Dates is { AreKnown: false } ? true : (bool?)null,
                 Line = person.Link.Line?.Number,
                 Branches = person.Link.Branches.ToList(),
                 Page = person.Link.Page.Path,
@@ -49,6 +51,7 @@ public static class TreeData
     {
         Id = relative.GrampsId,
         Relationship = relative.Relationship?.Words,
+        ShortRelationship = relative.Relationship is { } relationship && relationship.ShortWords != relationship.Words ? relationship.ShortWords : null,
         Kind = relative.Relationship is null ? null : NameKind(relative.Relationship.Kind),
     };
 

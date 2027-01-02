@@ -257,18 +257,6 @@ public sealed class FamilyTreePageTests
             [parts.given, parts.surname, shortenMiddleNames(parts.given)].join("|")
             """));
 
-    [Theory]
-    [InlineData("Born about 1850, died 1900", "c. 1850 – 1900")]
-    [InlineData("Born 1850, died about 1900 (est.)", "1850 – c. 1900")]
-    [InlineData("Born 1850, died 1900 (est.)", "1850 – c. 1900")]
-    [InlineData("About 1907 – 1975", "c. 1907 – 1975")]
-    [InlineData("Born 1892 to 1896 (est.), died 1960", "1892–1896 to 1960")]
-    [InlineData("Born 1850 (est.), died before 1900 (est.)", "c. 1850 – before 1900")]
-    [InlineData("Born and died 1890 to 1895 (est.)", "Born and died 1890–1895")]
-    [InlineData("Died about 1900", "Died c. 1900")]
-    public void Dates_that_do_not_fit_a_card_say_the_same_in_fewer_letters(string dates, string expected) =>
-        Assert.Equal(expected, BrowserScript.Run(["card-name.js"], $"shortenDates({JsonSerializer.Serialize(dates)})"));
-
     private static string Describe(string script, string me, string other) =>
         BrowserScript.Run(["relationship.js"], $"{script}\ndescribeRelationship(treeData, '{me}', '{other}')");
 

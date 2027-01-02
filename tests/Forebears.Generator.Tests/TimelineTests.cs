@@ -71,7 +71,7 @@ public class TimelineTests
         [
             Event("Enlisted", 1916),
             Event("Sailed", 1916),
-            Event("Wounded", 1916) with { Date = "24 May 1916" },
+            Event("Wounded", 1916) with { Date = SampleDates.Publish("24 May 1916") },
         ]).ToString();
 
         Assert.Equal(["", "<p class=\"event-when\">1916</p>", "<p class=\"event-when\">24 May 1916</p>"], html.Split("</h3>").Skip(1).Select(part => part[..part.IndexOf("</div>", StringComparison.Ordinal)].Trim()));
@@ -144,7 +144,7 @@ public class TimelineTests
     [InlineData("Burial", "Plot 14", "Burial", "<p class=\"event-about\">Plot 14</p>")]
     public void Events_are_named_by_what_happened_if_that_is_clear(string type, string? description, string title, string details)
     {
-        var html = TimelineParts.Render([new PublishedEvent(EventKinds.Find(type), type, null, "1927", null, description, []) { Year = 1927 }]).ToString();
+        var html = TimelineParts.Render([new PublishedEvent(EventKinds.Find(type), type, null, SampleDates.Publish("1927"), null, description, []) { Year = 1927 }]).ToString();
 
         Assert.Contains($"<h3 class=\"event-title\">{title}</h3>", html);
         Assert.Equal(details, html.Split("</h3>")[1].Split("</div>")[0].Trim());
@@ -155,7 +155,7 @@ public class TimelineTests
     {
         const string Description = "Sailed on a long voyage to visit an uncle, two cousins and a good many old friends";
 
-        var html = TimelineParts.Render([new PublishedEvent(EventKind.Other, "Travel", null, "1927", null, Description, []) { Year = 1927 }]).ToString();
+        var html = TimelineParts.Render([new PublishedEvent(EventKind.Other, "Travel", null, SampleDates.Publish("1927"), null, Description, []) { Year = 1927 }]).ToString();
 
         Assert.Contains($"<h3 class=\"event-title\">{Description}</h3>", html);
         Assert.Equal("<p class=\"event-when\"><span class=\"event-type\">Travel</span></p>", html.Split("</h3>")[1].Split("</div>")[0].Trim());
@@ -166,7 +166,7 @@ public class TimelineTests
     [InlineData("April 1907", "<span class=\"event-type\">Education,</span> April 1907")]
     [InlineData("3 May 1907", "<span class=\"event-type\">Education,</span> 3 May 1907")]
     public void The_type_and_date_read_as_one_line(string date, string expected) =>
-        Assert.Contains($">{expected}</p>", TimelineParts.Render([new PublishedEvent(EventKind.Other, "Education", null, date, null, "Public School", []) { Year = 1907 }]).ToString());
+        Assert.Contains($">{expected}</p>", TimelineParts.Render([new PublishedEvent(EventKind.Other, "Education", null, SampleDates.Publish(date), null, "Public School", []) { Year = 1907 }]).ToString());
 
     [Fact]
     public void Only_the_first_photo_of_an_event_is_beside_it()
@@ -332,7 +332,7 @@ public class TimelineTests
         Assert.Equal(EventKind.MilitaryService, EventKinds.Find("Military Service"));
     }
 
-    private static PublishedEvent Event(string title, int? year) => new(EventKinds.Find(title), title, null, year?.ToString(), null, null, []) { Year = year };
+    private static PublishedEvent Event(string title, int? year) => new(EventKinds.Find(title), title, null, year is null ? null : SampleDates.Publish($"{year}"), null, null, []) { Year = year };
 
     private static EventDate Read(string date) => GrampsDateReader.ReadFrom(XElement.Parse($"<event>{date}</event>"))!;
 }

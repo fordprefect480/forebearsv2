@@ -39,7 +39,7 @@ public static class PersonPage
         <div class="opening-words">
         {Html.IfAny(person.Link.Line, PageParts.RenderPageLine)}
         <h1>{person.Link.Name}</h1>
-        {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}
+        {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates.InFull}</p>"""))}
         {Html.IfAny(person.Summary, summary => Html.Of($"""<p class="summary">{summary}</p>"""))}
         </div>
         {Html.IfAny(person.Portrait, portrait => RenderPortrait(portrait, person.Link.Name, PageParts.PathToRoot))}

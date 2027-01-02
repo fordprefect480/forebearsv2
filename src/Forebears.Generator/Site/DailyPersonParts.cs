@@ -45,7 +45,7 @@ public static class DailyPersonParts
 
             """))}
             <h2><span class="meet-word">Meet</span> <a href="{person.Link.Page.Path}">{person.Link.Name}</a></h2>
-            {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates}</p>"""))}
+            {Html.IfAny(person.Link.Dates, dates => Html.Of($"""<p class="life-dates">{dates.InFull}</p>"""))}
             {Html.IfAny(person.Summary, summary => Html.Of($"""<p class="summary">{summary}</p>"""))}
             </div>
             {Html.IfAny(person.Portrait, portrait => PersonPage.RenderPortrait(portrait, person.Link.Name, ""))}
