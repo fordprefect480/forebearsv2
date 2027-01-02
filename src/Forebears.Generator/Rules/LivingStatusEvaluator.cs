@@ -130,7 +130,7 @@ public sealed class LivingStatusEvaluator
             }
         }
 
-        var birthLinks = tree.ParentLinks.Where(link => link.IsBirth).ToList();
+        var birthLinks = tree.ParentLinks.Where(link => link.Kind == ParentageKind.Birth).ToList();
         var linksByPerson = birthLinks
             .SelectMany(link => new[] { (Person: link.Child, Link: link), (Person: link.Parent, Link: link) })
             .ToLookup(pair => pair.Person, pair => pair.Link);

@@ -78,14 +78,14 @@ public sealed class LifeSummaryTests
     [Fact]
     public void Parents_are_not_named_if_one_is_a_step_parent_or_has_no_name()
     {
-        Assert.Null(LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", "Will Ashford") with { Relationship = "stepparent" }] }, null, null));
+        Assert.Null(LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", "Will Ashford") with { Relationship = Relationship.OfParent(RelationshipKind.Step) }] }, null, null));
         Assert.Null(LifeSummary.Describe(Someone([]) with { Parents = [Link("I8", PublishedSite.NameWithheld)] }, null, null));
     }
 
     [Fact]
     public void Children_are_counted_without_stepchildren()
     {
-        var (dora, evan, finn) = (Link("I5", "Dora"), Link("I6", "Evan"), Link("I7", "Finn") with { Relationship = "stepchild" });
+        var (dora, evan, finn) = (Link("I5", "Dora"), Link("I6", "Evan"), Link("I7", "Finn") with { Relationship = Relationship.OfChild(RelationshipKind.Step) });
 
         Assert.Equal("Had 2 children.", LifeSummary.Describe(Someone([]) with { Couples = [new PublishedCouple(Amy, [dora, evan, finn], null)] }, null, null));
         Assert.Equal("Married Amy Moss in 1890, had a child, and died aged 59.", LifeSummary.Describe(

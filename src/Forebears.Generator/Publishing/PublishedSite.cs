@@ -108,8 +108,8 @@ public sealed record FamilyNotes(string Family, IReadOnlyList<PublishedNote> Not
 
 /// <param name="Dates">Null for a living person.</param>
 /// <param name="Line">The person's main line, or null if they have none.</param>
-/// <param name="Relationship">One of the <see cref="RelationshipWords"/>, or a phrase with more detail. Null for the usual relationship, by birth.</param>
-public sealed record PersonLink(string GrampsId, string Name, string? Dates, FamilyLine? Line, string? Relationship = null)
+/// <param name="Relationship">Null for the usual relationship, by birth, or if the site does not say.</param>
+public sealed record PersonLink(string GrampsId, string Name, string? Dates, FamilyLine? Line, Relationship? Relationship = null)
 {
     public PageLink Page => new(PageName.ForPerson(GrampsId), Name);
 
@@ -117,21 +117,7 @@ public sealed record PersonLink(string GrampsId, string Name, string? Dates, Fam
     public BranchNumbers Branches { get; init; }
 
     /// <summary>By birth or adoption. Step and foster relatives are left out of brief lists, because their place in the family takes more explaining.</summary>
-    public bool IsOwnFamily => Relationship is null or RelationshipWords.Adopted or RelationshipWords.AdoptiveParent;
-}
-
-/// <summary>
-/// The words for a relationship that is not by birth. Pages show them, and the tree's scripts compare against them
-/// (relationship.ts and tree-view.ts), so change them in both places.
-/// </summary>
-public static class RelationshipWords
-{
-    public const string Adopted = "adopted";
-    public const string AdoptiveParent = "adoptive parent";
-    public const string Stepchild = "stepchild";
-    public const string Stepparent = "stepparent";
-    public const string FosterChild = "foster child";
-    public const string FosterParent = "foster parent";
+    public bool IsOwnFamily => Relationship is null or { Kind: RelationshipKind.Adoption };
 }
 
 /// <summary>One side of the family.</summary>

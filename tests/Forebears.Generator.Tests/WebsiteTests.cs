@@ -350,7 +350,7 @@ public sealed class WebsiteTests : IDisposable
     {
         var family = data.Site.Families.Single(family => family.GrampsId == "F0009");
 
-        Assert.Equal(["stepchild of Frank Ashford", null], family.Children.Select(child => child.Relationship));
+        Assert.Equal(["stepchild of Frank Ashford", null], family.Children.Select(child => child.Relationship?.Words));
         Assert.All(data.Site.Families.Where(candidate => candidate.Partners.Any(partner => partner.Dates is null)), candidate =>
         {
             Assert.All(candidate.Events, lifeEvent =>

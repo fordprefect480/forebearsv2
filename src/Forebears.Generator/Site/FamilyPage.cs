@@ -128,7 +128,7 @@ public static class FamilyPage
             <h2>{DescribeChildren(family)}</h2>
             <ul>
             {Html.Each(children, child => Html.Of($"""
-            <li><a href="{PageParts.PathToRoot}{child.Link.Page.Path}">{(hasFaces ? RenderFace(child.Link, child.Person?.Portrait) : Html.Empty)}<span><span class="child-name">{child.Link.Name}</span>{PageParts.RenderHiddenLineName(child.Link, family.Line)}{RenderDetail(child.Link.Dates, RenderDates)}{RenderDetail(child.Link.Relationship, text => Html.Of($"{text}"))}</span></a></li>
+            <li><a href="{PageParts.PathToRoot}{child.Link.Page.Path}">{(hasFaces ? RenderFace(child.Link, child.Person?.Portrait) : Html.Empty)}<span><span class="child-name">{child.Link.Name}</span>{PageParts.RenderHiddenLineName(child.Link, family.Line)}{RenderDetail(child.Link.Dates, RenderDates)}{RenderDetail(child.Link.Relationship?.Words, text => Html.Of($"{text}"))}</span></a></li>
 
             """))}
             </ul>

@@ -299,22 +299,22 @@ public sealed class PublishedSiteBuilder
         people.Select(person => links[person].Line).OfType<FamilyLine>().Distinct().ToList() is [var onlyLine] ? onlyLine : null;
 
     /// <summary>Names the parent if the child is, for example, the stepchild of only one of them.</summary>
-    private string? DescribeChildOfCouple(Family family, Person child)
+    private Relationship? DescribeChildOfCouple(Family family, Person child)
     {
         var relationships = family.ParentLinks
             .Where(link => link.Child == child && links.ContainsKey(link.Parent))
-            .Select(link => (link.Parent, Text: DescribeAsChild(link)))
+            .Select(link => (link.Parent, Relationship: DescribeAsChild(link)))
             .ToList();
-        if (relationships.Select(relationship => relationship.Text).Distinct().Count() == 1)
+        if (relationships.Select(entry => entry.Relationship).Distinct().Count() == 1)
         {
-            return relationships[0].Text;
+            return relationships[0].Relationship;
         }
 
         var differences = relationships
-            .Where(relationship => relationship.Text is not null)
-            .Select(relationship => $"{relationship.Text} of {links[relationship.Parent].Name}")
+            .Where(entry => entry.Relationship is not null)
+            .Select(entry => (entry.Relationship!, links[entry.Parent].Name))
             .ToList();
-        return differences.Count == 0 ? null : string.Join(", ", differences);
+        return differences.Count == 0 ? null : Relationship.OfChildToEach(differences);
     }
 
     /// <summary>
@@ -387,18 +387,19 @@ public sealed class PublishedSiteBuilder
         .Where(couple => couple.Partner is not null || couple.Children.Count > 0)
         .ToList();
 
-    private string? DescribeAsChild(ParentLink link) =>
-        DescribeParentage(link, RelationshipWords.Stepchild, RelationshipWords.FosterChild, RelationshipWords.Adopted);
+    private Relationship? DescribeAsChild(ParentLink link) => FindKindToShow(link) is { } kind ? Relationship.OfChild(kind) : null;
 
-    private string? DescribeAsParent(ParentLink link) =>
-        DescribeParentage(link, RelationshipWords.Stepparent, RelationshipWords.FosterParent, RelationshipWords.AdoptiveParent);
+    private Relationship? DescribeAsParent(ParentLink link) => FindKindToShow(link) is { } kind ? Relationship.OfParent(kind) : null;
 
-    /// <summary>Whether a living person was adopted is their own business, so the site does not say.</summary>
-    private string? DescribeParentage(ParentLink link, string step, string foster, string adoption) => link.Relationship switch
+    /// <summary>
+    /// Null if the site says nothing. Whether a living person was adopted is their own business. An unknown or
+    /// other relationship also has no label, so it looks the same as one by birth.
+    /// </summary>
+    private RelationshipKind? FindKindToShow(ParentLink link) => link.Kind switch
     {
-        "Stepchild" => step,
-        "Foster" => foster,
-        "Adopted" when !livingPeople.Contains(link.Child) => adoption,
+        ParentageKind.Step => RelationshipKind.Step,
+        ParentageKind.Foster => RelationshipKind.Foster,
+        ParentageKind.Adopted when !livingPeople.Contains(link.Child) => RelationshipKind.Adoption,
         _ => null,
     };
 
@@ -411,7 +412,7 @@ public sealed class PublishedSiteBuilder
             .Where(sibling => ownParents.SetEquals(sibling.Parents) || !ownParents.Overlaps(sibling.Parents))
             .Select(sibling => links[sibling.Person] with
             {
-                Relationship = ownParents.SetEquals(sibling.Parents) ? null : "grew up in the same family",
+                Relationship = ownParents.SetEquals(sibling.Parents) ? null : Relationship.SameHome,
             })
             .OrderBy(sibling => sibling.Relationship is not null)
             .ToList();

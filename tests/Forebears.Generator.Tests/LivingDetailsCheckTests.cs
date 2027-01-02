@@ -8,6 +8,8 @@ public sealed class LivingDetailsCheckTests
 {
     private static readonly PersonLink Amy = new("I1", "Amy Moss", null, null);
 
+    private static readonly PersonLink Beth = new("I2", "Beth Moss", "1901–1970", null);
+
     private static readonly PublishedPerson Person = new()
     {
         Link = Amy,
@@ -40,6 +42,7 @@ public sealed class LivingDetailsCheckTests
         Person with { Summary = "Carpenter." },
         Person with { OtherNames = ["Annie"] },
         Person with { Events = [Event("1990")] },
+        Person with { Parents = [Beth with { Relationship = Relationship.OfParent(RelationshipKind.Adoption) }] },
         Person with { Notes = [new PublishedNote("A note", [])] },
         Person with { Portrait = new PublishedPortrait("a.jpg", "a.jpg", 1, 1, IsCropped: false) },
     ];
@@ -47,6 +50,8 @@ public sealed class LivingDetailsCheckTests
     public static TheoryData<PublishedFamily> FamiliesWithDetails =>
     [
         Family with { Notes = [new PublishedNote("A note", [])] },
+        Family with { Children = [Amy with { Relationship = Relationship.OfChild(RelationshipKind.Adoption) }] },
+        Family with { Children = [Amy with { Relationship = Relationship.OfChildToEach([(Relationship.OfChild(RelationshipKind.Adoption), "Beth")]) }] },
         Family with { Marriage = new PublishedMarriage("1990", "Wattle Creek") },
         Family with { Events = [Event("14 March 1990")] },
         Family with { Events = [Event("1990") with { Description = "At home" }] },
@@ -66,6 +71,15 @@ public sealed class LivingDetailsCheckTests
     [MemberData(nameof(FamiliesWithDetails))]
     public void More_than_a_year_about_someone_living_on_a_family_page_stops_the_build(PublishedFamily family) =>
         Assert.Contains("F1", Assert.Throws<UserFacingException>(() => Check([], [family])).Message);
+
+    [Fact]
+    public void A_living_child_s_adoption_on_a_parent_s_page_stops_the_build()
+    {
+        var child = Amy with { Relationship = Relationship.OfChild(RelationshipKind.Adoption) };
+        var parent = Person with { Link = Beth, IsTreatedAsLiving = false, Couples = [new PublishedCouple(null, [child], null)] };
+
+        Assert.Contains("I2", Assert.Throws<UserFacingException>(() => Check([parent], [])).Message);
+    }
 
     private static void Check(PublishedPerson[] people, PublishedFamily[] families) =>
         LivingDetailsCheck.ThrowIfAnyAreShown(people, families, new HashSet<string> { "I1" });

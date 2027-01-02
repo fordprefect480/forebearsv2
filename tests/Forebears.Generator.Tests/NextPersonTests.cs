@@ -27,10 +27,10 @@ public sealed class NextPersonTests
     [InlineData(Gender.Female, null, "Dan’s mother")]
     [InlineData(Gender.Male, null, "Dan’s father")]
     [InlineData(Gender.Unknown, null, "Dan’s parent")]
-    [InlineData(Gender.Female, "adoptive parent", "Dan’s adoptive mother")]
-    public void Relatives_are_described_as_they_are_recorded(Gender gender, string? relationship, string expected)
+    [InlineData(Gender.Female, RelationshipKind.Adoption, "Dan’s adoptive mother")]
+    public void Relatives_are_described_as_they_are_recorded(Gender gender, RelationshipKind? kind, string expected)
     {
-        var dan = Someone(Dan) with { Parents = [Amy with { Relationship = relationship }] };
+        var dan = Someone(Dan) with { Parents = [Amy with { Relationship = kind is { } known ? Relationship.OfParent(known) : null }] };
 
         Assert.Equal(expected, Choose(dan, Someone(Amy, gender))[0].Next?.Connection);
     }
@@ -39,7 +39,7 @@ public sealed class NextPersonTests
     public void Someone_with_only_a_name_or_a_different_kind_of_relationship_is_never_next()
     {
         Assert.Null(Choose(Someone(Dan) with { Parents = [Amy] }, Someone(Amy) with { Summary = null })[0].Next);
-        Assert.Null(Choose(Someone(Dan) with { Parents = [Amy with { Relationship = "stepparent" }] }, Someone(Amy))[0].Next);
+        Assert.Null(Choose(Someone(Dan) with { Parents = [Amy with { Relationship = Relationship.OfParent(RelationshipKind.Step) }] }, Someone(Amy))[0].Next);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public sealed class NextPersonTests
 
         Assert.Equal("Evan’s mother", ChooseFor(Family([Amy], [Evan]), people)?.Connection);
         Assert.Equal("mother of 2 children", ChooseFor(Family([Amy], [Evan, fay]), people)?.Connection);
-        Assert.Equal("the parent in this family", ChooseFor(Family([Amy], [Evan with { Relationship = "stepchild" }]), people)?.Connection);
+        Assert.Equal("the parent in this family", ChooseFor(Family([Amy], [Evan with { Relationship = Relationship.OfChild(RelationshipKind.Step) }]), people)?.Connection);
     }
 
     [Fact]

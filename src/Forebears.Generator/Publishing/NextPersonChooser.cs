@@ -46,7 +46,7 @@ public sealed class NextPersonChooser
     {
         var partners = family.Partners.Select(partner => people[partner.GrampsId]).ToList();
         var owner = partners.All(partner => partner.HasPublicName) ? $"{string.Join(" and ", partners.Select(FindShortName))}’s" : "their";
-        var children = family.Children.Select(child => (Link: child, Connection: $"{owner} {Describe(child, RelationshipWords.Adopted, "daughter", "son", "child")}"));
+        var children = family.Children.Select(child => (Link: child, Connection: $"{owner} {Describe(child, "adopted", "daughter", "son", "child")}"));
         var couple = family.Partners.Select(partner => (Link: partner, Connection: DescribeInFamily(family, partner)));
         return FindBest(children) ?? FindBest(couple);
 
@@ -65,7 +65,7 @@ public sealed class NextPersonChooser
                 : $"who married {DescribeAsObject(otherPerson)}{(family.Marriage.Year is { } year ? $" in {year}" : "")}";
         }
 
-        var parent = Describe(partner, null, "mother", "father", "parent");
+        var parent = Describe(partner, "adoptive", "mother", "father", "parent");
         return family.Children.Any(child => child.Relationship is not null) ? "the parent in this family"
             : family.Children is [var onlyChild] && people[onlyChild.GrampsId].HasPublicName ? $"{DescribeOwner(people[onlyChild.GrampsId])} {parent}"
             : $"{parent} of {(family.Children.Count == 1 ? "a child" : $"{family.Children.Count} children")}";
@@ -103,9 +103,9 @@ public sealed class NextPersonChooser
     {
         var owner = DescribeOwner(person);
         var partners = person.Couples.Select(couple => couple.Partner).OfType<PersonLink>().Select(partner => (Link: partner, Connection: DescribePartner(person, partner, owner)));
-        var children = person.Couples.SelectMany(couple => couple.Children).Select(child => (Link: child, Connection: $"{owner} {Describe(child, RelationshipWords.Adopted, "daughter", "son", "child")}"));
-        var parents = person.Parents.Select(parent => (Link: parent, Connection: $"{owner} {Describe(parent, RelationshipWords.AdoptiveParent, "mother", "father", "parent")}"));
-        var siblings = person.Siblings.Select(sibling => (Link: sibling, Connection: $"{owner} {Describe(sibling, null, "sister", "brother", "sibling")}"));
+        var children = person.Couples.SelectMany(couple => couple.Children).Select(child => (Link: child, Connection: $"{owner} {Describe(child, "adopted", "daughter", "son", "child")}"));
+        var parents = person.Parents.Select(parent => (Link: parent, Connection: $"{owner} {Describe(parent, "adoptive", "mother", "father", "parent")}"));
+        var siblings = person.Siblings.Select(sibling => (Link: sibling, Connection: $"{owner} {Describe(sibling, "adopted", "sister", "brother", "sibling")}"));
         return FilterWorthMeeting(partners.Concat(children).Concat(parents).Concat(siblings));
     }
 
@@ -128,7 +128,8 @@ public sealed class NextPersonChooser
 
     private static string DescribeAsObject(PublishedPerson person) => person.HasPublicName ? FindShortName(person) : "them";
 
-    private string Describe(PersonLink relative, string? adoption, string female, string male, string other)
+    /// <param name="adoption">What goes before the word if it is by adoption, such as "adoptive" for a mother.</param>
+    private string Describe(PersonLink relative, string adoption, string female, string male, string other)
     {
         var word = people[relative.GrampsId].Gender switch
         {
@@ -136,7 +137,7 @@ public sealed class NextPersonChooser
             Gender.Male => male,
             _ => other,
         };
-        return relative.Relationship is null || relative.Relationship != adoption ? word : $"{adoption.Split(' ')[0]} {word}";
+        return relative.Relationship?.Kind == RelationshipKind.Adoption ? $"{adoption} {word}" : word;
     }
 
     /// <summary>The first given name. The whole name is used if that is only an initial, or could be a surname.</summary>

@@ -7,15 +7,22 @@ namespace Forebears.Generator.Publishing;
 public static class LivingDetailsCheck
 {
     /// <param name="livingIds">The Gramps IDs of everyone who is or may be living.</param>
-    public static void ThrowIfAnyAreShown(IEnumerable<PublishedPerson> people, IEnumerable<PublishedFamily> families, IReadOnlySet<string> livingIds)
+    public static void ThrowIfAnyAreShown(IReadOnlyCollection<PublishedPerson> people, IReadOnlyCollection<PublishedFamily> families, IReadOnlySet<string> livingIds)
     {
-        var pages = people.Where(person => livingIds.Contains(person.Link.GrampsId) && person != KeepAllowed(person)).Select(person => person.Link.GrampsId)
+        var pages = people.Where(person => livingIds.Contains(person.Link.GrampsId) && (person != KeepAllowed(person) || person.Parents.Any(RevealsAdoption))).Select(person => person.Link.GrampsId)
+            .Concat(people.Where(person => person.Couples.SelectMany(couple => couple.Children).Any(IsLivingAdoptedChild)).Select(person => person.Link.GrampsId))
+            .Concat(families.Where(family => family.Children.Any(IsLivingAdoptedChild)).Select(family => family.GrampsId))
             .Concat(families.Where(family => SaysTooMuch(family, livingIds)).Select(family => family.GrampsId))
+            .Distinct()
             .ToList();
         if (pages.Count > 0)
         {
             throw new UserFacingException($"The website was not built, because these pages would show details of living people: {string.Join(", ", pages)}. This is a mistake in the program, not in your tree.");
         }
+
+        bool IsLivingAdoptedChild(PersonLink child) => livingIds.Contains(child.GrampsId) && RevealsAdoption(child);
+
+        static bool RevealsAdoption(PersonLink relative) => relative.Relationship?.RevealsAdoption == true;
     }
 
     /// <summary>

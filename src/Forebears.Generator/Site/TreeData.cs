@@ -45,5 +45,20 @@ public static class TreeData
         return DataScript.Create("treeData", data);
     }
 
-    private static object CreateRelative(PersonLink relative) => new { Id = relative.GrampsId, relative.Relationship };
+    private static object CreateRelative(PersonLink relative) => new
+    {
+        Id = relative.GrampsId,
+        Relationship = relative.Relationship?.Words,
+        Kind = relative.Relationship is null ? null : NameKind(relative.Relationship.Kind),
+    };
+
+    /// <summary>The names in RelationshipKind in relationship.ts.</summary>
+    public static string NameKind(RelationshipKind kind) => kind switch
+    {
+        RelationshipKind.Adoption => "adoption",
+        RelationshipKind.Step => "step",
+        RelationshipKind.Foster => "foster",
+        RelationshipKind.DiffersByParent => "differs",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "This kind is not between a parent and child."),
+    };
 }

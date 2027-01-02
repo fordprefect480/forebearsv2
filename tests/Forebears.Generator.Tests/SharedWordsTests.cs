@@ -1,5 +1,6 @@
 using Forebears.Generator.Publishing;
 using Forebears.Generator.Settings;
+using Forebears.Generator.Site;
 
 namespace Forebears.Generator.Tests;
 
@@ -7,16 +8,16 @@ namespace Forebears.Generator.Tests;
 public sealed class SharedWordsTests
 {
     [Theory]
-    [InlineData(RelationshipWords.Stepparent, "true")]
-    [InlineData(RelationshipWords.FosterParent, "true")]
-    [InlineData(RelationshipWords.AdoptiveParent, "false")]
-    public void The_tree_knows_step_and_foster_parents_by_the_same_words(string relationship, string expected) =>
-        Assert.Equal(expected, BrowserScript.Run(["relationship.js"], $"String(isStepOrFoster({{ id: 'I1', relationship: '{relationship}' }}))"));
+    [InlineData(RelationshipKind.Step, "true")]
+    [InlineData(RelationshipKind.Foster, "true")]
+    [InlineData(RelationshipKind.Adoption, "false")]
+    public void The_tree_knows_step_and_foster_parents_by_the_same_names(RelationshipKind kind, string expected) =>
+        Assert.Equal(expected, BrowserScript.Run(["relationship.js"], $"String(isStepOrFoster({{ id: 'I1', kind: '{TreeData.NameKind(kind)}' }}))"));
 
     [Fact]
-    public void The_tree_uses_the_same_words_for_adoption_and_missing_dates()
+    public void The_tree_uses_the_same_name_for_adoption_and_words_for_missing_dates()
     {
-        Assert.Contains($"\"{RelationshipWords.Adopted}\"", ReadAsset("scripts/tree-view.js"));
+        Assert.Contains($"\"{TreeData.NameKind(RelationshipKind.Adoption)}\"", ReadAsset("scripts/tree-view.js"));
         Assert.Contains($"\"{PublishedSite.DatesNotKnown}\"", ReadAsset("scripts/tree.js"));
     }
 

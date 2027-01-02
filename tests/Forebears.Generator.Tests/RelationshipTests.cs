@@ -8,7 +8,7 @@ public sealed class RelationshipTests
 {
     /// <param name="family">
     /// Each person and their parents, such as "fMe: mDad, fMum". The first letter of a name is their sex: f, m, or x if it
-    /// is not published. A parent may have a kind, as in "mDad (adoptive parent)".
+    /// is not published. A parent may have a kind, as in "mDad (adoption)".
     /// </param>
     [Theory]
     // Brothers, sisters and first cousins
@@ -24,12 +24,12 @@ public sealed class RelationshipTests
     [InlineData("xMe: mDad, fMum; xKim: mDad", "xKim", "brother or sister or half-brother or half-sister", "mDad")]
     [InlineData("xMe: mDad; mDad: mPop, fNan; fAda: mPop, fEve", "fAda", "half-aunt", "mPop")]
     [InlineData("xMe: mDad; mDad: mPop, fNan; fAda: mPop", "fAda", "aunt", "mPop")]
-    [InlineData("xMe: mDad, fMum, mTed (stepparent); fSue: mDad, fMum", "fSue", "sister", "mDad fMum")]
+    [InlineData("xMe: mDad, fMum, mTed (step); fSue: mDad, fMum", "fSue", "sister", "mDad fMum")]
     // Adoption, which is named only between a parent and child
-    [InlineData("xMe: fMum (adoptive parent)", "fMum", "adoptive mother", "")]
-    [InlineData("fSue: xMe (adoptive parent)", "fSue", "adopted daughter", "")]
-    [InlineData("xMe: fMum (adoptive parent); fMum: fNan", "fNan", "grandmother", "")]
-    [InlineData("xMe: mDad, fMum; fSue: mDad (adoptive parent), fMum (adoptive parent)", "fSue", "sister", "mDad fMum")]
+    [InlineData("xMe: fMum (adoption)", "fMum", "adoptive mother", "")]
+    [InlineData("fSue: xMe (adoption)", "fSue", "adopted daughter", "")]
+    [InlineData("xMe: fMum (adoption); fMum: fNan", "fNan", "grandmother", "")]
+    [InlineData("xMe: mDad, fMum; fSue: mDad (adoption), fMum (adoption)", "fSue", "sister", "mDad fMum")]
     // Distant ancestors and cousins
     [InlineData("xMe: xA; xA: xB; xB: xC; xC: xD; xD: fE", "fE", "great-great-great-grandmother", "")]
     [InlineData("xMe: xA; xA: xB; xB: xC; xC: xD; xD: xE; xE: fF", "fF", "4× great-grandmother", "")]
@@ -39,7 +39,7 @@ public sealed class RelationshipTests
     // Related in two ways, as a brother of one parent and a cousin of the other: the closest counts
     [InlineData("xMe: fMum, mDad; mDad: mPop; mTed: mPop; fMum: fNan; mPop: mOld; fNan: mOld", "mTed", "uncle", "mPop")]
     // By birth counts before a closer link by step family
-    [InlineData("xMe: mDad, mTed (stepparent); mDad: mPop; mPop: mTed", "mTed", "great-grandfather", "")]
+    [InlineData("xMe: mDad, mTed (step); mDad: mPop; mPop: mTed", "mTed", "great-grandfather", "")]
     public void The_closest_relationship_is_named(string family, string other, string words, string shared) =>
         Assert.Equal($"{words}|{shared}", Run(family, $$"""
             const found = findRelationship(treeData, 'xMe', '{{other}}');
@@ -134,8 +134,8 @@ public sealed class RelationshipTests
         for (const entry of "{{family}}".split("; ").filter(text => text !== "")) {
           const [id, parents] = entry.split(": ");
           parentsById.set(id, parents.split(", ").map(text => {
-            const [, parent, relationship] = /^(\w+)(?: \((.+)\))?$/.exec(text);
-            return { id: parent, relationship };
+            const [, parent, kind] = /^(\w+)(?: \((.+)\))?$/.exec(text);
+            return { id: parent, kind };
           }));
         }
         const ids = new Set([...parentsById].flatMap(([id, parents]) => [id, ...parents.map(parent => parent.id)]));

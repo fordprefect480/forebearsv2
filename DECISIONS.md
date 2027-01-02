@@ -58,6 +58,7 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **Why:** a change of wording could quietly change what the site decides, and a word with two meanings could mislead it.
 - **How:** each fact is recorded once, when the export is read, and the wording is made from it. This was checked against the definition of Gramps XML 1.7.2 and the code in Gramps 6.0 that writes it.
 - **Event types:** each event has a kind. Gramps always exports its own types under fixed English names. A type that a user added is only ever a name.
+- **Relationships:** each has a kind as well as its words. "Unknown" is now kept apart from birth when the export is read, and so are "None", "Sponsored" and relationships that a user added. Pages still show no label for them. The build also stops if a page would show that a living person was adopted.
 - **Left alone:** hidden names in notes, links to OneDrive, and descriptions of occupations, because the text is the only source. Event types that a user added are still searched for words such as "Wedding" when deciding what to hide.
 
 ### List links to events that are not shown

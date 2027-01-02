@@ -2,10 +2,14 @@
 
 // TreeData.cs writes the data that these first types describe, so change both together.
 
+/** "differs" is for a child who is, for example, the stepchild of only one of a couple. */
+type RelationshipKind = "adoption" | "step" | "foster" | "differs";
+
 interface TreeRelative {
   readonly id: string;
-  /** Set only when it is not the usual one, such as "stepparent". */
+  /** Words for readers, such as "stepparent". Set only when it is not by birth, as is the kind. */
   readonly relationship?: string;
+  readonly kind?: RelationshipKind;
 }
 
 interface TreePerson {
@@ -51,13 +55,12 @@ interface Ancestor {
   readonly depth: number;
   /** The child of theirs that the line passes through. Null for the person themselves. */
   readonly through: string | null;
-  /** The unusual links on the way, such as "stepparent". */
-  readonly links: readonly string[];
+  /** The links on the way that are not by birth. */
+  readonly links: readonly RelationshipKind[];
 }
 
-/** Compares against the RelationshipWords in PublishedSite.cs. */
 function isStepOrFoster(relative: TreeRelative): boolean {
-  return relative.relationship === "stepparent" || relative.relationship === "foster parent";
+  return relative.kind === "step" || relative.kind === "foster";
 }
 
 function findAncestors(people: ReadonlyMap<string, TreePerson>, start: string, includesStep: boolean): Map<string, Ancestor> {
@@ -66,7 +69,7 @@ function findAncestors(people: ReadonlyMap<string, TreePerson>, start: string, i
   for (const [id, { depth, links }] of found) {
     for (const parent of people.get(id)?.parents ?? []) {
       if (people.has(parent.id) && !found.has(parent.id) && (includesStep || !isStepOrFoster(parent))) {
-        found.set(parent.id, { depth: depth + 1, through: id, links: parent.relationship === undefined ? links : [...links, parent.relationship] });
+        found.set(parent.id, { depth: depth + 1, through: id, links: parent.kind === undefined ? links : [...links, parent.kind] });
       }
     }
   }
@@ -130,17 +133,17 @@ function addHalf(people: ReadonlyMap<string, TreePerson>, words: string, first: 
     : words;
 }
 
-function addUnusualLink(words: string, links: readonly string[], generations: number): string {
+function addUnusualLink(words: string, links: readonly RelationshipKind[], generations: number): string {
   if (links.length === 0) {
     return words;
   }
 
   if (generations === 1) {
-    return links[0] === "stepparent" ? `step${words}` : links[0] === "foster parent" ? `foster ${words}`
+    return links[0] === "step" ? `step${words}` : links[0] === "foster" ? `foster ${words}`
       : /^(mother|father|parent)$/.test(words) ? `adoptive ${words}` : `adopted ${words}`;
   }
 
-  const kinds = [links.includes("stepparent") ? "step" : null, links.includes("foster parent") ? "foster" : null].filter(kind => kind !== null);
+  const kinds = [links.includes("step") ? "step" : null, links.includes("foster") ? "foster" : null].filter(kind => kind !== null);
   return kinds.length === 0 ? words : `${words} through a ${kinds.join(" and ")} family`;
 }
 
@@ -169,7 +172,7 @@ function findKinship(people: ReadonlyMap<string, TreePerson>, me: string, other:
   const words = nameRelative(people.get(other)!, fromMe.depth, fromThem.depth);
   const isSideways = fromMe.through !== null && fromThem.through !== null;
   return {
-    words: isSideways && nearest.length === 1 && links.every(link => link === "adoptive parent")
+    words: isSideways && nearest.length === 1 && links.every(link => link === "adoption")
       ? addHalf(people, words, fromMe.through!, fromThem.through!)
       : addUnusualLink(words, links, distance),
     shared: isSideways ? nearest : [],

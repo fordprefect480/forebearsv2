@@ -74,8 +74,8 @@ function createTreeIndex(data: TreeData): TreeIndex {
 
   // The tree has room for one set of parents. Birth comes first, then adoption, then step and foster families.
   const rank = (family: TreeFamily, child: string): number => {
-    const relationship = family.children.find(entry => entry.id === child)!.relationship;
-    return relationship === undefined ? 0 : relationship === "adopted" ? 1 : 2;
+    const kind = family.children.find(entry => entry.id === child)!.kind;
+    return kind === undefined ? 0 : kind === "adoption" ? 1 : 2;
   };
   asChild.forEach((families, child) => families.sort((first, second) => rank(first, child) - rank(second, child)));
   return {

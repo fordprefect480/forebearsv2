@@ -135,7 +135,7 @@ public static class PersonPage
     private static Html RenderCouple(PublishedCouple couple, bool hasSeveralCouples, FamilyLine? pageLine)
     {
         var childWord = couple.Children.Count == 1 ? "child" : "children";
-        var isBlendedFamily = couple.Children.Any(child => child.Relationship is RelationshipWords.Stepchild or RelationshipWords.FosterChild);
+        var isBlendedFamily = couple.Children.Any(child => child.Relationship?.Kind is RelationshipKind.Step or RelationshipKind.Foster);
         var childrenHeading = isBlendedFamily ? "Children in this family"
             : couple.Partner is not null ? $"Their {childWord}"
             : hasSeveralCouples ? $"Other {childWord}"
