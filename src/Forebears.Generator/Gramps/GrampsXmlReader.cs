@@ -12,6 +12,7 @@ public sealed class GrampsXmlReader
     private readonly XElement root;
     private readonly XNamespace grampsNamespace;
     private readonly List<string> problems = [];
+    private readonly List<SkippedEventLink> skippedEventLinks = [];
     private readonly Dictionary<string, Note> notesByHandle = [];
     private readonly Dictionary<string, MediaItem> mediaByHandle = [];
     private readonly Dictionary<string, Source> sourcesByHandle = [];
@@ -84,6 +85,7 @@ public sealed class GrampsXmlReader
             EventCount = eventsByHandle.Count,
             TagNames = tagNamesByHandle.Values.ToHashSet(),
             Problems = problems,
+            SkippedEventLinks = skippedEventLinks,
             Media = mediaByHandle.Values.ToList(),
             Sources = sourcesByHandle.Values.ToList(),
             Citations = citationsByHandle.Values.ToList(),
@@ -412,9 +414,18 @@ public sealed class GrampsXmlReader
         foreach (var reference in Children(element, "eventref"))
         {
             var role = (string?)reference.Attribute("role") ?? acceptedRoles[0];
-            if (Find(reference, eventsByHandle, owner, "event") is { } lifeEvent && acceptedRoles.Contains(role))
+            if (Find(reference, eventsByHandle, owner, "event") is not { } lifeEvent)
+            {
+                continue;
+            }
+
+            if (acceptedRoles.Contains(role))
             {
                 events.Add(IsPrivate(reference) ? lifeEvent with { IsPrivate = true } : lifeEvent);
+            }
+            else
+            {
+                skippedEventLinks.Add(new SkippedEventLink(owner, lifeEvent, role));
             }
         }
 

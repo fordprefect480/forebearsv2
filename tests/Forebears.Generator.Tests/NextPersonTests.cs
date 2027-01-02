@@ -18,7 +18,7 @@ public sealed class NextPersonTests
     [InlineData(null, "who married Dan")]
     public void A_marriage_has_only_a_clear_year(string? date, string expected)
     {
-        var dan = Someone(Dan) with { Couples = [new PublishedCouple(Amy, [], null)], Events = [new PublishedEvent("Marriage", Amy, date, null, null, [])] };
+        var dan = Someone(Dan) with { Couples = [new PublishedCouple(Amy, [], null)], Events = [new PublishedEvent(EventKind.Marriage, "Marriage", Amy, date, null, null, [])] };
 
         Assert.Equal(new NextPerson(Amy, expected), Choose(dan, Someone(Amy))[0].Next);
     }

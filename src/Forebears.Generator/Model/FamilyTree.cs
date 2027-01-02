@@ -17,6 +17,9 @@ public sealed record FamilyTree
     /// <summary>Unreadable dates, broken references and similar problems found while reading.</summary>
     public required IReadOnlyList<string> Problems { get; init; }
 
+    /// <summary>Links to events that are left off someone's page, because their role says that they were not a main participant.</summary>
+    public IReadOnlyList<SkippedEventLink> SkippedEventLinks { get; init; } = [];
+
     public IReadOnlyList<MediaItem> Media { get; init; } = [];
 
     public IReadOnlyList<Source> Sources { get; init; } = [];
@@ -27,3 +30,7 @@ public sealed record FamilyTree
 
     public IEnumerable<ParentLink> ParentLinks => Families.SelectMany(family => family.ParentLinks);
 }
+
+/// <param name="Owner">The person or family with the link, such as "Person I0001".</param>
+/// <param name="Role">The role as Gramps names it, such as "Witness" or "Unknown".</param>
+public sealed record SkippedEventLink(string Owner, LifeEvent Event, string Role);

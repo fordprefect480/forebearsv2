@@ -70,5 +70,5 @@ public sealed class LivingDetailsCheckTests
     private static void Check(PublishedPerson[] people, PublishedFamily[] families) =>
         LivingDetailsCheck.ThrowIfAnyAreShown(people, families, new HashSet<string> { "I1" });
 
-    private static PublishedEvent Event(string date) => new("Marriage", null, date, null, null, []) { Year = 1990 };
+    private static PublishedEvent Event(string date) => new(EventKind.Marriage, "Marriage", null, date, null, null, []) { Year = 1990 };
 }

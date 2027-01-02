@@ -237,8 +237,9 @@ public sealed record PlaceName(string Own, string? Town, string? Around, string?
     public string Short => Town is null ? Own : $"{Own}, {Town}";
 }
 
+/// <param name="Kind">What it is. Use this to decide anything, because the title is only for readers.</param>
 /// <param name="Partner">For an event the person shared with a partner, such as a marriage.</param>
-public sealed record PublishedEvent(string Title, PersonLink? Partner, string? Date, PageLink? Place, string? Description, IReadOnlyList<PublishedNote> Notes)
+public sealed record PublishedEvent(EventKind Kind, string Title, PersonLink? Partner, string? Date, PageLink? Place, string? Description, IReadOnlyList<PublishedNote> Notes)
 {
     /// <summary>The name of its place in parts, for where the full name is too long. Null if there is no place.</summary>
     public PlaceName? PlaceName { get; init; }
@@ -267,7 +268,7 @@ public sealed record PublishedEvent(string Title, PersonLink? Partner, string? D
     public bool IsPeriod => End is not null;
 
     /// <summary>The marriage of the person or couple whose page it is on, and not of a child.</summary>
-    public bool IsMarriage => Title == "Marriage" && Child is null;
+    public bool IsMarriage => Kind == EventKind.Marriage && Child is null;
 
     /// <summary>The birth or death of the person whose page it is on, and only if it has a date.</summary>
     public bool IsBirth { get; init; }

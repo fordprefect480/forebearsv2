@@ -52,6 +52,17 @@ The TypeScript compiler is used only when building. The browser libraries are ke
 - **What changed:** `PRODUCT.md`, `DESIGN.md` and `BRIEF.md` were softened the same day. The rules on text size, contrast and motion stayed, but no longer rest on age.
 - **Reading this log:** some earlier choices were argued for partly on that basis. They can be looked at again.
 
+### Keep facts apart from their wording
+**2 Jan 2027.** The code used to work some things out from words meant for readers, such as the title "Marriage" or the date "about 1927". The owner asked for a plan to change that, then for Gramps' own rules to be checked first, and approved all four steps.
+
+- **Why:** a change of wording could quietly change what the site decides, and a word with two meanings could mislead it.
+- **How:** each fact is recorded once, when the export is read, and the wording is made from it. This was checked against the definition of Gramps XML 1.7.2 and the code in Gramps 6.0 that writes it.
+- **Event types:** each event has a kind. Gramps always exports its own types under fixed English names. A type that a user added is only ever a name.
+- **Left alone:** hidden names in notes, links to OneDrive, and descriptions of occupations, because the text is the only source. Event types that a user added are still searched for words such as "Wedding" when deciding what to hide.
+
+### List links to events that are not shown
+**2 Jan 2027.** An event is on someone's page only if their role in it is "Primary", or "Family" for a family. Any other role was skipped without a word. The report now lists these, so that the owner can correct a role in Gramps.
+
 ## Family lines and who is living
 
 ### Report untagged children of a tagged mother separately

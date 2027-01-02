@@ -53,7 +53,7 @@ public sealed class OccupationChooserTests
     {
         if (when == "?")
         {
-            return new("Occupation", null, null, null, text, []);
+            return new(EventKind.Occupation, "Occupation", null, null, null, text, []);
         }
 
         var years = when.Split('-', '~').Select(int.Parse).ToList();
@@ -63,7 +63,7 @@ public sealed class OccupationChooserTests
             : work;
     }
 
-    private static PublishedEvent Event(string title, int year) => new(title, null, $"{year}", null, null, []) { Year = year, Start = YearOf(year) };
+    private static PublishedEvent Event(string title, int year) => new(EventKinds.Find(title), title, null, $"{year}", null, null, []) { Year = year, Start = YearOf(year) };
 
     private static DayRange YearOf(int year) => new(new DateOnly(year, 1, 1), new DateOnly(year, 12, 31));
 }

@@ -27,7 +27,7 @@ public static partial class OccupationChooser
     {
         var (begin, end) = FindWorkingLife(events);
         var records = events
-            .Where(lifeEvent => lifeEvent is { Title: "Occupation", Partner: null, Child: null, Description: not null })
+            .Where(lifeEvent => lifeEvent is { Kind: EventKind.Occupation, Partner: null, Child: null, Description: not null })
             .Select(lifeEvent => ReadRecord(lifeEvent, begin))
             .Where(record => !Statuses.Contains(record.Text))
             .ToList();

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
@@ -12,8 +13,11 @@ public static class TimelineParts
     private const int LongestShortNote = 280;
 
     /// <summary>Records whose description makes little sense without their type, such as "Plot 14" for a burial.</summary>
-    private static readonly HashSet<string> TypesThatNeedNaming =
-        ["Birth", "Marriage", "Death", "Baptism", "Christening", "Burial", "Cremation", "Census", "Probate", "Will"];
+    private static readonly HashSet<EventKind> KindsThatNeedNaming =
+    [
+        EventKind.Birth, EventKind.Marriage, EventKind.Death, EventKind.Baptism, EventKind.Christening,
+        EventKind.Burial, EventKind.Cremation, EventKind.Census, EventKind.Probate, EventKind.Will,
+    ];
 
     /// <summary>
     /// Draws a line from the first event to the last, or to the person's death. Later events, such as a burial,
@@ -128,27 +132,27 @@ public static class TimelineParts
     /// Whether the event is better named by what happened, such as "Furniture maker", than by its type, "Occupation".
     /// </summary>
     private static bool IsNamedByDescription(PublishedEvent lifeEvent) =>
-        lifeEvent is { Partner: null, Child: null, Description: not null } && !TypesThatNeedNaming.Contains(lifeEvent.Title);
+        lifeEvent is { Partner: null, Child: null, Description: not null } && !KindsThatNeedNaming.Contains(lifeEvent.Kind);
 
     private static Html RenderEventTitle(PublishedEvent lifeEvent) => RenderEventTitle(lifeEvent, person => PageParts.RenderPersonLink(person));
 
     /// <param name="renderPerson">How to show anyone it names, such as the other person in a marriage.</param>
     public static Html RenderEventTitle(PublishedEvent lifeEvent, Func<PersonLink, Html> renderPerson) => lifeEvent switch
     {
-        { Child: { } child } => Html.Of($"{lifeEvent.Title} {(lifeEvent.Title == "Adopted" ? "" : "of ")}{renderPerson(child)}"),
-        { Title: "Marriage", Partner: null } => Html.Of($"Married"),
-        { Title: "Marriage", Partner: { } spouse } => Html.Of($"Married {renderPerson(spouse)}"),
-        { Partner: { } partner } => Html.Of($"{lifeEvent.Title} {FindJoiningWord(lifeEvent.Title)} {renderPerson(partner)}"),
-        { Title: "Birth" } => Html.Of($"Born"),
-        { Title: "Death" } => Html.Of($"Died"),
+        { Child: { } child } => Html.Of($"{lifeEvent.Title} {(lifeEvent.Kind == EventKind.Adoption ? "" : "of ")}{renderPerson(child)}"),
+        { Kind: EventKind.Marriage, Partner: null } => Html.Of($"Married"),
+        { Kind: EventKind.Marriage, Partner: { } spouse } => Html.Of($"Married {renderPerson(spouse)}"),
+        { Partner: { } partner } => Html.Of($"{lifeEvent.Title} {FindJoiningWord(lifeEvent.Kind)} {renderPerson(partner)}"),
+        { Kind: EventKind.Birth } => Html.Of($"Born"),
+        { Kind: EventKind.Death } => Html.Of($"Died"),
         _ => Html.Of($"{(IsNamedByDescription(lifeEvent) ? lifeEvent.Description : lifeEvent.Title)}"),
     };
 
-    /// <summary>Titles are Gramps event types, so this gives, for example, "Engagement to Beatrice Birch".</summary>
-    private static string FindJoiningWord(string eventType) => eventType switch
+    /// <summary>As in "Engagement to Beatrice Birch".</summary>
+    private static string FindJoiningWord(EventKind kind) => kind switch
     {
-        "Engagement" => "to",
-        "Divorce" or "Annulment" => "from",
+        EventKind.Engagement => "to",
+        EventKind.Divorce or EventKind.Annulment => "from",
         _ => "with",
     };
 
@@ -193,7 +197,7 @@ public static class TimelineParts
 
     /// <summary>A home with nothing else recorded is better named by where it was than by "Residence".</summary>
     private static bool IsNamedByPlace(PublishedEvent lifeEvent) =>
-        lifeEvent is { Title: "Residence", Partner: null, Child: null, Description: null, Place: not null, PlaceName: not null };
+        lifeEvent is { Kind: EventKind.Residence, Partner: null, Child: null, Description: null, Place: not null, PlaceName: not null };
 
     /// <summary>The place itself is the title. Phones add only its town, and larger screens every place around it.</summary>
     private static Html RenderPlaceAsTitle(PageLink place, PlaceName name, bool namesCountry)

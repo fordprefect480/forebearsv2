@@ -1,4 +1,5 @@
 using System.Globalization;
+using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 
 namespace Forebears.Generator.Site;
@@ -16,8 +17,6 @@ public sealed record TimelineRun(int FirstRow, IReadOnlyList<PublishedEvent> Eve
 /// </summary>
 public static class TimelineRuns
 {
-    private const string GroupedType = "Military Service";
-
     /// <summary>Fewer than this are clear without a heading.</summary>
     private const int Fewest = 4;
 
@@ -26,7 +25,7 @@ public static class TimelineRuns
         var runs = new List<TimelineRun>();
         for (var row = 0; row < events.Count; row++)
         {
-            var run = events.Skip(row).TakeWhile(lifeEvent => lifeEvent is { Title: GroupedType, IsAfterDeath: false }).ToList();
+            var run = events.Skip(row).TakeWhile(lifeEvent => lifeEvent is { Kind: EventKind.MilitaryService, IsAfterDeath: false }).ToList();
             if (run.Count >= Fewest)
             {
                 runs.Add(new TimelineRun(row, run));

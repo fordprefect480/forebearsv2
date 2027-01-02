@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Forebears.Generator.Model;
 using Forebears.Generator.Reporting;
 
 namespace Forebears.Generator.Tests;
@@ -49,6 +50,15 @@ public class InventedFamilyReportTests
         Assert.Equal(3, lines.Count);
         Assert.Equal(2, lines.Count(line => line.Contains("Simon Vale") && line.Contains("Sponsored")));
         Assert.Single(lines, line => line.Contains("Islamic"));
+    }
+
+    [Fact]
+    public void Links_to_events_that_are_not_shown_are_listed()
+    {
+        var will = new LifeEvent("E1", "Will", null, IsPrivate: false);
+        var tree = data.Tree with { SkippedEventLinks = [new SkippedEventLink("Person I0001", will, "Unknown")] };
+
+        Assert.Contains("- Person I0001: Will event E1, role \"Unknown\"", ReportWriter.WriteReport(ReportData.Create(tree, data.Settings, data.Today)));
     }
 
     [Fact]

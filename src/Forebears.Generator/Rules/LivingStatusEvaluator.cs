@@ -99,7 +99,7 @@ public sealed class LivingStatusEvaluator
             : new LivingStatus(LivingStatusReason.EstimatedBornRecently, explanation);
     }
 
-    private static IEnumerable<LifeEvent> BirthEvents(Person person) => person.OwnEvents.Where(lifeEvent => lifeEvent.IsBirth);
+    private static IEnumerable<LifeEvent> BirthEvents(Person person) => person.OwnEvents.Where(lifeEvent => lifeEvent.Kind == EventKind.Birth);
 
     /// <summary>If several births are recorded, the latest is used, as that is the safer choice.</summary>
     private static LifeEvent? FindRecordedBirth(Person person) =>

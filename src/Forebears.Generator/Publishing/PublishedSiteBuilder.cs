@@ -139,7 +139,7 @@ public sealed class PublishedSiteBuilder
         var events = FindPublicEvents(person);
 
         // Only dates that the page shows are used. An age from a private birth would give its date away.
-        var birthDate = events.FirstOrDefault(entry => entry.IsOwn("Birth"))?.Event.Date;
+        var birthDate = events.FirstOrDefault(entry => entry.IsOwn(EventKind.Birth))?.Event.Date;
         var deathDate = FindDeathDate(events);
         var gallery = attachments.PublishImages(person.Attachments.Media);
         var eventPhotos = attachments.PublishImages(events.SelectMany(entry => entry.Event.Attachments.Media));
@@ -156,7 +156,7 @@ public sealed class PublishedSiteBuilder
             Events = events
                 .Select(entry => (Entry: entry, Published: PublishEvent(entry, person)))
                 .Select(entry => IsAfterDeath(entry.Entry, deathDate) ? entry.Published with { IsAfterDeath = true }
-                    : entry.Published.Year is null || birthDate is null || entry.Entry.IsOwn("Birth") ? entry.Published
+                    : entry.Published.Year is null || birthDate is null || entry.Entry.IsOwn(EventKind.Birth) ? entry.Published
                     : entry.Published with { Age = AgeCalculator.FindAge(birthDate, entry.Entry.Event.Date!) })
                 .ToList(),
             Photos = gallery.Concat(eventPhotos).Concat(familyPhotos).Distinct().ToList(),
@@ -175,10 +175,10 @@ public sealed class PublishedSiteBuilder
     /// <param name="events">In the same order as the published events.</param>
     private string? Summarise(PublishedPerson person, List<PersonalEvent> events)
     {
-        var birthplace = events.FirstOrDefault(entry => entry.IsOwn("Birth"))?.Event.Place;
+        var birthplace = events.FirstOrDefault(entry => entry.IsOwn(EventKind.Birth))?.Event.Place;
         var birthCountry = places.FindCountry(birthplace);
         var arrival = events
-            .Zip(person.Events, (entry, published) => (Country: places.FindCountry(entry.Event.Place), Event: published, IsArrival: entry.IsOwn("Immigration")))
+            .Zip(person.Events, (entry, published) => (Country: places.FindCountry(entry.Event.Place), Event: published, IsArrival: entry.IsOwn(EventKind.Immigration)))
             .FirstOrDefault(entry => entry.IsArrival && entry.Country is not null && birthCountry is not null && entry.Country != birthCountry);
         return LifeSummary.Describe(person, places.DescribeTown(birthplace), arrival.Country is null ? null : (arrival.Country, arrival.Event));
     }
@@ -253,7 +253,7 @@ public sealed class PublishedSiteBuilder
             .Select(lifeEvent => PublishYearOnly(lifeEvent, FindChildOf(family, lifeEvent)))
             .OrderBy(lifeEvent => lifeEvent.Child is null ? 0 : 1)
             .ThenBy(lifeEvent => published.Children.Select(child => child.GrampsId).ToList().IndexOf(lifeEvent.Child?.GrampsId ?? ""))
-            .ThenBy(lifeEvent => lifeEvent.Title == "Birth" ? 0 : 1)
+            .ThenBy(lifeEvent => lifeEvent.Kind == EventKind.Birth ? 0 : 1)
             .ToList();
         var marriage = added.FirstOrDefault(lifeEvent => lifeEvent.Child is null);
         return published with
@@ -271,7 +271,7 @@ public sealed class PublishedSiteBuilder
     {
         var child = FindChildOf(family, lifeEvent);
         return !lifeEvent.IsPrivate
-            && (child is null ? lifeEvent.Type == "Marriage" : lifeEvent.Type is "Birth" or "Adopted" && child.PublicName is not null)
+            && (child is null ? lifeEvent.Kind == EventKind.Marriage : lifeEvent.Kind is EventKind.Birth or EventKind.Adoption && child.PublicName is not null)
             && !IsForPrivateChild(family, lifeEvent)
             && !family.Partners.Any(partner => partner.IsPrivate)
             && !participantsByEventId[lifeEvent.GrampsId].Any(participant => participant.IsLinkPrivate || participant.Person.IsPrivate);
@@ -281,7 +281,7 @@ public sealed class PublishedSiteBuilder
     private PublishedEvent PublishYearOnly(LifeEvent lifeEvent, Person? child)
     {
         var date = YearText.ShortenSafely(lifeEvent.Date?.Text);
-        return new PublishedEvent(lifeEvent.Type, Partner: null, TextFormat.CapitaliseFirst(date), Place: null, Description: null, Notes: [])
+        return new PublishedEvent(lifeEvent.Kind, lifeEvent.Type, Partner: null, TextFormat.CapitaliseFirst(date), Place: null, Description: null, Notes: [])
         {
             Child = child is null ? null : links[child],
             Year = date is null ? null : lifeEvent.Date!.Year,
@@ -339,8 +339,8 @@ public sealed class PublishedSiteBuilder
 
     private string DescribeLifeDates(Person person)
     {
-        var birth = FindDate("Birth");
-        var death = FindDate("Death");
+        var birth = FindDate(EventKind.Birth);
+        var death = FindDate(EventKind.Death);
         return (birth.Text, death.Text) switch
         {
             (null, null) => PublishedSite.DatesNotKnown,
@@ -351,14 +351,14 @@ public sealed class PublishedSiteBuilder
             _ => YearText.JoinLifespan(TextFormat.CapitaliseFirst(birth.Text), death.Text),
         };
 
-        (string? Text, bool NeedsWord) FindDate(string eventType) =>
-            FindPublicDatedEvent(person, eventType) is { } dated
+        (string? Text, bool NeedsWord) FindDate(EventKind kind) =>
+            FindPublicDatedEvent(person, kind) is { } dated
                 ? (attachments.PublishText(dated.Date!.TextAfterBornOrDied ?? dated.Date.Text, $"The date of event {dated.GrampsId}"), dated.Date.TextAfterBornOrDied is not null)
                 : (null, false);
     }
 
-    private static LifeEvent? FindPublicDatedEvent(Person person, string eventType) =>
-        person.OwnEvents.FirstOrDefault(lifeEvent => lifeEvent.Type == eventType && !lifeEvent.IsPrivate && lifeEvent.Date is not null);
+    private static LifeEvent? FindPublicDatedEvent(Person person, EventKind kind) =>
+        person.OwnEvents.FirstOrDefault(lifeEvent => lifeEvent.Kind == kind && !lifeEvent.IsPrivate && lifeEvent.Date is not null);
 
     private IEnumerable<ParentLink> PublicLinksToParents(Person person) => familiesAsChild[person]
         .SelectMany(family => family.ParentLinks)
@@ -453,7 +453,7 @@ public sealed class PublishedSiteBuilder
     /// because a place among dated brothers and sisters would give away roughly when they were born.
     /// </summary>
     private IEnumerable<Person> SortByBirth(IEnumerable<Person> people) => people
-        .Select(person => (Person: person, Birth: hiddenPeople.Contains(person) ? null : FindPublicDatedEvent(person, "Birth")?.Date))
+        .Select(person => (Person: person, Birth: hiddenPeople.Contains(person) ? null : FindPublicDatedEvent(person, EventKind.Birth)?.Date))
         .OrderBy(entry => entry.Birth?.Year is null)
         .ThenBy(entry => entry.Birth?.RecordedOrder)
         .Select(entry => entry.Person);
@@ -525,7 +525,7 @@ public sealed class PublishedSiteBuilder
         // Such as the cause of death, which the owner may have put after it.
         var partsOfDeath = events
             .Where(entry => !entry.IsFromFamily)
-            .SkipWhile(entry => !entry.IsOwn("Death"))
+            .SkipWhile(entry => !entry.IsOwn(EventKind.Death))
             .Where(entry => deathDate?.Start is { } day && entry.Event.Date?.Start == day)
             .ToHashSet();
         return events
@@ -538,9 +538,9 @@ public sealed class PublishedSiteBuilder
             .ToList();
 
         LifePart FindPart(PersonalEvent entry) =>
-            entry.IsOwn("Birth") ? LifePart.Birth
+            entry.IsOwn(EventKind.Birth) ? LifePart.Birth
             : IsAfterDeath(entry, deathDate) ? LifePart.AfterDeath
-            : entry.IsOwn("Death") || partsOfDeath.Contains(entry) ? LifePart.Death
+            : entry.IsOwn(EventKind.Death) || partsOfDeath.Contains(entry) ? LifePart.Death
             : LifePart.Life;
     }
 
@@ -600,26 +600,27 @@ public sealed class PublishedSiteBuilder
             $"it does not mention {string.Join("; or ", unnamed)}{(shownText.Count == 0 ? "" : $". This text is still shown: {string.Join(", ", shownText)}")}");
     }
 
-    private static EventDate? FindDeathDate(IEnumerable<PersonalEvent> events) => events.FirstOrDefault(entry => entry.IsOwn("Death"))?.Event.Date;
+    private static EventDate? FindDeathDate(IEnumerable<PersonalEvent> events) => events.FirstOrDefault(entry => entry.IsOwn(EventKind.Death))?.Event.Date;
 
     private static bool IsAfterDeath(PersonalEvent entry, EventDate? deathDate) =>
         // A probate from before they died was for someone else.
-        (entry.IsOwn("Burial", "Cremation", "Probate") && !(entry.Event.Date?.Latest < deathDate?.Earliest)) || (!entry.IsOwn("Birth", "Death") && entry.Event.Date?.Earliest > deathDate?.Latest);
+        (entry.IsOwn(EventKind.Burial, EventKind.Cremation, EventKind.Probate) && !(entry.Event.Date?.Latest < deathDate?.Earliest)) || (!entry.IsOwn(EventKind.Birth, EventKind.Death) && entry.Event.Date?.Earliest > deathDate?.Latest);
 
     /// <param name="person">Whose page this is for, so that the place's page can list them.</param>
     private PublishedEvent PublishEvent(PersonalEvent entry, Person person)
     {
         var (lifeEvent, partner, child, _) = entry;
         var isAutomaticDescription = lifeEvent.Description?.StartsWith($"{lifeEvent.Type} of ", StringComparison.OrdinalIgnoreCase) == true;
-        var title = attachments.PublishText(lifeEvent.Type, $"The type of event {lifeEvent.GrampsId}") ?? "Event";
+        var (kind, title) = attachments.PublishText(lifeEvent.Type, $"The type of event {lifeEvent.GrampsId}") is { } type ? (lifeEvent.Kind, type) : (EventKind.Other, "Event");
         var dateText = attachments.PublishText(TextFormat.CapitaliseFirst(lifeEvent.Date?.Text), $"The date of event {lifeEvent.GrampsId}");
-        if (entry.IsFromFamily && lifeEvent.IsBirth && child is null)
+        if (entry.IsFromFamily && lifeEvent.Kind == EventKind.Birth && child is null)
         {
             // No child in Gramps has this event, so all we know is that one was born.
-            (title, partner) = ("Birth of a child", null);
+            (kind, title, partner) = (EventKind.Other, "Birth of a child", null);
         }
 
         var published = new PublishedEvent(
+            kind,
             title,
             partner is null ? null : links[partner],
             dateText,
@@ -646,8 +647,8 @@ public sealed class PublishedSiteBuilder
                 Year = lifeEvent.Date!.Year,
                 Start = lifeEvent.Date.WrittenStart,
                 End = lifeEvent.Date.WrittenEnd,
-                IsBirth = entry.IsOwn("Birth"),
-                IsDeath = entry.IsOwn("Death"),
+                IsBirth = entry.IsOwn(EventKind.Birth),
+                IsDeath = entry.IsOwn(EventKind.Death),
             };
         }
 
@@ -661,6 +662,6 @@ public sealed class PublishedSiteBuilder
     private sealed record PersonalEvent(LifeEvent Event, Person? Partner, Person? Child, bool IsFromFamily)
     {
         /// <summary>A birth or death from a family is never the birth or death of the person whose page it is on.</summary>
-        public bool IsOwn(params string[] types) => !IsFromFamily && types.Contains(Event.Type);
+        public bool IsOwn(params EventKind[] kinds) => !IsFromFamily && kinds.Contains(Event.Kind);
     }
 }

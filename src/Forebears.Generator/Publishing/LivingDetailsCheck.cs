@@ -60,7 +60,7 @@ public static class LivingDetailsCheck
 
     private static bool HasOnlyYear(PublishedEvent lifeEvent) =>
         (lifeEvent.Date is null || YearText.HasOnlyYears(lifeEvent.Date))
-        && lifeEvent == new PublishedEvent(lifeEvent.Title, Partner: null, lifeEvent.Date, Place: null, Description: null, Notes: [])
+        && lifeEvent == new PublishedEvent(lifeEvent.Kind, lifeEvent.Title, Partner: null, lifeEvent.Date, Place: null, Description: null, Notes: [])
         {
             Child = lifeEvent.Child,
             Year = lifeEvent.Year,

@@ -1,3 +1,4 @@
+using Forebears.Generator.Model;
 using Forebears.Generator.Publishing;
 using Forebears.Generator.Site;
 
@@ -38,7 +39,7 @@ public class PlaceNameTests
     [Fact]
     public void A_short_name_gives_the_country_only_when_it_changes()
     {
-        var html = TimelineParts.Render(FindEvents("_house", "_suburb", "_town", "_street").Select(lifeEvent => lifeEvent with { Title = "Census" }).ToList()).ToString();
+        var html = TimelineParts.Render(FindEvents("_house", "_suburb", "_town", "_street").Select(lifeEvent => lifeEvent with { Kind = EventKind.Census, Title = "Census" }).ToList()).ToString();
 
         var names = html.Split("<span class=\"on-phones\">").Skip(1).Select(part => part.Split("</span>")[0]);
         Assert.Equal(["8 Nut Street, Manchester, England", "Gorton, Manchester", "Nut Street, Manchester, England"], names);

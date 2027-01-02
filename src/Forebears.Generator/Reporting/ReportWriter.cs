@@ -34,6 +34,7 @@ public static class ReportWriter
         summary.AppendLine($"Shared events that leave someone unnamed: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.UnnamedAtSharedEvent)}");
         summary.AppendLine($"Sources shown that name someone living or private: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.ShownSourceTitle)}");
         summary.AppendLine($"Citations shown that name someone living or private: {data.Site.Withheld.Count(item => item.Kind == WithheldKind.ShownCitationTitle)}");
+        summary.AppendLine($"Links to events not shown because of their role: {data.Tree.SkippedEventLinks.Count}");
         summary.AppendLine($"Records to fix: {RecordsToFix(data).Count()}");
         foreach (var warning in data.Warnings)
         {
@@ -59,6 +60,11 @@ public static class ReportWriter
         WriteWithheldItems(report, data);
         WriteList(report, "## Likely tagging gaps", null, data.TaggingGaps.Likely.Select(DescribeGap));
         WriteList(report, "## Worth checking", "These may be correct as they are.", data.TaggingGaps.WorthChecking.Select(DescribeGap));
+        WriteList(
+            report,
+            "## Links to events not shown because of their role",
+            "An event is on a person's page only if their role in it is Primary, and on a family's only if it is Family or Primary. That is right for a witness. If one of these was a main participant, change their role in Gramps.",
+            data.Tree.SkippedEventLinks.Select(link => Escape($"{link.Owner}: {link.Event.Type} event {link.Event.GrampsId}, role \"{link.Role}\"")));
         WriteList(report, "## Relationships, dates and references to fix", null, RecordsToFix(data).Select(Escape));
 
         return report.ToString().TrimEnd() + "\n";

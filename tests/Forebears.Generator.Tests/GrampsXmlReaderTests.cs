@@ -58,6 +58,7 @@ public class GrampsXmlReaderTests
         Assert.False(father.IsPrivate);
         Assert.True(Assert.Single(father.OwnEvents).IsPrivate);
         Assert.Equal("Unnamed person", father.DisplayName);
+        Assert.Equal(("Person I2", "Witness"), Assert.Single(tree.SkippedEventLinks) is var link ? (link.Owner, link.Role) : default);
         Assert.Contains(tree.Problems, problem => problem.Contains("I2") && problem.Contains("not in the export"));
     }
 
